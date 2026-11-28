@@ -6240,7 +6240,7 @@ function mkLumi(){$('mkL').innerHTML=STARTERS.map(([id,el,ic])=>`<button class="
   $('mkL').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{MKL.lumi=b.dataset.l;mkLumi()})}
 function mkDone(){const n=$('mkN').value.trim().replace(/[<>&"']/g,'').slice(0,12);if(n.length<2){$('mkN').focus();$('mkN').classList.add('err');$('mkN').placeholder='Nama minimal 2 huruf';return}
   const look=PROF.look;for(const k of Object.keys(PROF))delete PROF[k];
-  Object.assign(PROF,{v:LLV,ver:2,made:1,name:n,look,job:MKL.job,lv:1,exp:0,coin:150,orb:1,pet:MKL.lumi,lumiOwn:[MKL.lumi],lumis:{[MKL.lumi]:{lv:1,exp:0}},bag:[],eqp:{},ore:0,
+  Object.assign(PROF,{v:LLV,ver:2,made:1,ct:Date.now(),name:n,look,job:MKL.job,lv:1,exp:0,coin:150,orb:1,pet:MKL.lumi,lumiOwn:[MKL.lumi],lumis:{[MKL.lumi]:{lv:1,exp:0}},bag:[],eqp:{},ore:0,
     inv:{w:[],s:[]},chests:[],ach:{},tot:{win:0,duel:0,q:0,sp:0,best:0,combo:0},daily:{d:'',p:{},c:{}},login:{last:'',streak:0,got:''},mas:{},act:{},snd:1,rp:0});
   const w=giveItem(llWeapon(1,1,JOBS[MKL.job].w[0]));PROF.eqp.w=w.u;w.nw=0;['shirt','pants'].forEach(sl=>{const a=giveItem(llArmor(1,1,sl));a.nw=0;PROF.eqp[sl]=a.u});
   syncW();saveP();G.scr='map';cancelAnimationFrame(MKL.t);$('scMk').classList.remove('on');KEL().classList.add('hide');KEL().classList.remove('fight');SND.win&&SND.win();MKL.done&&MKL.done()}
@@ -7006,6 +7006,11 @@ function llLogin(){sheet('🔑 Login',`<div class="note">Masuk ke Account untuk 
 {const s0=llSettings;llSettings=function(){s0.apply(this,arguments);try{const L=$('ksheet').querySelector('.lst');if(!L)return;const a=accGet(),d=document.createElement('div');d.className='it';d.id='stAcc';
   d.innerHTML=`<span class="ic">☁️</span><span><b>Account${a&&!a.off?': '+a.u:''}</b><small>${a?a.off?'Dibuka di HP lain — Login lagi':'Tersimpan online · '+acAgo(a.last):'Belum terdaftar — progres hanya di HP ini'}</small></span><i>${a&&!a.off?'✔':'Register'}</i>`;d.onclick=()=>a&&a.off?llLogin():llAccount();L.insertBefore(d,L.firstChild)}catch(e){}}}
 LLK.login=()=>llLogin();LLK.acc=()=>accGet();
+/* --- v30: reset global dari server (ll_cfg 'reset' {v,t}) → semua HP kembali ke awal --- */
+(async()=>{try{const r=await llRpc('ll_town_info',{});const R=r&&r.ok&&r.rs;if(!R||!R.v)return;const mine=+(localStorage.getItem('llrs')||0);if(mine>=R.v)return;
+  const old=PROF.made&&!(PROF.ct&&PROF.ct>new Date(R.t).getTime());localStorage.setItem('llrs',String(R.v));if(!old)return;
+  const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('llg')||k==='llt_info')ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));
+  alert('🔄 Lumimon Legends direset ke awal oleh guru. Semua pemain mulai lagi dari nol. Selamat bermain!');location.reload()}catch(e){}})();
 
 /* ================= v24 · TAHAP 3b: Town online (Baniara) + bot pemain + pengaturan bot ================= */
 const TWN={ch:null,chN:1,me:'',others:{},bots:[],info:null,infoT:0,lastTrack:0,mvT:0,joining:0,emoT:0,inT:0,hintNo:0},TNR=16*16,TNCAP=20;
@@ -7019,7 +7024,7 @@ function hsh(a,b){let h=2166136261^a;h=Math.imul(h^b,16777619);h^=h>>>13;h=Math.
 function vnz(s,t){const i=Math.floor(t),f=t-i,u=f*f*(3-2*f);return hsh(s,i)*(1-u)+hsh(s,i+1)*u}
 const tnDay=()=>(Date.now()+7*3600e3)/864e5;   /* hari WIB */
 /* ---------- statistik pemain asli dari server (Top 3, rata-rata) ---------- */
-function tnStats(){const s=(TWN.info&&TWN.info.st)||{};const t3=Math.max(1,s.t3lv||0),avg=s.avg||0,n=s.n||0;return{t3:n?t3:6,t3pw:n?(s.t3pw||recPow(t3)):recPow(6),avg:n?Math.max(1,avg):3,n}}
+function tnStats(){const s=(TWN.info&&TWN.info.st)||{};const t3=Math.max(2,s.t3lv||0),avg=s.avg||0,n=s.n||0;return{t3:n?t3:2,t3pw:n?(s.t3pw||recPow(t3)):recPow(1),avg:n?Math.max(1,avg):1,n}}
 async function tnInfo(force){if(!force&&TWN.info&&Date.now()-TWN.infoT<300000)return TWN.info;
   if(!TWN.info){try{TWN.info=JSON.parse(localStorage.getItem('llt_info')||'null')}catch(e){}}
   const r=await llRpc('ll_town_info',{});if(r&&r.ok){TWN.info=r;TWN.infoT=Date.now();try{localStorage.setItem('llt_info',JSON.stringify(r))}catch(e){}botsBuild()}return TWN.info}
@@ -7341,7 +7346,7 @@ const AR={info:null,busy:0};
 function duelSnap(){try{lmFix();const t=tnPay();return{cfg:llMyCfg(),n:PROF.name,lv:PROF.lv,job:PROF.job,pw:myPower(),look:t.look,eq:t.eq,w:t.w,pets:t.pets,ev:t.ev}}catch(e){return null}}
 {const s0=accSnap;accSnap=function(){const s=s0.apply(this,arguments);s.duel=duelSnap();return s}}
 /* RP bot (mengikuti tipe, selalu di bawah Top 3) */
-function botRP(b){const I=AR.info||{},t3=Math.max(60,I.t3rp||0),av=I.avgrp||0,day=tnDay();let v;
+function botRP(b){const I=AR.info||{},t3=I.t3rp||0,av=I.avgrp||0,day=tnDay();let v;if(t3<=0)return 0;
   if(b.t==='rival')v=t3*(.82+.12*vnz(b.sd,day/4));else if(b.t==='mid')v=av+b.off*25+(vnz(b.sd,day/3)*2-1)*40;else v=av*(.4+1.1*vnz(b.sd+5,day/5));
   return Math.max(0,Math.min(Math.round(v),t3-5))}
 async function arInfo(){const a=accGet();const r=await llRpc('ll_duel_list',{p_user:a&&!a.off?a.u:''});if(r&&r.ok){AR.info=r;PROF.rp=r.rp;return r}return null}
@@ -7477,7 +7482,7 @@ const LBR=[[1,5000,3],[2,3500,2],[3,2500,2],[10,1000,1]];
 function botXP(b,t3,av,frac){const day=tnDay();let v;if(b.t==='rival')v=t3*(.82+.12*vnz(b.sd,day/4));else if(b.t==='mid')v=av*(.8+.4*vnz(b.sd+1,day/3))+b.off*av*.05;else v=av*(.2+1.1*vnz(b.sd+7,day/5));return Math.max(0,Math.min(Math.round(v*frac),t3-1))}
 async function llBoard(kind){const a=acA();sheet('🏆 Leaderboard','<div class="note">Memuat…</div>');await tnInfo();if(!TWN.built)botsBuild();if(kind==='rank'&&!AR.info)await arInfo();
   const r=await llRpc('ll_lb',{p_kind:kind,p_user:a?a.u:''});if(!r||!r.ok){sheet('🏆 Leaderboard','<div class="note">Tidak tersambung.</div>');return}
-  const H=r.list.map(x=>({n:x.n,lv:x.lv,job:x.job,v:x.v,me:a&&x.u===a.u})).sort((x,y)=>y.v-x.v),vs=H.map(x=>x.v),t3=vs.length?vs[Math.min(3,vs.length)-1]:(kind==='rank'?60:800),av=vs.length?vs.reduce((s,x)=>s+x,0)/vs.length:(kind==='rank'?40:500);
+  const H=r.list.map(x=>({n:x.n,lv:x.lv,job:x.job,v:x.v,me:a&&x.u===a.u})).sort((x,y)=>y.v-x.v),vs=H.map(x=>x.v),t3=vs.length?vs[Math.min(3,vs.length)-1]:0,av=vs.length?vs.reduce((s,x)=>s+x,0)/vs.length:(kind==='rank'?40:500);
   const frac=Math.min(1,((Date.now()/864e5+7/24-4)%7+.5)/7);
   const cap=(v,b)=>H.length&&v>=t3?Math.round((t3-1)*(.5+.45*hsh(b.sd,llWk()))):v;const B=TWN.bots.map(b=>({n:b.n,lv:b.lv,job:b.job,v:cap(kind==='rank'?botRP(b):botXP(b,t3*1.4,av,frac),b)})).filter(x=>x.v>0);
   const L=[...H,...B].sort((x,y)=>y.v-x.v).slice(0,20);const mi=L.findIndex(x=>x.me);
@@ -7486,7 +7491,7 @@ async function llBoard(kind){const a=acA();sheet('🏆 Leaderboard','<div class=
    <div class="lst">${L.map((x,i)=>`<div class="it ${x.me?'on':''}"><span class="ic">${['🥇','🥈','🥉'][i]||'#'+(i+1)}</span><span><b>${hesc(x.n)}${x.me?' (kamu)':''}</b><small>Lv ${x.lv} · ${(JOBS[x.job]||{}).n||''}</small></span><i>${kind==='rank'?rkTier(x.v)[1].split(' ')[0]+' ':''}${Number(x.v).toLocaleString('id')}</i></div>`).join('')||'<div class="note">Belum ada data minggu ini.</div>'}</div>${mi<0&&a?'<div class="note">Kamu belum masuk 20 besar minggu ini. Ayo semangat!</div>':''}`);
   $('lbR').onclick=()=>llBoard('rank');$('lbX').onclick=()=>llBoard('exp')}
 async function lbClaim(){const a=acA();if(!a)return;let r=await llRpc('ll_lb_claim',{p_user:a.u,p_tok:a.tok,p_nbr:null,p_nbx:null});if(!r||!r.ok||r.done||!r.need)return;await tnInfo();if(!TWN.built)botsBuild();
-  const nbr=r.vr>0?TWN.bots.filter(b=>Math.min(botRP(b),Math.max(1,r.t3r)-1)>r.vr).length:0,nbx=r.vx>0?TWN.bots.filter(b=>botXP(b,Math.max(800,r.t3x),Math.max(300,r.t3x*.5),1)>r.vx).length:0;
+  const nbr=r.vr>0?TWN.bots.filter(b=>Math.min(botRP(b),Math.max(1,r.t3r)-1)>r.vr).length:0,nbx=r.vx>0?TWN.bots.filter(b=>botXP(b,Math.max(1,r.t3x),Math.max(1,r.t3x*.5),1)>r.vx).length:0;
   r=await llRpc('ll_lb_claim',{p_user:a.u,p_tok:a.tok,p_nbr:nbr,p_nbx:nbx});if(r&&r.ok&&r.got&&r.got.length){socCheck();setTimeout(()=>LLW_hint(`🏆 Kamu juara #${Math.min(...r.got)} minggu lalu! Hadiah masuk Inbox.`),1500)}}
 /* ---------- Menu GM (di Developer, password Developer) ---------- */
 let GMPW='';
