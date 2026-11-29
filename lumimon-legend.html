@@ -6856,7 +6856,7 @@ function llPetBase(){const L=PROF.lv;return refStats(L).atk*Math.min(1.3,Math.ma
 function powMul(L){const q=myPower()/recPow(L),T=window.__BT||BT,gr=Math.min(1,Math.max(0,(PROF.lv-1)/10));return q<1?Math.min(2.4,1+T.pk*gr*(1-q)):Math.max(.9,1-.2*(q-1))}
 const BKIND={n:[1,1],e:[1.5,1.2],lumi:[.9,.95],dn:[1.1,1.05],de:[1.6,1.25],db:[2.6,1.1],sv:[1,.95],ling:[1.3,.85],gd:[1.8,.9],lair:[4.5,.65]};
 /* setel musuh B (sudah dibuat startMatch) ke kurva acuan */
-function llScale(B,L,kind,xh,xa){const R=refStats(L),K=BKIND[kind]||[1,1],pm=powMul(L),gap=L-PROF.lv,gm=gap>2?1+.08*(gap-2):1,EH=.7,bdr=lvDr(L),EA=(1-bdr)/(1.3*(1-R.dr)*EH);
+function llScale(B,L,kind,xh,xa){B.llL=L;const R=refStats(L),K=BKIND[kind]||[1,1],pm=powMul(L),gap=L-PROF.lv,gm=gap>2?1+.08*(gap-2):1,EH=.7,bdr=lvDr(L),EA=(1-bdr)/(1.3*(1-R.dr)*EH);
   B.bonus=Object.assign({},B.bonus,{dr:bdr,crit:.05,ev:0,ls:0});const T=window.__BT||BT;const DU=T.du||BDUR;B.maxHp=B.hp=Math.round(R.hp*EH*K[0]*(xh||1)*pm*gm*T.h*DU);B.atk=R.atk*EA*K[1]*(xa||1)*pm*gm*T.a/(T.da||BDA);B.llPm=pm;return B}
 /* --- bonus EXP dari perlengkapan --- */
 function llGearXp(){const q=myPower()/recPow(PROF.lv);if(PROF.lv<8&&q<.93)return{m:1,t:''};return q>=.93?{m:1.25,t:'⚔️ Perlengkapan pas → EXP ×1,25'}:q>=.78?{m:1,t:""}:{m:.6,t:'⚠️ Perlengkapanmu ketinggalan! EXP ×0,6 — cari item yang lebih baru'}}
@@ -7181,7 +7181,7 @@ function ptToast(h){LLW_hint(h.replace(/<[^>]+>/g,''))}
 /* ---------- undangan (lewat saluran Town) ---------- */
 function ptInvite(c){if(!TWN.me||!TWN.sb){ptToast('Masuk Baniara dengan Account dulu.');return}if(ptMem()){ptToast('Hanya pemimpin party yang bisa mengajak.');return}if(ptSize()>=3&&ptOn()){ptToast('Party sudah penuh (3).');return}closeSheet();
   if(!ptOn()){PTY.id=TWN.me+'-'+(Date.now()%1e7);PTY.lead=TWN.me;PTY.mem={};PTY.bots=[];ptJoin()}
-  if(c.bot){ptToast(`📨 Mengajak ${c.n}…`);setTimeout(()=>{const ok=botOnline(c,Date.now())&&hsh(c.sd,Math.floor(Date.now()/6e4))*100<ptCfgB().pacc;
+  if(c.bot){ptToast(`📨 Mengajak ${c.n}…`);setTimeout(()=>{const ok=botOnline(c,Date.now())&&Math.abs(c.lv-PROF.lv)<=6&&hsh(c.sd,Math.floor(Date.now()/6e4))*100<ptCfgB().pacc;
       if(ok&&ptSize()<3&&!PTY.bots.includes(c.id)){PTY.bots.push(c.id);c.ptT=Date.now();ptTrack(1);ptToast(`👥 ${c.n} bergabung ke party!`);SND.ok&&SND.ok()}else ptToast(`${c.n} sedang sibuk, coba lagi nanti.`);ptPanel()},1600);return}
   if(!TWN.ch){ptToast('Tidak tersambung.');return}TWN.ch.send({type:'broadcast',event:'pt',payload:{t:'inv',to:c.id,from:TWN.me,pid:PTY.id,n:PROF.name,lv:PROF.lv}}).catch(()=>{});ptToast(`📨 Ajakan party dikirim ke ${c.n}`)}
 function ptMsg(p){if(p.t==='inv'){if(ptOn()||G.scr==='fight'||PTY.inv){TWN.ch&&TWN.ch.send({type:'broadcast',event:'pt',payload:{t:'dec',to:p.from,from:TWN.me,n:PROF.name}}).catch(()=>{});return}
@@ -7242,7 +7242,8 @@ function botCfgF(b){const wt={warrior:'pedang',assassin:'ganda',mage:'buku',lumi
 function ptCoStart(){const[A,B]=G.F,O=ptOrder().filter(k=>!(PTY.out||{})[k]),n=O.length;if(n<2)return;G.ptF={st:{},al:[],t0:Date.now(),final:0,me:null,sent:0,sp0:A.stats.sp};const F=G.ptF;
   B.maxHp=B.hp=Math.max(1,Math.round(B.maxHp/n));const C=ptCfgB(),R=rng1(PTY.fsd||7);
   O.filter(k=>k!==TWN.me).forEach((k,i)=>{const b=TWN.bots.find(x=>x.id===k);F.st[k]={p:0,s:'f'};
-    if(b){const acc=C.acc/100,T=(22/n+6)*(.8+.5*R())*(.75/Math.max(.4,acc));F.st[k].bot={T,ko:R()<(1-acc)*.35?T*(.4+.5*R()):0}}
+    if(b){const acc=C.acc/100,eL=B.llL||(LLF&&LLF.L)||PROF.lv,gap=eL-b.lv,q=Math.max(.02,(b.pw||recPow(b.lv))/recPow(eL)*(gap>2?Math.pow(.8,gap-2):1)*(.6+.55*acc)),T=(22/n+6)*(.8+.5*R())/Math.min(1.3,q),pk=Math.min(.98,Math.max(.03,1.15-q+(1-acc)*.3));
+      F.st[k].bot={T,ko:R()<pk?T*(.15+.6*R()*Math.min(1,q)):0,q}}
     const cfg=b?botCfgF(b):(PTY.mem[k]||{}).cfg;let f=null;try{if(cfg){f=mkFighter(cfg,0);f.y=0;f.st='idle';f.face=1;f.fv=1;f.walk=0;f.x=A.x-14*(i+1)}}catch(e){f=null}if(f)F.al.push({k,f,nx:G.t+1+i*.4,i})});
   let h=$('ptHud');if(!h){h=document.createElement('div');h.id='ptHud';h.style.cssText='position:absolute;left:50%;transform:translateX(-50%);top:58px;z-index:5;background:#140f2cdd;border:2px solid #0a0f22;border-radius:9px;padding:3px 8px;color:#fff;font:700 10px sans-serif;min-width:200px;text-align:center';$('scFight').appendChild(h)}h.style.display='block';
   banner('PARTY BATTLE',`${n} hero · HP musuh dibagi ${n}`,'#7fd8ff',1.4,16)}
@@ -7267,9 +7268,11 @@ function ptCheck(){const F=G.ptF;if(!F||F.final||!F.me)return;if(!Object.values(
   F.end=won=>{G.ptF=null;G.ptWait=0;G.st='fight';G.ended=-1;if(won&&lose){A.st='idle';A.hp=Math.max(1,Math.round(A.maxHp*.3));LLF&&(LLF.ptRes=1)}e0.call(this,won?0:1)};ptCheck()}}
 {const a=aiThink;aiThink=function(f,dt,P){if(G.ptWait){f.inp={mv:0,jump:0,atk:0,hold:0,block:0,dash:0,jur:0};return}return a(f,dt,P)}}
 {const r=resolveHit;resolveHit=function(a,d){if(G.ptWait)return;return r.apply(this,arguments)}}
-function ptAlAct(o,big){const f=o.f;if(!f.M)return;const mv=big&&f.M.heavy?f.M.heavy:f.M.list[0];f.st='atk';f.mv=mv;f.t=0;f.atkId=(f.atkId||0)+1;f.trail=[];const B=G.F[1];if(big)ring(B.x,GY-B.y-14,'#ffd23c',22,.35,3)}
+function ptAlAct(o,big){const f=o.f;if(!f.M)return;const mv=big&&f.M.heavy?f.M.heavy:f.M.list[(o.c=(o.c||0)+1)%f.M.list.length];f.st='atk';f.mv=mv;f.t=0;f.atkId=(f.atkId||0)+1;f.trail=[];const B=G.F[1];
+  setTimeout(()=>{if(!G.F||G.F[1]!==B||G.scr!=='fight')return;const x=B.x,y=GY-B.y-14;burst(x,y,big?'#ffd23c':'#fff3c0',big?16:7,big?.3:.18);B.flash=.08;if(B.st!=='ko'&&!G.ptWait){B.vx=(B.vx||0)+Math.sign(B.x-f.x)*(big?40:14)}
+    txt(x+rnd(-6,6),y-8,String(Math.max(1,Math.round(B.maxHp*(big?.09:.035)*(.8+Math.random()*.4)))),big?'#ffd23c':'#ffe9a8',big?7:5,.7);if(big){ring(x,y,'#ffd23c',24,.35,3);txt(f.x,GY-f.y-30,'SPECIAL!','#ffd23c',6,1);G.shake=Math.max(G.shake||0,2)}},big?260:170)}
 {const df=drawFighter;drawFighter=function(g,f){const F=G.ptF;if(F&&G.F&&f===G.F[0]&&F.al.length&&!f._pa){const[A,B]=G.F,now=G.t,dt=Math.min(.05,now-(F.lt||now));F.lt=now;
-    for(const o of F.al){const a=o.f,s=(F.st[o.k]||{}).s||'f',tx=Math.max(8,Math.min(ARW-8,A.x-(B.x>A.x?1:-1)*(13+11*o.i)));a.face=Math.sign(B.x-a.x)||1;a.fv=(a.fv||a.face)+(a.face-(a.fv||a.face))*Math.min(1,dt*20);a.t=(a.t||0)+dt;
+    for(const o of F.al){const a=o.f,s=(F.st[o.k]||{}).s||'f',sd=(B.x>A.x?1:-1)*(o.i%2?-1:1),tx=Math.max(8,Math.min(ARW-8,(s==='d'?A.x-(B.x>A.x?1:-1)*(14+9*o.i):B.x+sd*(15+5*o.i))));a.face=Math.sign(B.x-a.x)||1;a.fv=(a.fv||a.face)+(a.face-(a.fv||a.face))*Math.min(1,dt*20);a.t=(a.t||0)+dt;
       if(s==='k'){if(a.st!=='ko'){a.st='ko';a.t=0}}else if(a.st==='atk'){if(a.t>((a.mv||{}).dur||.45)){a.st='idle';a.t=0}}else if(Math.abs(tx-a.x)>2){a.x+=Math.sign(tx-a.x)*Math.min(Math.abs(tx-a.x),60*dt);a.st='walk';a.walk=(a.walk||0)+60*dt/6.5}else{a.st='idle';if(s==='f'&&now>o.nx){o.nx=now+rnd(.9,1.6);ptAlAct(o,0)}}
       g.save();g.globalAlpha=s==='x'?.3:.92;a._pa=1;try{df(g,a)}catch(e){}g.restore()}}
   return df(g,f)}}
