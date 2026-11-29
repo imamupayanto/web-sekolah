@@ -7036,8 +7036,8 @@ function botLv(b,day){const C=tnCfg(),S=tnStats(),cap=Math.max(1,Math.min(S.t3-1
     lv=r<.45?S.avg+(vnz(s,day/2)*2-1)*4*w:S.avg*(.85-.35*w*vnz(s+3,day/3))}
   return Math.max(1,Math.min(cap,Math.round(lv)))}
 function botOnline(b,now){const C=tnCfg();if(TWN.forceOn)return true;if(b.gone)return false;const d=new Date(now+7*3600e3),h=d.getUTCHours(),wk=[0,6].includes(d.getUTCDay());
-  let p=wk?(h>=8&&h<21?.5:h>=21&&h<22?.2:.02):(h<6?.02:h<7?.15:h<12?.03:h<15?.2:h<18?.55:h<19?.3:h<21?.6:h<22?.25:.02);
-  p*=({rival:.9,mid:1,rand:.8}[b.t])*C.busy;return hsh(b.sd,Math.floor(now/12e5))<p}
+  let p=(h>=13&&h<15)?.82:(h>=18&&h<21)?.88:h<6?.02:h<7?.12:h<12?(wk?.35:.04):h<13?.25:h<18?.35:h<22?.25:.04;
+  p=Math.min(.97,p*({rival:.95,mid:1,rand:.85}[b.t])*C.busy);return hsh(b.sd,Math.floor(now/12e5))<p}
 function botsBuild(){TWN.built=1;const C=tnCfg(),day=tnDay(),old={};TWN.bots.forEach(b=>old[b.id]=b);TWN.bots=[];
   TBOT.slice(0,Math.max(0,Math.min(10,C.n))).forEach(([n0,t,g,job],i)=>{if((C.off||[]).includes(n0))return;const sd=7001+i*977,R=rng1(sd),pk=a=>a[Math.floor(R()*a.length)];
     const b=old['bot_'+i]||{id:'bot_'+i,x:0,y:0,tx:0,ty:0,wt:0,dir:0,f:0,ft:0};Object.assign(b,{n:(C.ren||{})[n0]||n0,t,job,sd,bot:1,off:[-3,-1,1,3][i%4]});
@@ -7060,7 +7060,7 @@ function tnDrawC(g,c,x,y){const im=tnSheet(c);g.fillStyle='rgba(0,0,0,.28)';g.be
     g.fillStyle='#fff';g.strokeStyle='#1a1020';g.lineWidth=1;g.beginPath();g.roundRect?g.roundRect(x-bw/2,by-8,bw,big?16:11,4):g.rect(x-bw/2,by-8,bw,big?16:11);g.fill();g.stroke();g.fillStyle='#1a1020';g.fillText(t,x,by+(big?5:1))}}
 /* ---------- kegiatan bot (sama di semua HP): kota / berburu / dungeon / perjalanan, ganti tiap 20 menit ---------- */
 const BSLOT=12e5;
-function botAct(b,slot){const h=hsh(b.sd+11,slot);return h<.25?'town':h<.70?'hunt':h<.90?'dg':'trav'}
+function botAct(b,slot){const h=hsh(b.sd+11,slot),hr=new Date(slot*BSLOT+7*3600e3).getUTCHours(),pk=(hr>=13&&hr<15)||(hr>=18&&hr<21),tw=pk?.38:.25;return h<tw?'town':h<tw+.40?'hunt':h<tw+.55?'dg':'trav'}
 function botZone(b,slot){const Z=Object.keys(LZ).filter(z=>b.lv>=LZ[z].lv[0]&&b.lv<=LZ[z].lv[1]+2);const W=window.LLW,zs=W.zones().map(z=>z.n);const ok=(Z.length?Z:Object.keys(LZ)).filter(z=>zs.includes(z));
   return ok[Math.floor(hsh(b.sd+23,slot)*ok.length)]||ok[0]}
 function rndIn(cx,cy,r,test){const W=window.LLW;for(let t=0;t<30;t++){const a=Math.random()*6.283,d=Math.sqrt(Math.random())*r,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(W.walk(x,y)&&(!test||test(x,y)))return[x,y]}return null}
@@ -7102,7 +7102,8 @@ function othMove(o,dt){const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d>20
 function sbLoad(){return new Promise(res=>{if(window.supabase)return res(true);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=()=>res(!!window.supabase);s.onerror=()=>res(false);document.head.appendChild(s)})}
 function tnPay(){lmFix();const E=eqItems(),v=gearVis(),eq={};for(const k in v.eq)if(k!=='_g')eq[k]=v.eq[k];const T=llTeam();
   return{n:PROF.name,lv:PROF.lv,job:PROF.job,pw:myPower(),look:PROF.look,eq,w:E.w?{b:E.w.b,r:E.w.r}:null,pets:T,ev:T.length&&lumiOf(T[0]).ev?1:0,set:'',x:Math.round(TWN.px),y:Math.round(TWN.py),d:TWN.pd}}
-async function tnJoin(n){const a=accGet();if(!a||a.off||TWN.ch||TWN.joining)return;TWN.joining=1;try{if(!await sbLoad())return;TWN.sb=TWN.sb||window.supabase.createClient(LLA.url,LLA.key,{auth:{persistSession:false}});
+function tnGuest(){let g=localStorage.getItem('llgid');if(!g){g='g'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('llgid',g)}catch(e){}}return g}
+async function tnJoin(n){if(TWN.ch||TWN.joining)return;const a0=accGet(),a=a0&&!a0.off?a0:{u:tnGuest()};TWN.joining=1;try{if(!await sbLoad())return;TWN.sb=TWN.sb||window.supabase.createClient(LLA.url,LLA.key,{auth:{persistSession:false}});
   TWN.me=a.u;TWN.chN=n||TWN.chN||1;TWN.chK=TWN.key;const ch=TWN.ch=TWN.sb.channel('ll-z-'+String(TWN.key).toLowerCase().replace(/[^a-z]/g,'')+'-'+TWN.chN,{config:{broadcast:{self:false},presence:{key:TWN.me}}});TWN.chk=0;
   ch.on('presence',{event:'sync'},()=>{if(ch!==TWN.ch)return;const st=ch.presenceState(),ks=Object.keys(st).filter(k=>k!==TWN.me);
     if(!TWN.chk){TWN.chk=1;if(ks.length>=TNCAP&&TWN.chN<6){tnLeave();tnJoin(TWN.chN+1);return}}
@@ -7118,10 +7119,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)tnLeave()})
 /* ---------- dipanggil dunia tiap frame (pemain lain terlihat di zona yang sama, seluruh pulau) ---------- */
 function tnTick(g,ox,oy,dt,me){const W=window.LLW;if(!W||!W.home)return;const[hx,hy]=W.home(),inT=me.play&&!me.fly&&Math.hypot(me.x-hx,me.y-hy)<TNR;TWN.px=me.x;TWN.py=me.y;TWN.pd=me.dir;
   const z=W.zoneAt(me.x,me.y),key=!me.play||me.fly?null:inT?'town':(z?z.n:'sea');
-  if(inT!==TWN.in){TWN.in=inT;if(inT&&!accGet()&&TWN.hintNo++<1)setTimeout(()=>LLW_hint('🌐 Register/Login Account (⚙️ Settings) untuk bertemu pemain lain!'),1200)}
+  if(inT!==TWN.in){TWN.in=inT}
   if(key!==TWN.key){TWN.key=key;if(TWN.ch&&TWN.chK!==key)tnLeave();if(key)tnInfo()}
   if(!TWN.built){TWN.built=1;botsBuild()}if((TWN.bd=(TWN.bd||0)+dt)>60){TWN.bd=0;botsBuild()}
-  if(key&&!TWN.ch&&!TWN.joining&&accGet()&&!(TWN.retry>Date.now()))tnJoin();
+  if(key&&!TWN.ch&&!TWN.joining&&!(TWN.retry>Date.now()))tnJoin();
   if(key){const mv=Math.hypot(me.x-(TWN.lx||0),me.y-(TWN.ly||0))>3;if(mv){TWN.lx=me.x;TWN.ly=me.y;tnTrack()}}
   tnEmoBtn(!!key&&!!TWN.ch&&me.play&&!LLK.busy()||(inT&&me.play&&!LLK.busy()));if(!key)return;const now=Date.now();
   const L=[];for(const b of TWN.bots){if(!botOnline(b,now)||(typeof ptHide==='function'&&ptHide(b.id))){b.vis=0;continue}b.where=botWhere(b,now);
@@ -7136,7 +7137,7 @@ function tnProfile(id){const c=TWN.bots.find(b=>b.id===id)||TWN.others[id];if(!c
   const fc=document.createElement('canvas');fc.width=16;fc.height=32;fc.getContext('2d').drawImage(tnSheet(c),0,0,16,32,0,0,16,32);
   sheet('👤 '+c.n,`<div style="display:flex;gap:12px;align-items:center"><img src="${fc.toDataURL()}" style="width:48px;height:96px;image-rendering:pixelated"><div><b style="font-size:17px">${c.n}</b><div class="note" style="margin:4px 0">Lv <b>${c.lv}</b> · ${J.ic} ${J.n}<br>⚔️ Power <b>${Number(c.pw||0).toLocaleString('id')}</b></div></div></div>
    <div class="sec">🐾 Lumi</div><div style="display:flex;gap:6px">${(c.pets||[]).filter(i=>LG.M[i]).map(i=>`<div style="text-align:center"><img src="${LG.monHD(i,!!c.ev).toDataURL()}" style="width:40px;height:40px;image-rendering:pixelated"><div style="font-size:10px">${LG.M[i].n}</div></div>`).join('')||'<small>—</small>'}</div>
-   <div style="display:flex;gap:8px;margin-top:12px"><button class="go px" id="tpInv" style="flex:1">👥 Party<br><small>Ajak</small></button><button class="go px" style="flex:1;opacity:.5">⚔️ Duel<br><small>segera hadir</small></button></div>`);$('tpInv').onclick=()=>{if(!accGet()){LLW_hint('Register/Login Account dulu untuk party.');return}ptInvite(c)}}
+   <div style="display:flex;gap:8px;margin-top:12px"><button class="go px" id="tpInv" style="flex:1">👥 Party<br><small>Ajak</small></button><button class="go px" style="flex:1;opacity:.5">⚔️ Duel<br><small>segera hadir</small></button></div>`);$('tpInv').onclick=()=>ptInvite(c)}
 /* ---------- tombol emote & kalimat ---------- */
 let EMB=null;function tnEmoBtn(on){if(!EMB){EMB=document.createElement('button');EMB.id='tnEmo';EMB.textContent='😊';EMB.style.cssText='position:fixed;right:calc(24px + env(safe-area-inset-right));bottom:calc(118px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;font-size:26px;background:#2a2050;border:3px solid #0a0f22;box-shadow:0 3px 0 #0a0f22;z-index:3;display:none';EMB.onclick=()=>tnEmoSheet();document.documentElement.lastChild.appendChild(EMB)}
   const v=on?'block':'none';if(EMB.style.display!==v)EMB.style.display=v}
