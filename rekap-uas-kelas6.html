@@ -46,7 +46,7 @@
     }
 
     .container {
-      max-width: 1320px;
+      max-width: 1380px;
       margin: 0 auto;
     }
 
@@ -94,7 +94,7 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 12px;
       margin-bottom: 20px;
     }
@@ -348,12 +348,17 @@
     <div class="header">
       <div>
         <h1>Rekap Nilai UAS Semester 1 — Kelas 6</h1>
-        <p>Mata Pelajaran: PPKN, Bahasa Indonesia, IPAS, Matematika, DAWET, B. Jawa &amp; B. Inggris • Total Siswa: 33</p>
+        <p>Mata Pelajaran: PAI, PPKN, Bahasa Indonesia, IPAS, Matematika, DAWET, B. Jawa &amp; B. Inggris • Total Siswa: 33</p>
       </div>
       <button class="btn-print" onclick="window.print()">🖨️ Cetak Rekap</button>
     </div>
 
     <div class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <div class="stat-label">Rata-Rata PAI</div>
+        <div class="stat-value" id="avgPai">-</div>
+        <div class="stat-sub" id="subBelowPai">-</div>
+      </div>
       <div class="stat-card">
         <div class="stat-label">Rata-Rata PPKN</div>
         <div class="stat-value" id="avgPpkn">-</div>
@@ -417,6 +422,7 @@
             <tr>
               <th class="center" data-sort="no">No ↕</th>
               <th data-sort="nama">Nama Siswa ↕</th>
+              <th class="num" data-sort="pai">PAI ↕</th>
               <th class="num" data-sort="ppkn">PPKN ↕</th>
               <th class="num" data-sort="indo">Bahasa Indonesia ↕</th>
               <th class="num" data-sort="ipas">IPAS ↕</th>
@@ -440,42 +446,42 @@
 
   <script>
     const students = [
-      { no: 1, nama: "ADITYA IRFANUL HAKIM", ppkn: 94.11764705882352, indo: 88.0, ipas: 87.0, mtk: 67.0, dawet: 97.0, bjawa: 89.0, binggris: 100.0 },
-      { no: 2, nama: "AGUNG RIYAJI WIJAKSONO", ppkn: 91.17647058823529, indo: 72.0, ipas: 83.0, mtk: 67.0, dawet: 94.0, bjawa: 68.0, binggris: 80.0 },
-      { no: 3, nama: "AHZAMI FATAH ALBARI", ppkn: 83.82352941176471, indo: 75.0, ipas: 82.0, mtk: 83.0, dawet: 97.0, bjawa: 71.0, binggris: 87.0 },
-      { no: 4, nama: "ALIF ALARSIL RAMADAN", ppkn: 83.82352941176471, indo: 77.0, ipas: 95.0, mtk: 83.0, dawet: 100.0, bjawa: 94.0, binggris: 93.0 },
-      { no: 5, nama: "ALIKA INDRIANA RAMADANI", ppkn: 75.0, indo: 80.0, ipas: 75.0, mtk: 50.0, dawet: 94.0, bjawa: 81.0, binggris: 70.0 },
-      { no: 6, nama: "ALZIA SATYA KINARA", ppkn: 88.23529411764706, indo: 70.0, ipas: 67.0, mtk: 53.0, dawet: 83.0, bjawa: 65.0, binggris: 80.0 },
-      { no: 7, nama: "ANAS NUR KHOLIK", ppkn: 85.29411764705883, indo: 82.0, ipas: 80.0, mtk: 80.0, dawet: 96.0, bjawa: 87.0, binggris: 100.0 },
-      { no: 8, nama: "ANNISA RAMADANI", ppkn: 97.05882352941177, indo: 92.0, ipas: 95.0, mtk: 93.0, dawet: 100.0, bjawa: 98.0, binggris: 100.0 },
-      { no: 9, nama: "AQILA PUTRI NUR HASANAH", ppkn: 92.64705882352942, indo: 92.0, ipas: 98.0, mtk: 90.0, dawet: 100.0, bjawa: 97.0, binggris: 100.0 },
-      { no: 10, nama: "ARKAN NADHIF FAHRIAN", ppkn: 86.76470588235294, indo: 88.0, ipas: 90.0, mtk: 97.0, dawet: 96.0, bjawa: 92.0, binggris: 100.0 },
-      { no: 11, nama: "ATHFAL AZZIS ALDIANSYAH", ppkn: 72.05882352941177, indo: 60.0, ipas: 65.0, mtk: 50.0, dawet: 87.0, bjawa: 68.0, binggris: 73.0 },
-      { no: 12, nama: "AZAHRAN AZKIYA SHIDQI", ppkn: 97.05882352941177, indo: 92.0, ipas: 100.0, mtk: 97.0, dawet: 100.0, bjawa: 98.0, binggris: 100.0 },
-      { no: 13, nama: "AZRINA ZIA FATHIAN", ppkn: 95.58823529411765, indo: 90.0, ipas: 92.0, mtk: 97.0, dawet: 100.0, bjawa: 98.0, binggris: 100.0 },
-      { no: 14, nama: "ERINA SIPTA RENATA", ppkn: 94.11764705882352, indo: 93.0, ipas: 82.0, mtk: 80.0, dawet: 94.0, bjawa: 90.0, binggris: 97.0 },
-      { no: 15, nama: "FAKHRIE ZHAFRAN KHAIRY", ppkn: 86.76470588235294, indo: 80.0, ipas: 87.0, mtk: 73.0, dawet: 97.0, bjawa: 85.0, binggris: 93.0 },
-      { no: 16, nama: "FAREL GAYUH WIBOWO", ppkn: 86.76470588235294, indo: 78.0, ipas: 77.0, mtk: 60.0, dawet: 90.0, bjawa: 84.0, binggris: 93.0 },
-      { no: 17, nama: "FAUZAN ADLI AZHIM", ppkn: 95.58823529411765, indo: 78.0, ipas: 83.0, mtk: 67.0, dawet: 93.0, bjawa: 79.0, binggris: 90.0 },
-      { no: 18, nama: "FAZILAH ZAHIA AZZALFA", ppkn: 95.58823529411765, indo: 92.0, ipas: 100.0, mtk: 97.0, dawet: 100.0, bjawa: 100.0, binggris: 100.0 },
-      { no: 19, nama: "FIRDAUS ARDIANSYAH SUDRAJAT", ppkn: 73.52941176470588, indo: 70.0, ipas: 67.0, mtk: 57.0, dawet: 89.0, bjawa: 65.0, binggris: 73.0 },
-      { no: 20, nama: "LUTHFIE SAKHI ZAIDAN", ppkn: 75.0, indo: 82.0, ipas: 73.0, mtk: 53.0, dawet: 93.0, bjawa: 85.0, binggris: 80.0 },
-      { no: 21, nama: "MAULANA SAMAN HIDAYATULLOH", ppkn: 80.88235294117648, indo: 73.0, ipas: 65.0, mtk: 63.0, dawet: 97.0, bjawa: 63.0, binggris: 73.0 },
-      { no: 22, nama: "MAULIDATUL MUSTAFIDAH", ppkn: 66.17647058823529, indo: 50.0, ipas: 50.0, mtk: 53.0, dawet: 61.0, bjawa: 50.0, binggris: 40.0 },
-      { no: 23, nama: "MIKAILA DEVI NAMIRA", ppkn: 94.11764705882352, indo: 80.0, ipas: 77.0, mtk: 77.0, dawet: 97.0, bjawa: 84.0, binggris: 83.0 },
-      { no: 24, nama: "MUHAMAD THORIQ ZIYAD", ppkn: 83.82352941176471, indo: 87.0, ipas: 88.0, mtk: 73.0, dawet: 96.0, bjawa: 82.0, binggris: 87.0 },
-      { no: 25, nama: "NAFISA NAYLA SALSABILA", ppkn: 92.64705882352942, indo: 80.0, ipas: 83.0, mtk: 67.0, dawet: 99.0, bjawa: 87.0, binggris: 87.0 },
-      { no: 26, nama: "NAILA ZIFANA KHOIRUNISA", ppkn: 94.11764705882352, indo: 90.0, ipas: 68.0, mtk: 73.0, dawet: 96.0, bjawa: 79.0, binggris: 93.0 },
-      { no: 27, nama: "RAFA AZKA PUTRA PRATAMA", ppkn: 77.94117647058823, indo: 75.0, ipas: 58.0, mtk: 50.0, dawet: 88.0, bjawa: 65.0, binggris: 77.0 },
-      { no: 28, nama: "RESTU IBNU PRATAMA", ppkn: 97.05882352941177, indo: 78.0, ipas: 72.0, mtk: 80.0, dawet: 94.0, bjawa: 81.0, binggris: 97.0 },
-      { no: 29, nama: "REVAN AZKA ADI UTAMA", ppkn: 90.0, indo: 78.0, ipas: 83.0, mtk: 63.0, dawet: 93.0, bjawa: 90.0, binggris: 93.0 },
-      { no: 30, nama: "SOFIYANA DEWI SEPTIANI", ppkn: 94.11764705882352, indo: 80.0, ipas: 88.0, mtk: 77.0, dawet: 94.0, bjawa: 90.0, binggris: 93.0 },
-      { no: 31, nama: "WIDYA DAVINA QUINN", ppkn: 76.47058823529412, indo: 65.0, ipas: 65.0, mtk: 53.0, dawet: 87.0, bjawa: 71.0, binggris: 73.0 },
-      { no: 32, nama: "SRI MARFUAH RAHAYU NINGSIH", ppkn: 83.82352941176471, indo: 77.0, ipas: 65.0, mtk: 63.0, dawet: 91.0, bjawa: 73.0, binggris: 70.0 },
-      { no: 33, nama: "ADZAN ABIYU ABBAS", ppkn: 66.17647058823529, indo: 50.0, ipas: 50.0, mtk: 57.0, dawet: 60.0, bjawa: 50.0, binggris: 40.0 }
+      { no: 1, nama: "ADITYA IRFANUL HAKIM", pai: 88.0, ppkn: 94.11764705882352, indo: 88.0, ipas: 87.0, mtk: 67.0, dawet: 97.0, bjawa: 89.0, binggris: 100.0 },
+      { no: 2, nama: "AGUNG RIYAJI WIJAKSONO", pai: 82.0, ppkn: 91.17647058823529, indo: 72.0, ipas: 83.0, mtk: 67.0, dawet: 94.0, bjawa: 68.0, binggris: 80.0 },
+      { no: 3, nama: "AHZAMI FATAH ALBARI", pai: 62.0, ppkn: 83.82352941176471, indo: 75.0, ipas: 82.0, mtk: 83.0, dawet: 97.0, bjawa: 71.0, binggris: 87.0 },
+      { no: 4, nama: "ALIF ALARSIL RAMADAN", pai: 88.0, ppkn: 83.82352941176471, indo: 77.0, ipas: 95.0, mtk: 83.0, dawet: 100.0, bjawa: 94.0, binggris: 93.0 },
+      { no: 5, nama: "ALIKA INDRIANA RAMADANI", pai: 80.0, ppkn: 75.0, indo: 80.0, ipas: 75.0, mtk: 50.0, dawet: 94.0, bjawa: 81.0, binggris: 70.0 },
+      { no: 6, nama: "ALZIA SATYA KINARA", pai: 71.0, ppkn: 88.23529411764706, indo: 70.0, ipas: 67.0, mtk: 53.0, dawet: 83.0, bjawa: 65.0, binggris: 80.0 },
+      { no: 7, nama: "ANAS NUR KHOLIK", pai: 86.0, ppkn: 85.29411764705883, indo: 82.0, ipas: 80.0, mtk: 80.0, dawet: 96.0, bjawa: 87.0, binggris: 100.0 },
+      { no: 8, nama: "ANNISA RAMADANI", pai: 94.0, ppkn: 97.05882352941177, indo: 92.0, ipas: 95.0, mtk: 93.0, dawet: 100.0, bjawa: 98.0, binggris: 100.0 },
+      { no: 9, nama: "AQILA PUTRI NUR HASANAH", pai: 91.0, ppkn: 92.64705882352942, indo: 92.0, ipas: 98.0, mtk: 90.0, dawet: 100.0, bjawa: 97.0, binggris: 100.0 },
+      { no: 10, nama: "ARKAN NADHIF FAHRIAN", pai: 88.0, ppkn: 86.76470588235294, indo: 88.0, ipas: 90.0, mtk: 97.0, dawet: 96.0, bjawa: 92.0, binggris: 100.0 },
+      { no: 11, nama: "ATHFAL AZZIS ALDIANSYAH", pai: 65.0, ppkn: 72.05882352941177, indo: 60.0, ipas: 65.0, mtk: 50.0, dawet: 87.0, bjawa: 68.0, binggris: 73.0 },
+      { no: 12, nama: "AZAHRAN AZKIYA SHIDQI", pai: 94.0, ppkn: 97.05882352941177, indo: 92.0, ipas: 100.0, mtk: 97.0, dawet: 100.0, bjawa: 98.0, binggris: 100.0 },
+      { no: 13, nama: "AZRINA ZIA FATHIAN", pai: 92.0, ppkn: 95.58823529411765, indo: 90.0, ipas: 92.0, mtk: 97.0, dawet: 100.0, bjawa: 98.0, binggris: 100.0 },
+      { no: 14, nama: "ERINA SIPTA RENATA", pai: 86.0, ppkn: 94.11764705882352, indo: 93.0, ipas: 82.0, mtk: 80.0, dawet: 94.0, bjawa: 90.0, binggris: 97.0 },
+      { no: 15, nama: "FAKHRIE ZHAFRAN KHAIRY", pai: 86.0, ppkn: 86.76470588235294, indo: 80.0, ipas: 87.0, mtk: 73.0, dawet: 97.0, bjawa: 85.0, binggris: 93.0 },
+      { no: 16, nama: "FAREL GAYUH WIBOWO", pai: 82.0, ppkn: 86.76470588235294, indo: 78.0, ipas: 77.0, mtk: 60.0, dawet: 90.0, bjawa: 84.0, binggris: 93.0 },
+      { no: 17, nama: "FAUZAN ADLI AZHIM", pai: 79.0, ppkn: 95.58823529411765, indo: 78.0, ipas: 83.0, mtk: 67.0, dawet: 93.0, bjawa: 79.0, binggris: 90.0 },
+      { no: 18, nama: "FAZILAH ZAHIA AZZALFA", pai: 92.0, ppkn: 95.58823529411765, indo: 92.0, ipas: 100.0, mtk: 97.0, dawet: 100.0, bjawa: 100.0, binggris: 100.0 },
+      { no: 19, nama: "FIRDAUS ARDIANSYAH SUDRAJAT", pai: 71.0, ppkn: 73.52941176470588, indo: 70.0, ipas: 67.0, mtk: 57.0, dawet: 89.0, bjawa: 65.0, binggris: 73.0 },
+      { no: 20, nama: "LUTHFIE SAKHI ZAIDAN", pai: 79.0, ppkn: 75.0, indo: 82.0, ipas: 73.0, mtk: 53.0, dawet: 93.0, bjawa: 85.0, binggris: 80.0 },
+      { no: 21, nama: "MAULANA SAMAN HIDAYATULLOH", pai: 86.0, ppkn: 80.88235294117648, indo: 73.0, ipas: 65.0, mtk: 63.0, dawet: 97.0, bjawa: 63.0, binggris: 73.0 },
+      { no: 22, nama: "MAULIDATUL MUSTAFIDAH", pai: 40.0, ppkn: 66.17647058823529, indo: 50.0, ipas: 50.0, mtk: 53.0, dawet: 61.0, bjawa: 50.0, binggris: 40.0 },
+      { no: 23, nama: "MIKAILA DEVI NAMIRA", pai: 85.0, ppkn: 94.11764705882352, indo: 80.0, ipas: 77.0, mtk: 77.0, dawet: 97.0, bjawa: 84.0, binggris: 83.0 },
+      { no: 24, nama: "MUHAMAD THORIQ ZIYAD", pai: 83.0, ppkn: 83.82352941176471, indo: 87.0, ipas: 88.0, mtk: 73.0, dawet: 96.0, bjawa: 82.0, binggris: 87.0 },
+      { no: 25, nama: "NAFISA NAYLA SALSABILA", pai: 88.0, ppkn: 92.64705882352942, indo: 80.0, ipas: 83.0, mtk: 67.0, dawet: 99.0, bjawa: 87.0, binggris: 87.0 },
+      { no: 26, nama: "NAILA ZIFANA KHOIRUNISA", pai: 82.0, ppkn: 94.11764705882352, indo: 90.0, ipas: 68.0, mtk: 73.0, dawet: 96.0, bjawa: 79.0, binggris: 93.0 },
+      { no: 27, nama: "RAFA AZKA PUTRA PRATAMA", pai: 71.0, ppkn: 77.94117647058823, indo: 75.0, ipas: 58.0, mtk: 50.0, dawet: 88.0, bjawa: 65.0, binggris: 77.0 },
+      { no: 28, nama: "RESTU IBNU PRATAMA", pai: 91.0, ppkn: 97.05882352941177, indo: 78.0, ipas: 72.0, mtk: 80.0, dawet: 94.0, bjawa: 81.0, binggris: 97.0 },
+      { no: 29, nama: "REVAN AZKA ADI UTAMA", pai: 65.0, ppkn: 90.0, indo: 78.0, ipas: 83.0, mtk: 63.0, dawet: 93.0, bjawa: 90.0, binggris: 93.0 },
+      { no: 30, nama: "SOFIYANA DEWI SEPTIANI", pai: 86.0, ppkn: 94.11764705882352, indo: 80.0, ipas: 88.0, mtk: 77.0, dawet: 94.0, bjawa: 90.0, binggris: 93.0 },
+      { no: 31, nama: "WIDYA DAVINA QUINN", pai: 74.0, ppkn: 76.47058823529412, indo: 65.0, ipas: 65.0, mtk: 53.0, dawet: 87.0, bjawa: 71.0, binggris: 73.0 },
+      { no: 32, nama: "SRI MARFUAH RAHAYU NINGSIH", pai: 67.0, ppkn: 83.82352941176471, indo: 77.0, ipas: 65.0, mtk: 63.0, dawet: 91.0, bjawa: 73.0, binggris: 70.0 },
+      { no: 33, nama: "ADZAN ABIYU ABBAS", pai: 50.0, ppkn: 66.17647058823529, indo: 50.0, ipas: 50.0, mtk: 57.0, dawet: 60.0, bjawa: 50.0, binggris: 40.0 }
     ];
 
-    const subjects = ["ppkn", "indo", "ipas", "mtk", "dawet", "bjawa", "binggris"];
+    const subjects = ["pai", "ppkn", "indo", "ipas", "mtk", "dawet", "bjawa", "binggris"];
 
     function calcMean(arr) {
       const valid = arr.filter(v => typeof v === "number" && !Number.isNaN(v));
@@ -569,6 +575,7 @@
 
     function renderStats() {
       const idMap = {
+        pai: "Pai",
         ppkn: "Ppkn",
         indo: "Indo",
         ipas: "Ipas",
@@ -593,7 +600,7 @@
         `${rataBelow.length} < ${fmt(avgOverall)} (${rataRed} merah, ${rataYellow} kuning)`;
 
       document.getElementById("avgLegend").textContent =
-        `Max mapel (⭐): PPKN ${fmt(maxMap.ppkn)}, B. Indo ${fmt(maxMap.indo)}, IPAS ${fmt(maxMap.ipas)}, MTK ${fmt(maxMap.mtk)}, DAWET ${fmt(maxMap.dawet)}, B. Jawa ${fmt(maxMap.bjawa)}, B. Inggris ${fmt(maxMap.binggris)} • Merah: < rata-rata & < 70 • Kuning: < rata-rata & ≥ 70.`;
+        `Max mapel (⭐): PAI ${fmt(maxMap.pai)}, PPKN ${fmt(maxMap.ppkn)}, B. Indo ${fmt(maxMap.indo)}, IPAS ${fmt(maxMap.ipas)}, MTK ${fmt(maxMap.mtk)}, DAWET ${fmt(maxMap.dawet)}, B. Jawa ${fmt(maxMap.bjawa)}, B. Inggris ${fmt(maxMap.binggris)} • Merah: < rata-rata & < 70 • Kuning: < rata-rata & ≥ 70.`;
     }
 
     let currentFilter = "all";
@@ -632,6 +639,7 @@
               ${renderRankBadge(item.rank)}
             </div>
           </td>
+          <td class="num">${renderScoreCell(item.pai, item.hl_pai, item.star_pai)}</td>
           <td class="num">${renderScoreCell(item.ppkn, item.hl_ppkn, item.star_ppkn)}</td>
           <td class="num">${renderScoreCell(item.indo, item.hl_indo, item.star_indo)}</td>
           <td class="num">${renderScoreCell(item.ipas, item.hl_ipas, item.star_ipas)}</td>
