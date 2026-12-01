@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1a2a">
 <meta name="lumimon-baru" content="paket1-3-mount-hd2d-v37b">
-<title>Lumimon Legends v40</title>
+<title>Lumimon Legends v42</title>
 <script>
 /* Bingkai tegak (seperti game lama): di layar lebar game tampil sebagai kolom tegak di tengah.
    Tinggi memakai innerHeight (bukan 100vh) supaya tidak terpotong bilah alamat browser HP. */
@@ -2332,7 +2332,289 @@ function pxLook(o) {
   const hs = hi ? 'hijab' : o.hs || (o.type === 'kidh' ? 'hijab' : 'pendek'), hj = hs === 'hijab';
   const hc = hi ? hi.hj : o.hc || (hj ? (o.hijab || '#ffffff') : (o.hair || C.hair));
   const pd = PANTS[o.pants], skirtUni = gOf(o) === 'p';
-  return { hs, hijab: hj ? ramp(hc) : null, hjm: hi && hi.motif, hjp: hi && hi.pin, hjt: hi && hi.trim, hairCol: hj ? null : (o.hc || o.hair || C.hair), skin: o.sk != null ? SKINS[o.sk] : o.skin2 ? C.skin2 : C.skin, eye: o.ec || EY, glasses: o.glasses,
+  
+
+/* ===== v40 · SET GLADIATOR 4 TINGKATAN × 2 KELAMIN (Progresi Siluet: Common Sederhana → Legendary Megah) ===== */
+const GL4 = {
+  gl1: { n:'Bronze Gladiator',   r:1, lv:5,  d:'#4a2c16', m:'#8c5830', l:'#c2864c', x:'#e8be84', h:'#7a2424', h2:'#b83e3e', b:'#a8743c', gl:'#f0c878', cape:'#6e2620', c2:'#9a3c32' },
+  gl2: { n:'Silver Centurion',   r:2, lv:15, d:'#2b364a', m:'#687a98', l:'#a8bad8', x:'#eef5ff', h:'#18489c', h2:'#4894f0', b:'#d8b24c', gl:'#7ee8ff', cape:'#183c82', c2:'#2e66c8' },
+  gl3: { n:'Golden Champion',    r:3, lv:25, d:'#5a3608', m:'#b87e16', l:'#f2be38', x:'#fff5a8', h:'#8c1218', h2:'#ee323a', b:'#fff2a8', gl:'#6af6ff', cape:'#7c1018', c2:'#cc222a' },
+  gl4: { n:'Imperial Imperator', r:4, lv:35, d:'#151122', m:'#32284a', l:'#5c4c82', x:'#ffd23c', h:'#c82218', h2:'#ffb42a', b:'#ffd23c', gl:'#fff69a', cape:'#520e1a', c2:'#b81e2c' }
+};
+const GLID = {};
+for (const k in GL4) {
+  const s = GL4[k];
+  ['gh_','gs_','gp_','gf_','gw_'].forEach(p => { GLID[p + k] = k; });
+  SHIRTS['gs_' + k] = { r: [s.d, s.m, s.l] };
+  SHIRT_PAT['gs_' + k] = 'n2';
+  PANTS['gp_' + k] = { r: [s.d, s.m, s.l], k: 'long', long: 1 };
+  SHOES['gf_' + k] = { c: [s.d, s.m], tall: s.r >= 2 ? 1 : 0 };
+  SH['gh_' + k] = { id:'gh_' + k, slot:'hat',   n:s.n + ' Helm',    p:0, r:s.r };
+  SH['gs_' + k] = { id:'gs_' + k, slot:'shirt', n:s.n + ' Armor',   p:0, r:s.r };
+  SH['gp_' + k] = { id:'gp_' + k, slot:'pants', n:s.n + ' Greaves', p:0, r:s.r };
+  SH['gf_' + k] = { id:'gf_' + k, slot:'shoes', n:s.n + ' Boots',   p:0, r:s.r };
+  SH['gw_' + k] = { id:'gw_' + k, slot:'back',  n:s.n + ' Cape',    p:0, r:s.r };
+}
+const _pxGL = pxLook;
+pxLook = function(o) {
+  const r = _pxGL(o);
+  r.gg = gOf(o);
+  if (GLID[o.pants] && r.gg === 'p') r.pk = 'skirt';
+  return r;
+};
+
+/* --- 1. HELM / TIARA (Beda siluet jelas per tier!) --- */
+const _hatGL = hat;
+hat = function(g, h, dir) {
+  const k = GLID[h]; if (!k) return _hatGL(g, h, dir);
+  const s = GL4[k], up = dir === 'up', sd = dir === 'left', fem = N2C && N2C.L.gg === 'p' && !N2C.L.hijab;
+
+  /* === COMMON (Lv 5): Sederhana — tanpa jambul, tanpa sayap === */
+  if (s.r === 1) {
+    if (fem) {
+      // Ikat kepala perunggu tipis polos (rambut terlihat penuh)
+      if (up) { R(g, 3, 3, 10, 1, s.d); R(g, 4, 3, 8, 1, s.l); return; }
+      if (sd) { R(g, 3, 3, 10, 1, s.m); P(g, 4, 3, s.x); return; }
+      R(g, 3, 3, 10, 1, s.m); R(g, 5, 3, 6, 1, s.l); P(g, 8, 3, s.x); return;
+    }
+    // Laki-laki: Helm perunggu terbuka polos (topi baja ringan tanpa jambul & tanpa cheek guard panjang)
+    E(g, 8, 3.8, 6.4, 3.6, [s.d, s.m, s.l, s.x]);
+    R(g, 2, 5, 12, 1, s.d);
+    if (up) { R(g, 3, 5, 10, 3, s.m); R(g, 3, 7, 10, 1, s.d); return; }
+    if (sd) { R(g, 9, 5, 4, 3, s.m); R(g, 2, 5, 2, 1, s.l); return; }
+    R(g, 3, 4, 10, 1, s.l); return;
+  }
+
+  /* === RARE (Lv 15): Prajurit Terlatih — jambul pendek / bando laurel kecil === */
+  if (s.r === 2) {
+    if (fem) {
+      // Bando perak + daun laurel kecil di sisi
+      if (up) { R(g, 3, 3, 10, 1, s.d); R(g, 4, 2, 8, 1, s.l); P(g, 3, 2, s.b); P(g, 12, 2, s.b); return; }
+      if (sd) { R(g, 3, 3, 10, 1, s.m); R(g, 4, 2, 8, 1, s.l); P(g, 4, 2, s.gl); P(g, 11, 1, s.b); P(g, 12, 2, s.x); return; }
+      R(g, 3, 3, 10, 1, s.m); R(g, 4, 2, 8, 1, s.l); P(g, 8, 2, s.gl);
+      P(g, 2, 2, s.b); P(g, 1, 2, s.x); P(g, 13, 2, s.b); P(g, 14, 2, s.x); return;
+    }
+    // Laki-laki: Helm Centurion + pelindung hidung + jambul pendek rapi
+    E(g, 8, 3.6, 6.8, 4.0, [s.d, s.m, s.l, s.x]);
+    R(g, 2, 5, 12, 1, s.d);
+    if (up) {
+      R(g, 2, 5, 12, 4, s.m); R(g, 2, 8, 12, 1, s.d);
+      R(g, 7, -1, 2, 5, s.h); P(g, 7, -1, s.h2); return;
+    }
+    if (sd) {
+      R(g, 9, 5, 4, 4, s.m); R(g, 12, 5, 1, 4, s.d); R(g, 2, 4, 10, 1, s.l);
+      // Jambul pendek rapi di atas kepala
+      [[5,-1,s.h2],[6,-2,s.h2],[7,-2,s.h],[8,-2,s.h],[9,-1,s.h],[10,-1,s.h],[11,0,s.h]].forEach(([x,y,c]) => P(g, x, y, c));
+      return;
+    }
+    R(g, 2, 4, 12, 1, s.b);
+    R(g, 1, 5, 2, 4, s.m); R(g, 13, 5, 2, 4, s.m); // cheek guard sedang
+    P(g, 8, 5, s.l); P(g, 8, 6, s.m); // nose guard
+    R(g, 7, -2, 2, 3, s.h); P(g, 7, -2, s.h2); // jambul pendek
+    return;
+  }
+
+  /* === EPIC (Lv 25) & LEGENDARY (Lv 35): Megah (Galea Penuh & Mahkota Valkyrie Bersayap) === */
+  if (fem) {
+    if (up) {
+      R(g, 2, 3, 12, 1, s.d); R(g, 3, 2, 10, 1, s.b);
+      [[2,2,s.l],[1,1,s.x],[0,0,s.b],[13,2,s.l],[14,1,s.x],[15,0,s.b]].forEach(([x,y,c]) => P(g, x, y, c));
+      P(g, 7, 1, s.h2); P(g, 8, 1, s.h); P(g, 8, 0, s.gl);
+      if (s.r === 4) { [[0,-1,s.h2],[1,0,s.gl],[15,-1,s.h2],[14,0,s.gl],[7,0,s.h2]].forEach(([x,y,c]) => P(g, x, y, c)); }
+      return;
+    }
+    if (sd) {
+      R(g, 3, 3, 11, 1, s.m); R(g, 3, 2, 9, 1, s.b); P(g, 4, 2, s.gl);
+      [[10,2,s.l],[11,1,s.x],[12,0,s.b],[13,1,s.l],[12,2,s.m],[14,2,s.x],[13,3,s.m]].forEach(([x,y,c]) => P(g, x, y, c));
+      P(g, 13, -1, s.h2); P(g, 14, 0, s.h);
+      if (s.r === 4) { [[12,-2,s.gl],[14,-1,s.h2],[15,0,s.h2],[15,1,s.h],[5,1,s.x],[6,0,s.b]].forEach(([x,y,c]) => P(g, x, y, c)); }
+      return;
+    }
+    R(g, 3, 3, 10, 1, s.m); R(g, 4, 2, 8, 1, s.b);
+    P(g, 7, 2, s.x); P(g, 8, 2, s.gl); P(g, 9, 2, s.x); P(g, 8, 1, s.x); P(g, 8, 0, s.gl);
+    [[2,3,s.l],[1,2,s.x],[0,1,s.b],[1,3,s.m],[2,4,s.m],
+     [13,3,s.l],[14,2,s.x],[15,1,s.b],[14,3,s.m],[13,4,s.m]].forEach(([x,y,c]) => P(g, x, y, c));
+    if (s.r === 4) {
+      // Mahkota Valkyrie penuh + sayap tinggi menyala
+      [[0,0,s.h2],[0,-1,s.gl],[1,1,s.h2],[15,0,s.h2],[15,-1,s.gl],[14,1,s.h2],[6,1,s.b],[10,1,s.b],[7,0,s.h2],[9,0,s.h2],[8,-1,s.gl]].forEach(([x,y,c]) => P(g, x, y, c));
+    }
+    return;
+  }
+
+  // Laki-laki Epic & Legendary
+  if (up) {
+    E(g, 8, 3.6, 7.0, 4.2, [s.d, s.m, s.l, s.x]);
+    R(g, 2, 5, 12, 5, s.m); R(g, 2, 9, 12, 1, s.d); R(g, 3, 8, 10, 1, s.b);
+    for (let y = -3; y <= 7; y++) {
+      P(g, 7, y, y < 1 ? s.h2 : s.h); P(g, 8, y, y < 0 ? s.h2 : s.h);
+      if (y < 2) { P(g, 6, y + 1, s.h); P(g, 9, y + 1, s.h); }
+    }
+    if (s.r === 4) {
+      P(g, 7, -4, s.gl); P(g, 8, -4, s.h2);
+      [[1,2,s.x],[0,1,s.x],[0,0,s.gl],[14,2,s.x],[15,1,s.x],[15,0,s.gl]].forEach(([x,y,c]) => P(g, x, y, c));
+    }
+    return;
+  }
+  if (sd) {
+    E(g, 8.4, 3.6, 6.6, 4.2, [s.d, s.m, s.l, s.x]);
+    R(g, 2, 4, 11, 1, s.b); R(g, 2, 5, 11, 1, s.d);
+    R(g, 9, 5, 5, 5, s.m); R(g, 13, 5, 1, 5, s.d); R(g, 10, 9, 4, 1, s.b);
+    R(g, 3, 5, 2, 3, s.l); P(g, 2, 5, s.d);
+    [[4,-2,s.h2],[5,-2,s.h2],[6,-2,s.h2],[7,-2,s.h],[8,-2,s.h],[9,-2,s.h],[10,-1,s.h],[11,-1,s.h2],[12,0,s.h],[13,1,s.h],[14,2,s.h2],[14,3,s.h],[15,4,s.h],
+     [5,-3,s.h2],[7,-3,s.gl],[9,-3,s.h],[11,-2,s.h2],[13,0,s.h2]].forEach(([x,y,c]) => P(g, x, y, c));
+    if (s.r === 4) {
+      [[4,-3,s.gl],[6,-4,s.gl],[8,-4,s.h2],[10,3,s.x],[11,2,s.x],[12,1,s.gl],[3,6,s.gl]].forEach(([x,y,c]) => P(g, x, y, c));
+    }
+    return;
+  }
+  E(g, 8, 3.5, 7.0, 4.1, [s.d, s.m, s.l, s.x]);
+  R(g, 2, 4, 12, 1, s.b); R(g, 2, 5, 12, 1, s.d);
+  R(g, 1, 5, 2, 6, s.m); R(g, 1, 5, 1, 5, s.l); R(g, 13, 5, 2, 6, s.m); R(g, 14, 5, 1, 6, s.d);
+  P(g, 2, 10, s.b); P(g, 13, 10, s.b);
+  P(g, 7, 5, s.m); P(g, 8, 5, s.l); P(g, 7, 6, s.d); P(g, 8, 6, s.m);
+  P(g, 8, 3, s.gl); P(g, 7, 3, s.b); P(g, 9, 3, s.b);
+  R(g, 6, -3, 4, 4, s.h); R(g, 7, -3, 2, 4, s.h2); P(g, 5, -2, s.h2); P(g, 10, -2, s.h2); P(g, 7, -4, s.gl); P(g, 8, -4, s.h2);
+  if (s.r === 4) {
+    // Sayap emas besar + mata menyala di balik visor untuk Legendary!
+    [[1,3,s.b],[1,2,s.x],[0,1,s.x],[0,0,s.gl],[14,3,s.b],[14,2,s.x],[15,1,s.x],[15,0,s.gl]].forEach(([x,y,c]) => P(g, x, y, c));
+    P(g, 5, 7, s.gl); P(g, 10, 7, s.gl);
+  }
+};
+
+/* --- 2. JUBAH (Common: syal pendek, Rare: jubah setengah, Epic: panjang berlis, Legendary: imperial lebar!) --- */
+const _backGL = backAt;
+backAt = function(g, o, dir, front) {
+  const k = GLID[o.bk]; if (!k) return _backGL(g, o, dir, front);
+  const s = GL4[k], up = dir === 'up', sd = dir === 'left', fl = (N2C && N2C.f) % 2;
+  if (up ? !front : front) return;
+
+  if (s.r === 1) {
+    // Common: hanya syal bahu pendek (tanpa jubah panjang!)
+    if (up) { R(g, 4, 11, 8, 3, s.cape); R(g, 5, 11, 6, 2, s.c2); P(g, 5, 14, s.cape); P(g, 6, 14 + fl, s.c2); }
+    else if (sd) { R(g, 10, 11, 3, 4, s.cape); P(g, 12, 15 + fl, s.c2); }
+    return;
+  }
+  if (s.r === 2) {
+    // Rare: jubah setengah punggung rapi
+    if (up) {
+      for (let y = 11; y <= 18; y++) { const hw = y < 14 ? 4 : 5; for (let x = 8 - hw; x < 8 + hw; x++) P(g, x, y + (y > 16 ? fl : 0), y === 18 ? s.b : (x === 8 - hw || x === 7 + hw) ? s.d : s.c2); }
+    } else if (sd) {
+      for (let y = 11; y <= 17; y++) for (let x = 10; x < 12 + ((y - 11) >> 2); x++) P(g, x, y, y === 17 ? s.b : s.c2);
+    } else {
+      for (let y = 12; y <= 17; y++) { P(g, 2, y, s.cape); P(g, 13, y, s.cape); }
+    }
+    return;
+  }
+  // Epic (len 22) & Legendary (len 24 + lebar + emblem emas!)
+  const len = s.r === 4 ? 24 : 22;
+  if (up) {
+    for (let y = 11; y <= len; y++) {
+      const hw = s.r === 4 ? (y < 14 ? 5 : y < 18 ? 6 : 7) : (y < 14 ? 4 : y < 18 ? 5 : 6);
+      for (let x = 8 - hw; x < 8 + hw; x++) {
+        const yy = y + (y > 19 ? fl : 0);
+        const edge = x === 8 - hw || x === 7 + hw;
+        P(g, x, yy, y === len ? s.b : edge ? (s.r === 4 ? s.b : s.d) : (x % 3 === 0 ? s.cape : s.c2));
+      }
+    }
+    R(g, 3, 11, 10, 1, s.b);
+    R(g, 7, 13, 2, 7, s.b); P(g, 7, 15, s.gl); P(g, 8, 15, s.gl);
+    if (s.r === 4) { P(g, 6, 14, s.b); P(g, 9, 14, s.b); P(g, 5, 15, s.b); P(g, 10, 15, s.b); P(g, 6, 18, s.b); P(g, 9, 18, s.b); }
+  } else if (sd) {
+    for (let y = 11; y <= len - 1; y++) {
+      const w = (s.r === 4 ? 2 : 1) + Math.min(4, (y - 10) >> 1);
+      for (let x = 10; x < 10 + w; x++) P(g, x, y + (y > 18 ? fl : 0), y === len - 1 ? s.b : x === 10 + w - 1 ? s.d : s.c2);
+    }
+  } else {
+    for (let y = 12; y <= len - 1; y++) {
+      P(g, 1, y, s.r === 4 ? s.b : s.d); P(g, 2, y, y === len - 1 ? s.b : s.cape);
+      P(g, 14, y, s.r === 4 ? s.b : s.d); P(g, 13, y, y === len - 1 ? s.b : s.cape);
+    }
+  }
+};
+
+/* --- 3. DETAIL ZIRAH PER TIER (Common: Asimetris ringan → Legendary: Zirah Penuh Berlapis!) --- */
+const _olGL = outline;
+outline = function(g) {
+  if (N2C) {
+    const L = N2C.L, dir = N2C.dir, up = dir === 'up', sd = dir === 'left', fr = dir === 'down';
+    const ks = GLID[L.sid], kp = GLID[L.pant], kf = GLID[L.shoes];
+    if (ks) {
+      const s = GL4[ks];
+      if (s.r === 1) {
+        /* Common: Tali selempang kulit menyilang + 1 pauldron asimetris kiri saja! */
+        if (fr) {
+          R(g, 2, 11, 3, 2, s.m); R(g, 2, 11, 3, 1, s.l); P(g, 3, 11, s.x); // 1 pauldron kiri saja!
+          [[5,12],[6,13],[7,14],[8,15],[9,16]].forEach(([x,y]) => P(g, x, y, s.b)); // tali selempang
+          R(g, 4, 17, 8, 1, s.d); P(g, 7, 17, s.b); P(g, 8, 17, s.b);
+        } else if (sd) {
+          R(g, 6, 11, 3, 2, s.m); R(g, 6, 11, 3, 1, s.l);
+          R(g, 5, 17, 6, 1, s.d);
+        } else {
+          R(g, 2, 11, 3, 2, s.m); R(g, 4, 17, 8, 1, s.d);
+        }
+      } else {
+        /* Rare, Epic, Legendary */
+        if (fr) {
+          for (let y = 12; y <= 16; y++) for (let x = 5; x <= 10; x++) {
+            P(g, x, y, y === 12 ? s.x : (x === 5 || x === 10) ? s.d : (y === 14 && (x === 6 || x === 9)) ? s.l : s.m);
+          }
+          if (s.r >= 3) { P(g, 6, 13, s.b); P(g, 9, 13, s.b); P(g, 7, 14, s.gl); P(g, 8, 14, s.gl); }
+          else { P(g, 7, 13, s.x); P(g, 8, 13, s.x); }
+          if (s.r === 4) { P(g, 7, 13, s.gl); P(g, 8, 13, s.x); P(g, 5, 14, s.b); P(g, 10, 14, s.b); }
+          // Pauldron kiri-kanan (makin besar di Epic & Legendary)
+          for (const x of [2, 11]) { R(g, x, 11, 3, 2, s.m); R(g, x, 11, 3, 1, s.l); P(g, x + 1, 11, s.x); }
+          if (s.r >= 3) { P(g, 1, 12, s.b); P(g, 14, 12, s.b); P(g, 2, 10, s.b); P(g, 13, 10, s.b); }
+          if (s.r === 4) { P(g, 1, 10, s.x); P(g, 14, 10, s.x); P(g, 1, 11, s.gl); P(g, 14, 11, s.gl); }
+          // Bracer + Sabuk
+          R(g, 3, 15, 1, 2, s.l); R(g, 12, 15, 1, 2, s.l);
+          if (s.r >= 3) { P(g, 3, 16, s.b); P(g, 12, 16, s.b); }
+          R(g, 4, 17, 8, 1, s.d); R(g, 5, 17, 6, 1, s.b); P(g, 7, 17, s.gl); P(g, 8, 17, s.x);
+        } else if (sd) {
+          for (let y = 12; y <= 16; y++) for (let x = 5; x <= 9; x++) P(g, x, y, y === 12 ? s.x : x === 5 ? s.l : s.m);
+          R(g, 6, 11, 4, 2, s.m); R(g, 6, 11, 4, 1, s.l); P(g, 7, 11, s.x);
+          if (s.r >= 3) { P(g, 8, 10, s.b); P(g, 7, 10, s.x); }
+          if (s.r === 4) { P(g, 8, 9, s.gl); }
+          R(g, 7, 15, 2, 2, s.l); R(g, 5, 17, 6, 1, s.b); P(g, 6, 17, s.gl);
+        } else {
+          for (const x of [2, 11]) { R(g, x, 11, 3, 2, s.m); R(g, x, 11, 3, 1, s.l); }
+          R(g, 4, 17, 8, 1, s.b);
+        }
+      }
+    }
+    if (kp) {
+      const s = GL4[kp];
+      if (s.r === 1) {
+        // Common: polos ringan, tanpa trim emas/selendang mewah
+        if (L.pk === 'skirt') { const x0 = sd ? 5 : 4, w = sd ? 6 : 8; R(g, x0, 18, w, 1, s.d); R(g, x0, 21, w, 1, s.d); }
+        else if (!up) R(g, sd ? 5 : 4, 18, sd ? 6 : 8, 1, s.d);
+      } else if (L.pk === 'skirt') {
+        const x0 = sd ? 5 : 4, w = sd ? 6 : 8;
+        for (let x = x0; x < x0 + w; x++) for (let y = 18; y <= 21; y++) P(g, x, y, (x - x0) % 2 ? s.m : s.l);
+        if (s.r >= 3) for (let x = x0; x < x0 + w; x += 2) P(g, x, 22, s.b);
+        R(g, x0, 18, w, 1, s.d);
+        if (fr && s.r >= 3) { R(g, 7, 18, 2, 4, s.h); P(g, 7, 21, s.b); P(g, 8, 21, s.b); P(g, 7, 19, s.h2); }
+      } else {
+        const xs = sd ? [6, 8] : [5, 9];
+        for (const x of xs) { R(g, x, 19, 2, 2, s.l); P(g, x, 19, s.x); P(g, x + 1, 21, s.d); }
+        if (!up) {
+          R(g, sd ? 5 : 4, 18, sd ? 6 : 8, 1, s.m);
+          if (fr && s.r >= 3) { R(g, 7, 18, 2, 3, s.h); P(g, 7, 20, s.b); P(g, 8, 20, s.b); }
+        }
+      }
+    }
+    if (kf && GL4[kf].r >= 2) {
+      const s = GL4[kf];
+      if (!up) {
+        const xs = sd ? [5, 7] : [5, 6, 9, 10];
+        for (const x of xs) P(g, sd ? x - 1 : x, 23, s.r >= 3 ? s.b : s.l);
+        if (!sd) { P(g, 4, 22, s.l); P(g, 11, 22, s.l); } else P(g, 4, 22, s.x);
+      } else { P(g, 5, 22, s.l); P(g, 10, 22, s.l); }
+    }
+  }
+  return _olGL(g);
+};
+
+return { hs, hijab: hj ? ramp(hc) : null, hjm: hi && hi.motif, hjp: hi && hi.pin, hjt: hi && hi.trim, hairCol: hj ? null : (o.hc || o.hair || C.hair), skin: o.sk != null ? SKINS[o.sk] : o.skin2 ? C.skin2 : C.skin, eye: o.ec || EY, glasses: o.glasses,
     shirt: o.top || (SHIRTS[o.shirt] && SHIRTS[o.shirt].r) || C.white, pat: (typeof SHIRT_PAT !== 'undefined' && SHIRT_PAT[o.shirt]) || o.shirt, sid: o.shirt || null, tie: false,
     bottom: o.bottomR || (pd && pd.r) || ['#1a2a5a', '#2f4f9a', '#5a7ac8'], pk: pd ? pd.k : o.bottomR ? 'long' : skirtUni ? 'skirt' : 'sd', pant: o.pants, hat: hi ? null : o.hat, shoes: o.shoes, gl: (typeof EL_GL !== 'undefined' && EL_GL[o.glass]) || o.glass || null, bk: o.back || null };
 }
@@ -5624,7 +5906,7 @@ const JOBS={
   lumi:{n:'Lumi Master',ic:'🐾',c:'#7dff8a',st:[3,2,3,3],w:['tongkat'],hp:1,atk:.4,bon:{dr:.03},ps:'Soul Bond',pd:'Bawa 2 Lumi (3 Lumi mulai Lv 20), tiap Lumi ×1,85. Seranganmu sendiri ×0,4. Tangkap Lumi 24%, EXP Lumi ×1,5.',d:'Pawang Lumi: bertarung bersama tim Lumi. Kamu sendiri lemah.'}};
 const KIND={pedang:'Sword',perisai:'Sword & Shield',tombak:'Spear',ganda:'Twin Blades',busur:'Bow',buku:'Spellbook',tongkat:'Staff'};
 const KIC={pedang:'🗡️',perisai:'🛡️',tombak:'🔱',ganda:'⚔️',busur:'🏹',buku:'📖',tongkat:'🪄'};
-const isStaff=w=>!!(w&&w.def&&(w.def[3]==='staff'||w.def[3]==='n2staff'));
+let isStaff=w=>!!(w&&w.def&&(w.def[3]==='staff'||w.def[3]==='n2staff'));
 const kindOf=w=>w?(isStaff(w)?'tongkat':w.type):'pedang';
 const jobOf=()=>JOBS[PROF.job]||JOBS.warrior;
 /* ---------- tangga senjata ber-level tetap ---------- */
@@ -6539,7 +6821,7 @@ function llEnd(w){if(!LLF)return;const[A,B]=G.F;G.ended=G.round;G.st='over';cons
     const log=llReward(f,A);sheet('🏆 WIN!',`<div class="rew">${log.map(l=>`<div>${l}</div>`).join('')}</div><button class="go px" id="llOk">▶ Continue</button>`);$('llOk').onclick=()=>llDone({win:1})},dl)}
 function llReward(f,A){const AC=f.ac||{m:1,d:1,t:''},GP=f.gp||llLvGap(f.L),P=PROF,L=f.L,e=f.enc,K=e.kind==='mob'?(e.m.k==='e'?2.5:1.3):1,ob=1+orbBonus(),log=[],s=A.stats||{};
   const FX=llFxAll(),gold=Math.round((5+2.5*L)*K*ob*(1+(A.bonus.coin||0)+.2*(FX.gold||0))*(.9+Math.random()*.2)*devM('gold')*AC.m*GP.g),GX=llGearXp(),xp=Math.max(1,Math.round((10+4*L)*K*ob*(1+(A.bonus.exp||0))*(SEL.manual?.25:1)*AC.m*GX.m*GP.x));
-  P.coin+=gold;log.push(`🪙 +${gold} gold`);llAddExp(xp,log);log.splice(1,0,`✨ +${xp} EXP`+(SEL.manual?' <small>(Manual: EXP ¼)</small>':ob>1?` <small>(Orb +${Math.round((ob-1)*100)}%)</small>`:''));
+  P.coin+=gold;log.push(`🪙 +${gold} gold`);llAddExp(xp,log);{const zq=(e.m&&e.m.z?zOfId(e.m.z):null)||e.zn||(typeof llZoneName==='function'?llZoneName():'');if(zq){P.sqKill=P.sqKill||{};P.sqKill[zq]=(P.sqKill[zq]||0)+1}}log.splice(1,0,`✨ +${xp} EXP`+(SEL.manual?' <small>(Manual: EXP ¼)</small>':ob>1?` <small>(Orb +${Math.round((ob-1)*100)}%)</small>`:''));
   llTeamExp(xp,log);
   if(s.qok)log.push(`🧠 ${s.qok} soal benar`);if(AC.t)log.push(AC.t);if(GX.t)log.push(GX.t);if(GP.t)log.push(GP.t);
   if(e.kind==='lumi'){if(Math.random()<(e.shiny?1:(P.job==='lumi'?LMJ.catch:.12)*devM('drop'))&&LG.M[e.id]){const nw=!lumis()[e.id]||!(P.lumiOwn||[]).includes(e.id);P.lumiOwn=P.lumiOwn||[];if(nw){P.lumiOwn.push(e.id);lumis()[e.id]={lv:Math.max(1,L-3),exp:0,sh:e.shiny?1:0};log.push(`🐾 <b>${e.shiny?'✨ ':''}${LG.M[e.id].n}</b> ingin ikut denganmu! (Lv ${Math.max(1,L-3)})`);const c0=P.lumiOwn.length;if(c0%10===0)log.push(`📖 Koleksi ${c0} Lumi! EXP permanen +${colExp()*100|0}%`)}else if(e.shiny&&!lumis()[e.id].sh){lumis()[e.id].sh=1;log.push(`✨ ${LG.M[e.id].n}-mu kini <b>Shiny</b>! Power +10%`)}else{P.coin+=40;log.push(`🐾 ${LG.M[e.id].n} sudah kamu punya → +40 🪙`)}}}
@@ -6630,7 +6912,7 @@ function llHero(){const P=PROF,J=jobOf(),f=mkFighter(llMyCfg(),0),B=f.bonus,pc=v
   const rows=[['❤️ HP',Math.round(f.maxHp*J.hp*1.6)],['⚔️ Attack',Math.round(BASE*f.atk*J.atk*10)/10],['🛡️ Defense',pc(B.dr||0)],['🎯 Critical',pc(.12+(B.crit||0))],['🍃 Evasion',pc(B.ev||0)],['⚡ Special Charge',pc(B.jf||0)]];
   sheet(`${J.ic} ${esc(P.name)}`,`<div class="note"><b style="color:${J.c}">${J.n}</b> · Lv ${P.lv} · EXP ${P.exp}/${needXP(P.lv)}<br>Passive <b>${J.ps}</b>: ${J.pd}</div>
    <div class="lst">${rows.map(([a,b])=>`<div class="it"><span>${a}</span><i>${b}</i></div>`).join('')}</div>
-   <div class="note">🔮 Orb Level: <b>${ORBL[orbLv()-1].n}</b> (${ORBL[orbLv()-1].t})</div>
+   <div class="note">⚜️ Pangkat: <b style="color:${knightRank().c}">${knightRank().n}</b><br>🔮 Orb Level: <b>${ORBL[orbLv()-1].n}</b> (${ORBL[orbLv()-1].t})</div>
    <div class="sec">Change Job <small>(di kota, bayar gold)</small></div><div class="lst">${Object.entries(JOBS).filter(([k])=>k!==P.job).map(([k,j])=>`<div class="it" data-j="${k}"><span class="ic">${j.ic}</span><span><b>${j.n}</b><small>${j.w.map(w=>KIND[w]).join(', ')}</small></span><i>🪙 ${JOBFEE(P.lv)}</i></div>`).join('')}</div>`);
   $('ksheet').querySelectorAll('[data-j]').forEach(el=>el.onclick=()=>llJob(el.dataset.j))}
 function llJob(k){const P=PROF,c=JOBFEE(P.lv),W=window.__LLW;if(W&&!/Baniara/.test(llZoneName())){sheet('🔒 Change Job',`<div class="note">Ganti job hanya bisa di kota (Baniara Village).</div><button class="go px" onclick="closeSheet()">OK</button>`);return}
@@ -6684,10 +6966,129 @@ function llVillageGift(vn,nm){const P=PROF,d=today();P.vg=P.vg&&P.vg.d===d?P.vg:
   P.vg.got.push(vn);const g=15+P.lv*3,ore=0;P.coin+=g;saveP();SND.win&&SND.win();
   sheet('💬 '+nm,`<div class="note"><b>${nm}:</b> "Penjaga Orb! Ini sedikit bekal dari ${vn}. Semoga Kabut Lupa cepat hilang!"</div><div class="rew"><div>🪙 +${g} gold</div></div><button class="go px" onclick="closeSheet()">Terima kasih!</button>`)}
 /* papan Quests sementara: cerita utama = nyalakan 8 Tugu Angka (quest lengkap di tahap 2e) */
-function llQuests(){const T=PROF.tugu||{},n=Object.keys(DGN).filter(id=>T[id]).length;
-  sheet('📜 Quests',`<div class="note"><b>Main Quest · Penjaga Orb</b><br>Kabut Lupa menutupi pulau. Kalahkan Boss di dungeon tiap zona untuk menyalakan kembali <b>Tugu Angka</b>. (${n}/8)</div>
-   <div class="lst">${Object.keys(DGN).map(id=>{const zn=zOfId(id),l=LZ[zn].lv,ok=T[id];return`<div class="it ${ok?'on':''}"><span class="ic">${ok?'🗿':'⬜'}</span><span><b>${zn}</b><small>🏰 ${DGN[id]} · Lv ${l[0]}–${l[1]}${ok?` · ✅ menyala (${ZDIF[ok-1].n})`:''}</small></span></div>`}).join('')}</div>
-   <div class="note">💡 Quest cerita lengkap & misi harian menyusul.</div>`)}
+const MAIN_Q=[
+  {id:'ch1',ch:1,n:'Chapter 1 · Sumpah Cadet',rank:'Orb Knight Cadet',rankC:'#e9ecf5',
+   story:'Cahaya Knowledge Orb di Baniara mulai redup. Commander Valen memintamu mengasah ilmu dan membersihkan dua dungeon pertama.',
+   dgs:['windy','mirror'],needOrb60:1,needSub:0,
+   rw:{set:'ok_cadet',r:1,lv:10,coin:250,exp:250,ore:0,mbox:0},
+   rwTxt:'Pangkat Cadet · 1 pcs Cadet Armor (Common) · 250 🪙 · 250 EXP'},
+  {id:'ch2',ch:2,n:'Chapter 2 · Perisai Rimba & Rawa',rank:'Orb Knight Soldier',rankC:'#4aa8ff',
+   story:'Kabut Lupa mengental di Western Wilds. Bantu sub-desa dan taklukkan Boss rawa & hutan purba!',
+   dgs:['marsh','wildwood'],needOrb60:0,needSub:1,
+   rw:{set:'ok_soldier',r:2,lv:20,coin:700,exp:800,ore:15,mbox:0},
+   rwTxt:'Pangkat Soldier · 1 pcs Soldier Armor (Rare) · 700 🪙 · 800 EXP · 15 🪨'},
+  {id:'ch3',ch:3,n:'Chapter 3 · Penjelajah Badai & Pasir',rank:'Orb Knight Lieutenant',rankC:'#b46cff',
+   story:'Jalur pesisir timur dan gurun merah terputus oleh perompak hantu dan badai pasir. Buktikan kelayakanmu jadi Perwira!',
+   dgs:['coral','desert'],needOrb60:0,needSub:3,
+   rw:{set:'ok_lieutenant',r:3,lv:30,coin:1800,exp:2000,ore:0,mbox:1},
+   rwTxt:'Pangkat Lieutenant · 1 pcs Lieutenant Armor (Epic) · 1.800 🪙 · 2.000 EXP · 1 Mystery Box'},
+  {id:'ch4',ch:4,n:'Chapter 4 · Penjaga Cahaya Sejati',rank:'Orb Knight Commander',rankC:'#ffc83a',
+   story:'Dua pilar terakhir di puncak es dan kaldera api menunggu. Nyalakan kembali seluruh pulau dan hadapi rahasia Abyss!',
+   dgs:['frost','ember'],needOrb60:0,needSub:5,
+   rw:{set:'ok_commander',r:4,lv:40,coin:4000,exp:4500,ore:35,mbox:2},
+   rwTxt:'Pangkat Commander · 1 pcs Commander Armor (Legendary) · 4.000 🪙 · 4.500 EXP · 2 Mystery Box · 35 🪨'}
+];
+const SUB_Q=[
+  {id:'mossbrook',n:'Mossbrook Hamlet',npc:'Pak Rawa',zones:['Misty Marsh','Wildwood Forest'],kills:5,qNeed:5,
+   desc:'Penduduk lupa takaran ramuan penawar kabut. Kalahkan 5 monster di Misty Marsh / Wildwood & jawab 5 soal Orb benar.',
+   rw:{coin:300,exp:350,ore:8,mbox:0},rwTxt:'300 🪙 · 350 EXP · 8 🪨 Ore'},
+  {id:'tidecrest',n:'Tidecrest Port',npc:'Pak Bahari',zones:['Coral Coast'],kills:5,qNeed:10,
+   desc:'Nelayan lupa menghitung jaring & diganggu perompak. Kalahkan 5 monster di Coral Coast & jawab 10 soal Orb benar.',
+   rw:{coin:550,exp:650,ore:12,mbox:0},rwTxt:'550 🪙 · 650 EXP · 12 🪨 Ore'},
+  {id:'sunspire',n:'Sunspire Oasis',npc:'Pak Gurun',zones:['Crimson Desert'],kills:5,qNeed:15,
+   desc:'Kafilah kesulitan membagi jatah air oasis. Kalahkan 5 monster di Crimson Desert & jawab 15 soal Orb benar.',
+   rw:{coin:900,exp:1100,ore:15,mbox:0},rwTxt:'900 🪙 · 1.100 EXP · 15 🪨 Ore'},
+  {id:'frostwatch',n:'Frostwatch Outpost',npc:'Kakek Salju',zones:['Frostpeak'],kills:5,qNeed:20,
+   desc:'Suhu ekstrem membuat catatan logistik pos kacau. Kalahkan 5 monster di Frostpeak & jawab 20 soal Orb benar.',
+   rw:{coin:1300,exp:1600,ore:20,mbox:0},rwTxt:'1.300 🪙 · 1.600 EXP · 20 🪨 Ore'},
+  {id:'ashen',n:'Ashen Camp',npc:'Penjaga Bara',zones:['Ember Crater'],kills:5,qNeed:25,
+   desc:'Pandai besi salah menakar campuran logam karena kabut. Kalahkan 5 monster di Ember Crater & jawab 25 soal Orb benar.',
+   rw:{coin:1800,exp:2200,ore:0,mbox:1},rwTxt:'1.800 🪙 · 2.200 EXP · 1 Mystery Box'}
+];
+function orbTotalCorrect(){const S=PROF.orbStat||{};let c=0;for(const k in S)c+=(S[k]&&S[k].c)||0;return c}
+function orbMasteredCount(){let n=0;for(let L=1;L<=ORBL.length;L++)if(orbPct(L)>=60)n++;return n}
+function subQDoneCount(){const D=PROF.sqDone||{};return SUB_Q.filter(q=>D[q.id]).length}
+function subQKills(q){const K=PROF.sqKill||{};return q.zones.reduce((s,z)=>s+(K[z]||0),0)}
+function knightRank(){const M=PROF.mqDone||{};for(let i=MAIN_Q.length-1;i>=0;i--)if(M[MAIN_Q[i].id])return{n:MAIN_Q[i].rank,c:MAIN_Q[i].rankC};return{n:'Orb Knight Recruit',c:'#cbd5e1'}}
+function mainQReady(q){
+  const T=PROF.tugu||{},M=PROF.mqDone||{};if(M[q.id])return false;
+  if(q.ch>1&&!M['ch'+(q.ch-1)])return false;
+  if(!q.dgs.every(id=>T[id]))return false;
+  if(q.needOrb60&&orbMasteredCount()<q.needOrb60)return false;
+  if(q.needSub&&subQDoneCount()<q.needSub)return false;
+  return true;
+}
+function claimMainQ(id){
+  const q=MAIN_Q.find(x=>x.id===id);if(!q||!mainQReady(q))return;
+  PROF.mqDone=PROF.mqDone||{};PROF.mqDone[id]=1;
+  const rw=q.rw,log=[];
+  PROF.coin+=rw.coin;log.push(`🪙 +${rw.coin} gold`);
+  llAddExp(rw.exp,log);
+  if(rw.ore){PROF.ore=(PROF.ore||0)+rw.ore;log.push(`🪨 +${rw.ore} Ore`)}
+  if(rw.mbox){PROF.mbox=(PROF.mbox||0)+rw.mbox;log.push(`🎁 +${rw.mbox} Mystery Box`)}
+  const sl=pick(['hat','shirt','pants','shoes','back']);
+  const it=setItem(rw.set,sl,rw.r,rw.lv);giveItem(it,log);
+  saveP();SND.win&&SND.win();
+  sheet('👑 Promosi Pangkat!',`<div class="reveal"><div class="rv-ic">⚜️</div><b style="color:${q.rankC}">${q.rank}</b><small>${q.n} Selesai!</small></div>
+    <div class="note"><b>Commander Valen:</b> "Luar biasa, Kesatria! Mulai hari ini kamu resmi menyandang pangkat <b>${q.rank}</b>!"</div>
+    <div class="rew">${log.map(l=>`<div>${l}</div>`).join('')}</div>
+    <button class="go px" onclick="llQuests('main')">▶ Lanjut</button>`);
+}
+function claimSubQ(id){
+  const q=SUB_Q.find(x=>x.id===id);if(!q)return;
+  PROF.sqDone=PROF.sqDone||{};if(PROF.sqDone[id])return;
+  if(subQKills(q)<q.kills||orbTotalCorrect()<q.qNeed)return;
+  PROF.sqDone[id]=1;
+  const rw=q.rw,log=[];
+  PROF.coin+=rw.coin;log.push(`🪙 +${rw.coin} gold`);
+  llAddExp(rw.exp,log);
+  if(rw.ore){PROF.ore=(PROF.ore||0)+rw.ore;log.push(`🪨 +${rw.ore} Ore`)}
+  if(rw.mbox){PROF.mbox=(PROF.mbox||0)+rw.mbox;log.push(`🎁 +${rw.mbox} Mystery Box`)}
+  saveP();SND.win&&SND.win();
+  sheet('🏡 Quest Sub-Desa Selesai!',`<div class="note"><b>${q.npc} (${q.n}):</b> "Terima kasih banyak, Kesatria Orb! Desa kami kembali tenang."</div>
+    <div class="rew">${log.map(l=>`<div>${l}</div>`).join('')}</div>
+    <button class="go px" onclick="llQuests('sub')">▶ Lanjut</button>`);
+}
+let QTAB='main';
+function llQuests(tab){
+  if(tab)QTAB=tab;
+  const T=PROF.tugu||{},M=PROF.mqDone||{},SD=PROF.sqDone||{},rk=knightRank();
+  const nTugu=Object.keys(DGN).filter(id=>T[id]).length,nSub=subQDoneCount(),nMain=MAIN_Q.filter(q=>M[q.id]).length;
+  const tabs=`<div class="chtab">
+    <button class="${QTAB==='main'?'on':''}" onclick="llQuests('main')">👑 Main (${nMain}/4)</button>
+    <button class="${QTAB==='sub'?'on':''}" onclick="llQuests('sub')">🏡 Sub-Desa (${nSub}/5)</button>
+    <button class="${QTAB==='tugu'?'on':''}" onclick="llQuests('tugu')">🏛️ Tugu (${nTugu}/8)</button>
+  </div>`;
+  let body='';
+  if(QTAB==='main'){
+    body=`<div class="note"><b>Pangkatmu:</b> <span style="color:${rk.c}"><b>${rk.n}</b></span><br><b>Commander Valen:</b> "Kalahkan Boss dungeon, bantu 5 Sub-Desa, dan kuasai Knowledge Orb untuk memulihkan cahaya pulau!"</div>
+      <div class="lst">${MAIN_Q.map(q=>{
+        const dn=!!M[q.id],lk=q.ch>1&&!M['ch'+(q.ch-1)],rdy=mainQReady(q);
+        const dgSt=q.dgs.map(id=>`${T[id]?'✅':'⬜'} ${DGN[id]}`).join(' · ');
+        const exSt=q.needOrb60?` · ${orbMasteredCount()>=q.needOrb60?'✅':'⬜'} 1 Lv Orb ≥60%`:q.needSub?` · ${nSub>=q.needSub?'✅':'⬜'} Sub-Desa ${nSub}/${q.needSub}`:'';
+        return `<div class="it ${dn?'on':lk?'lk':''}" ${rdy?`onclick="claimMainQ('${q.id}')"` :''}>
+          <span class="ic">${dn?'🏆':rdy?'🎁':lk?'🔒':'📜'}</span>
+          <span><b style="color:${q.rankC}">${q.n}</b><small>${q.story}<br>${dgSt}${exSt}<br>🎁 ${q.rwTxt}</small></span>
+          <i>${dn?'Selesai':rdy?'<b>Klaim!</b>':lk?'Terkunci':'Proses'}</i>
+        </div>`;
+      }).join('')}</div>`;
+  } else if(QTAB==='sub'){
+    const totQ=orbTotalCorrect();
+    body=`<div class="note">Bantu penduduk di <b>5 Sub-Desa</b> yang terdampak Kabut Lupa. Total jawaban Orb benarmu: <b>🧠 ${totQ}</b></div>
+      <div class="lst">${SUB_Q.map(q=>{
+        const dn=!!SD[q.id],kl=Math.min(q.kills,subQKills(q)),oq=Math.min(q.qNeed,totQ),rdy=!dn&&kl>=q.kills&&oq>=q.qNeed;
+        return `<div class="it ${dn?'on':''}" ${rdy?`onclick="claimSubQ('${q.id}')"` :''}>
+          <span class="ic">${dn?'✅':rdy?'🎁':'🏡'}</span>
+          <span><b>${q.n}</b> <small>(${q.npc})</small><small>${q.desc}<br>⚔️ Monster ${kl}/${q.kills} · 🧠 Orb Benar ${oq}/${q.qNeed}<br>🎁 ${q.rwTxt}</small></span>
+          <i>${dn?'Selesai':rdy?'<b>Klaim!</b>':'Proses'}</i>
+        </div>`;
+      }).join('')}</div>`;
+  } else {
+    body=`<div class="note">Kalahkan Boss di tiap dungeon untuk menyalakan kembali <b>Tugu Angka</b> (${nTugu}/8).</div>
+      <div class="lst">${Object.keys(DGN).map(id=>{const zn=zOfId(id),l=LZ[zn].lv,ok=T[id];return`<div class="it ${ok?'on':''}"><span class="ic">${ok?'🗿':'⬜'}</span><span><b>${zn}</b><small>⚔️ ${DGN[id]} · Lv ${l[0]}–${l[1]}</small></span><i>${ok?'Menyala':'Redup'}</i></div>`}).join('')}</div>`;
+  }
+  sheet('📜 Quests · Penjaga Orb',tabs+body);
+}
 
 /* ================= DUNGEON ZONA: jalur pos ala Knight + kabut, Boss di ujung ================= */
 const DGN={windy:'Haunted Windmill',mirror:'Mirror Sanctuary',marsh:'Sunken Village',wildwood:'Root Temple',coral:'Shipwreck Cove',desert:'Sand Pyramid',frost:'Frozen Citadel',ember:'Demon Caldera'};
@@ -7515,6 +7916,7 @@ async function tnJoin(n){if(TWN.ch||TWN.joining)return;const a0=accGet(),a=a0&&!
       if(o.lv!==m.lv||JSON.stringify(o.eq)!==JSON.stringify(m.eq))o.sheet=null;Object.assign(o,{n:m.n,lv:m.lv,job:m.job,pw:m.pw,look:m.look,eq:m.eq,w:m.w,pets:m.pets||[],ev:m.ev,tx:m.x,ty:m.y,tdir:m.d})}
     for(const k in TWN.others)if(!seen[k])delete TWN.others[k]});
   ch.on('broadcast',{event:'pt'},({payload:p})=>{if(ch===TWN.ch&&p&&p.to===TWN.me&&typeof ptMsg==='function')ptMsg(p)});
+  ch.on('broadcast',{event:'ld'},({payload:p})=>{if(ch===TWN.ch&&p&&p.to===TWN.me&&typeof ldMsg==='function')ldMsg(p)});
   ch.on('broadcast',{event:'em'},({payload:p})=>{if(ch!==TWN.ch||!p)return;const o=TWN.others[p.k];if(!o)return;o.bub=p.e!=null?EMO[p.e]:PHR[p.p];o.bubT=Date.now()+3200});
   ch.subscribe(st=>{if(ch!==TWN.ch)return;if(st==='SUBSCRIBED'){TWN.lastTrack=Date.now();ch.track(tnPay()).catch(()=>{})}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){tnLeave();TWN.retry=Date.now()+5000}})}finally{TWN.joining=0}}
 function tnLeave(){const ch=TWN.ch;TWN.ch=null;TWN.others={};if(ch){try{ch.untrack();TWN.sb.removeChannel(ch)}catch(e){}}}
@@ -7952,7 +8354,7 @@ function buyMount(id){const m=LLMNT.byId(id);if(!m||m.src!=='shop'||mntOwn().inc
 function equipMount(id){if(!mntOwn().includes(id))return;PROF.mountId=id;PROF.riding=1;saveP();SND.ok&&SND.ok();if(window.LLW&&LLW.rideSync)try{LLW.rideSync()}catch(e){}openMounts()}
 function devMounts(){LLMNT.LIST.forEach(m=>{if(!mntOwn().includes(m.id))mntOwn().push(m.id)});if(!PROF.mountId)PROF.mountId=12;PROF.riding=1;saveP();if(window.LLW&&LLW.rideSync)try{LLW.rideSync()}catch(e){}devMsg('✔ Semua 15 Mount terbuka!')}
 LLK.mount={hasAny:()=>mntOwn().length>0,active:()=>PROF.mountId&&mntOwn().includes(PROF.mountId)?LLMNT.byId(PROF.mountId):(mntOwn().length?LLMNT.byId(mntOwn()[0]):null),riding:()=>!!PROF.riding,setRiding:v=>{PROF.riding=v?1:0;saveP()},open:()=>openMounts()};
-Object.assign(window,{orbOpen,orbMateri,orbLatih,buyMount,devMounts,equipMount,openMounts,bagExpand,bestEq,buyI,claimA,claimLogin,claimM,closeSheet,cvLair,cvLeave,cvMove,cvResume,cvStart,cvTrap,cvPickShrine,cvBuyPeddler,cvSkipPeddler,devCvReset,devDg,devDragon,devGive,devGold,devJob,devLumi,devLumiLv,devLv,devMBox,devSet,devToggle,devTp,dgResume,dgStart,gqSet,itemSheet,krJoin,lockI,lookSet,mbOpen,openBag,openLook,openChest,openDev,openExp,openKr,openShop,openTab,openWorld,openZone,prBuy,prCamp,prDone,prEnter,prLeave,prStart,quickSell,sellAll,sellI,setAct,setBagF,setChW,sheet,unwear,upgI,uraiI,uraiWeak,wear,zGo,zPick,zStart});
+Object.assign(window,{llQuests,claimMainQ,claimSubQ,orbOpen,orbMateri,orbLatih,buyMount,devMounts,equipMount,openMounts,bagExpand,bestEq,buyI,claimA,claimLogin,claimM,closeSheet,cvLair,cvLeave,cvMove,cvResume,cvStart,cvTrap,cvPickShrine,cvBuyPeddler,cvSkipPeddler,devCvReset,devDg,devDragon,devGive,devGold,devJob,devLumi,devLumiLv,devLv,devMBox,devSet,devToggle,devTp,dgResume,dgStart,gqSet,itemSheet,krJoin,lockI,lookSet,mbOpen,openBag,openLook,openChest,openDev,openExp,openKr,openShop,openTab,openWorld,openZone,prBuy,prCamp,prDone,prEnter,prLeave,prStart,quickSell,sellAll,sellI,setAct,setBagF,setChW,sheet,unwear,upgI,uraiI,uraiWeak,wear,zGo,zPick,zStart});
 
 
 
@@ -8598,6 +9000,788 @@ Object.assign(window,{orbOpen,orbMateri,orbLatih,buyMount,devMounts,equipMount,o
     }
     return dfV25(g, f);
   };
+})();
+
+
+(function initV41Enemies(){
+
+  /* ---------- 4. UPGRADED ENEMIES: ARMOR SETS FOR BOSS/ELITE + CR VISUALS + SCALE/HOVER/HEAVY TRAITS ---------- */
+  function v39EnemyTraits(m) {
+    const n = (m && (m.n || m.npcN)) || '', cr = m && m.cr, k = m && (m.k || m.kind);
+    const small = ['Goblin', 'Fire Imp', 'Little Yeti', 'Frogman'].includes(n);
+    const hover = ['ghost', 'djinn', 'icespirit'].includes(cr);
+    const heavy = ['Young Treant', 'Ancient Treant', 'Lava Golem', 'Crabman', 'Frost Giant'].includes(n);
+    const scale = k === 'b' ? 1.32 : k === 'e' ? 1.14 : small ? .84 : heavy ? 1.12 : 1.0;
+    const wearArmor = !cr || k === 'b' || k === 'e';
+    return { small, hover, heavy, scale, wearArmor };
+  }
+
+  // Upgrade crCanvas: keep armor colors when !look.noArmor + improved species ornaments (crab, frogman, djinn, ghost/spirit, leaf, cracks)
+  const cr0 = crCanvas;
+  crCanvas = function(src, look, S) {
+    const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+    const g = c.getContext('2d'); g.drawImage(src, 0, 0);
+    const W = c.width, H = c.height, im = g.getImageData(0, 0, W, H), d = im.data;
+    const sk = AV.SKINS[look.sk || 0].map(hx), to = S.skin.map(hx);
+    const hc = hx(look.hc), ec = hx(look.ec), hr = S.hair === 'skin' ? to[1] : hx(S.hair), eye = hx(S.eye);
+    const eq = (j, col) => Math.abs(d[j] - col[0]) < 6 && Math.abs(d[j + 1] - col[1]) < 6 && Math.abs(d[j + 2] - col[2]) < 6;
+    const set = (j, col, a) => { d[j] = col[0]; d[j + 1] = col[1]; d[j + 2] = col[2]; if (a !== undefined) d[j + 3] = a; };
+    const skinPx = []; let top = H;
+    for (let i = 0; i < W * H; i++) {
+      const j = i * 4; if (d[j + 3] < 10) continue;
+      const y = i / W | 0;
+      let k = -1; for (let q = 0; q < 3; q++) if (eq(j, sk[q])) k = q;
+      if (k >= 0) { set(j, to[k]); skinPx.push(i); continue; }
+      if (eq(j, hc)) { set(j, hr); continue; }
+      if (eq(j, ec)) { set(j, eye); continue; }
+      const dh = Math.abs(d[j] - hc[0]) + Math.abs(d[j + 1] - hc[1]) + Math.abs(d[j + 2] - hc[2]);
+      if (dh < 60 && y < 16) { const f = (d[j] + d[j + 1] + d[j + 2]) / (hc[0] + hc[1] + hc[2] + 1); set(j, hr.map(v => Math.max(0, Math.min(255, v * f)))); }
+    }
+    for (let i = 0; i < W * H; i++) if (d[i * 4 + 3] > 10) top = Math.min(top, i / W | 0);
+    const rowX = y => { let a = W, b = -1; for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 10) { a = Math.min(a, x); b = Math.max(b, x); } return [a, b]; };
+    const put = (x, y, col, a) => { if (x < 0 || y < 0 || x >= W || y >= H) return; set((y * W + x) * 4, hx(col), a === undefined ? 255 : a); };
+    const [hl, hr2] = rowX(Math.min(H - 1, top + 4));
+
+    if (S === CR.crab) {
+      put(hl + 2, top - 1, '#f07a52'); put(hl + 2, top - 2, '#1a1030');
+      put(hr2 - 2, top - 1, '#f07a52'); put(hr2 - 2, top - 2, '#1a1030');
+      for (let x = hl; x <= hr2; x += 2) put(x, top, '#c8402a');
+    } else if (S === CR.frogman) {
+      put(hl + 1, top - 1, '#8acc62'); put(hl + 2, top - 1, '#ffd23c'); put(hl + 2, top - 2, '#46983a');
+      put(hr2 - 1, top - 1, '#8acc62'); put(hr2 - 2, top - 1, '#ffd23c'); put(hr2 - 2, top - 2, '#46983a');
+    } else if (S === CR.djinn) {
+      put((hl + hr2) >> 1, top + 1, '#ffd23c'); put((hl + hr2) >> 1, top, '#ff5a5a');
+      for (let y = H - 7; y < H; y++) for (let x = 0; x < W; x++) { const j = (y * W + x) * 4; if (d[j + 3] > 10) d[j + 3] = Math.max(0, d[j + 3] - (y - (H - 7)) * 38); }
+    } else if (S.x === 'horns') {
+      put(hl + 1, top - 1, '#e8d8b8'); put(hl, top - 2, '#e8d8b8'); put(hr2 - 1, top - 1, '#e8d8b8'); put(hr2, top - 2, '#e8d8b8');
+    } else if (S.x === 'ears' || S.x === 'fins') {
+      const col = S.x === 'fins' ? '#2a6ab0' : S.skin[1], y = top + 5;
+      put(hl - 1, y, col); put(hl - 2, y - 1, col); put(hr2 + 1, y, col); put(hr2 + 2, y - 1, col);
+    } else if (S.x === 'leaf') {
+      for (let x = hl - 1; x <= hr2 + 1; x++) { put(x, top - 1, x % 2 ? '#3f9a3a' : '#62cc5a'); if (x % 3 === 0) put(x, top - 2, '#2f7a32'); }
+    } else if (S.x === 'straw') {
+      put(hl - 1, top + 3, '#ecd27a'); put(hr2 + 1, top + 4, '#ecd27a'); put(hl + 2, top - 1, '#ecd27a'); put(hr2 - 2, top - 1, '#c8a048');
+    } else if (S.x === 'bandage') {
+      for (const i of skinPx) { const y = i / W | 0; if (y % 2 === 0) set(i * 4, hx('#f6f0dc')); }
+    } else if (S.x === 'cracks') {
+      for (const i of skinPx) { if ((i * 7) % 8 === 0) set(i * 4, hx('#ff7a2a')); }
+    } else if (S.x === 'skull') {
+      for (const i of skinPx) { const y = i / W | 0, x = i % W; if (y > top + 9 && (x + y) % 3 === 0) set(i * 4, hx('#6a6252')); }
+    } else if (S.x === 'fur') {
+      for (let y = top; y < H; y++) { const [a, b] = rowX(y); if (b >= 0 && y % 3 === 0) { put(a - 1, y, '#ffffff'); put(b + 1, y, '#ffffff'); } }
+    }
+
+    if (S.bodyRecolor !== false && look.noArmor) {
+      const B = (S.body || S.skin).map(hx);
+      for (let i = (top + 12) * W; i < W * H; i++) {
+        const j = i * 4; if (d[j + 3] < 10) continue;
+        const L = d[j] * .3 + d[j + 1] * .59 + d[j + 2] * .11;
+        if (L < 45 || skinPx.includes(i)) continue;
+        const y = i / W | 0;
+        let col = L < 110 ? B[0] : L < 180 ? B[1] : B[2];
+        if (S.x === 'skull' && y % 2 === 0) col = hx('#2a2420');
+        set(j, col);
+      }
+    }
+    if (S.x === 'ghost') {
+      for (let y = H - 7; y < H; y++) for (let x = 0; x < W; x++) { const j = (y * W + x) * 4; if (d[j + 3] > 10) d[j + 3] = Math.max(0, Math.round(d[j + 3] * (1 - (y - (H - 7)) / 7))); }
+    }
+    if (S.a) { for (let i = 0; i < W * H; i++) if (d[i * 4 + 3] > 10) d[i * 4 + 3] = Math.round(d[i * 4 + 3] * S.a); }
+    g.putImageData(im, 0, 0);
+    return c;
+  };
+
+  // Upgrade mobCfg so Boss Dungeon & Elite creatures wear their champ_*/bos_* armor sets + female Goddess base + traits!
+  const mc0 = mobCfg;
+  mobCfg = function(m) {
+    const tr = v39EnemyTraits(m);
+    const L = m.lv, tier = Math.min(4, Math.floor(zIdx(m.z) / 2) + (m.k === 'e' ? 1 : 0));
+    const G2 = gearCfg(randEq(tier, m.wt, L)), acts = SKT[m.wt].filter(s => s.a && s.tier <= 1);
+    const isFem = /Witch|Queen|Goddess/.test(m.n || '');
+    const look = m.cr
+      ? { g: isFem ? 'p' : 'l', hs: isFem ? 'panjang' : AV.HSTYLES.l[0][0], hc: AV.HAIRC[isFem ? 6 : 0], sk: 1, ec: AV.EYES[0], noArmor: !tr.wearArmor }
+      : mobLook(m);
+    const eq = tr.wearArmor ? mobSet(m) : {};
+    const c = rpgCfg({ look, w: G2.w, eq, gear: G2.gear, gb: G2.gb }, L, { [m.wt]: MTX[m.k === 'e' ? 2 : 1] }, acts.length ? pick(acts).id : null);
+    c.kind = m.k; c.npcN = m.n; c.cr = m.cr || null; c.v39Tr = tr;
+    return c;
+  };
+
+  // Upgrade mobSheet2 (world map top-down sprites) to match upgraded armor & female base!
+  if (typeof mobSheet2 === 'function') {
+    mobSheet2 = function(m) {
+      const key = 'v39' + m.n + m.k + (m.sd || 0);
+      if (MSH[key]) return MSH[key];
+      const tr = v39EnemyTraits(m), cr = m.cr && CR[m.cr], isFem = /Witch|Queen|Goddess/.test(m.n || '');
+      const look = cr
+        ? { g: isFem ? 'p' : 'l', hs: isFem ? 'panjang' : AV.HSTYLES.l[0][0], hc: AV.HAIRC[isFem ? 6 : 0], sk: 1, ec: AV.EYES[0], noArmor: !tr.wearArmor }
+        : mobLook(m);
+      const eq = tr.wearArmor ? mobSet(m) : {};
+      const c = document.createElement('canvas'); c.width = 64; c.height = 128;
+      const g = c.getContext('2d');
+      ['down', 'up', 'left', 'right'].forEach((d, di) => {
+        for (let f = 0; f < 4; f++) {
+          let fr = tr.wearArmor ? bossFrame(look, eq, d, f) : AV.kidImg(look, d, f);
+          if (cr) fr = crCanvas(fr, look, cr);
+          g.drawImage(fr, f * 16, di * 32);
+        }
+      });
+      return MSH[key] = c;
+    };
+  }
+
+  // Apply scale (small 0.84x / heavy 1.12x / elite 1.14x / boss 1.32x) & knockback resistance in mkFighter + resolveHit
+  const mkf0 = mkFighter;
+  mkFighter = function(cfg, side) {
+    const f = mkf0.apply(this, arguments);
+    if (cfg && cfg.v39Tr) {
+      f.v39Tr = cfg.v39Tr;
+      if (cfg.v39Tr.scale && cfg.v39Tr.scale !== 1 && !f.big) f.big = cfg.v39Tr.scale;
+    }
+    return f;
+  };
+
+  const rhV39 = resolveHit;
+  resolveHit = function(a, d, mv, dir) {
+    if (d && d.v39Tr && d.v39Tr.heavy && mv && !mv._hv) {
+      mv = Object.assign({}, mv, { kb: (mv.kb || 0) * .65, lift: (mv.lift || 0) * .6, _hv: 1 });
+    }
+    return rhV39.call(this, a, d, mv, dir);
+  };
+
+  // Hover floating animation + Boss aura in drawFighter
+  const dfEn = drawFighter;
+  drawFighter = function(g, f) {
+    if (f && !f._v39En && (f.bossCol || (f.v39Tr && f.v39Tr.hover))) {
+      const hov = f.v39Tr && f.v39Tr.hover && f.st !== 'ko' ? Math.sin(G.t * 3.8 + f.side) * 2.2 + 3.2 : 0;
+      if (f.bossCol && f.st !== 'ko') {
+        const r = 18 + Math.sin(G.t * 5) * 2;
+        const gd = g.createRadialGradient(f.x, GY - f.y - 16, 2, f.x, GY - f.y - 16, r);
+        gd.addColorStop(0, f.bossCol + '55'); gd.addColorStop(1, f.bossCol + '00');
+        g.fillStyle = gd; g.fillRect(f.x - r, GY - f.y - 16 - r, r * 2, r * 2);
+      }
+      g.save();
+      if (hov) g.translate(0, -hov);
+      f._v39En = 1;
+      dfEn(g, f);
+      f._v39En = 0;
+      g.restore();
+      return;
+    }
+    return dfEn(g, f);
+  };
+
+})();
+
+
+
+/* ================= v41 · AUDIO SFX BRIDGE (Warm Pitch-Varied Combat + Quiz Streak + Elemental + RPG Fanfares) ================= */
+(function initV41SfxBridge(){
+  const LA = () => window.LUMI_AUD;
+  const _ok = SND.ok.bind(SND), _bad = SND.bad.bind(SND), _hit = SND.hit.bind(SND),
+        _crit = SND.crit.bind(SND), _parry = SND.parry.bind(SND), _win = SND.win.bind(SND), _cut = SND.cut.bind(SND);
+  SND.ok    = function(){ if(!this.on)return; if(LA()){ LA().sfx('streak', (QZ && QZ.streak) || 1); } else _ok(); };
+  SND.bad   = function(){ if(!this.on)return; if(LA()){ LA().sfx('bad'); } else _bad(); };
+  SND.hit   = function(big){ if(!this.on)return; if(LA()){ LA().sfx(big ? 'crit' : 'hit'); } else _hit(big); };
+  SND.crit  = function(){ if(!this.on)return; if(LA()){ LA().sfx('crit'); } else _crit(); };
+  SND.parry = function(){ if(!this.on)return; if(LA()){ LA().sfx('parry'); } else _parry(); };
+  SND.cut   = function(){ if(!this.on)return; if(LA()){ LA().sfx('sp'); } else _cut(); };
+  SND.win   = function(){ if(!this.on)return; if(LA()){ LA().sfx('win'); } else _win(); };
+
+  // Elemental SFX on Lumi skill!
+  if (typeof petSkill === 'function') {
+    const ps0 = petSkill;
+    petSkill = function(p) {
+      const el = p && p.I && p.I.m && p.I.m.el;
+      if (SND.on && LA()) {
+        if (el === 'Api') LA().sfx('fire');
+        else if (el === 'Es') LA().sfx('ice');
+        else if (el === 'Racun') LA().sfx('poison');
+      }
+      return ps0.apply(this, arguments);
+    };
+  }
+  // Level Up & Lumi Evolution fanfares!
+  if (typeof llAddExp === 'function') {
+    const xp0 = llAddExp;
+    llAddExp = function(n, log) {
+      const lv0 = PROF.lv;
+      const r = xp0.apply(this, arguments);
+      if (PROF.lv > lv0 && SND.on && LA()) LA().sfx('lvup');
+      return r;
+    };
+  }
+  if (typeof llLumiExp === 'function') {
+    const lxp0 = llLumiExp;
+    llLumiExp = function(id, n, log) {
+      const ev0 = lumiOf(id).ev;
+      const r = lxp0.apply(this, arguments);
+      if (!ev0 && lumiOf(id).ev && SND.on && LA()) LA().sfx('evo');
+      return r;
+    };
+  }
+  // Chest & Coin SFX on llPick!
+  if (typeof llPick === 'function') {
+    const pk0 = llPick;
+    llPick = function(chest) {
+      if (SND.on && LA()) LA().sfx(chest ? 'chest' : 'coin');
+      return pk0.apply(this, arguments);
+    };
+  }
+  // Expose battle music context helper for LUMI_AUD
+  window.__V41_MUS_CTX = () => {
+    try {
+      if (typeof G !== 'undefined' && G.scr === 'fight') {
+        if (G.cvF) return 'dragon';
+        if (typeof LLF !== 'undefined' && LLF && LLF.enc && ['duel','gauntlet','liveduel'].includes(LLF.enc.kind)) return 'colosseum';
+        if (G.F && G.F[1] && G.F[1].kind === 'b') return 'boss';
+        return 'battle';
+      }
+      if (typeof G !== 'undefined' && G.scr === 'cave') return 'dragon';
+      return null;
+    } catch (e) { return null; }
+  };
+})();
+
+/* ================= v39b · COLOSSEUM HUB (Ranked Bertingkat + Gauntlet + Live Duel + Toko Token + 4 Set & 7 Senjata Gladiator) ================= */
+(function initColosseumV39(){
+  /* ---------- 1. DATA 4 SET GLADIATOR (Common Lv 5 → Legendary Lv 35) & 7 SENJATA (inc. Tongkat Lumi Master) ---------- */
+  const GL_TIERS = [
+    { k:'gl1', n:'Bronze Gladiator',   r:1, lv:5,  tok:40,  b:['#4a2c16','#8c5830','#c2864c'], a:['#6a181a','#b83232','#e8c070'], gem:'#ffd87a', bon:[{hp:.04},{atk:.04},{crit:.03}] },
+    { k:'gl2', n:'Silver Centurion',   r:2, lv:15, tok:100, b:['#2b364a','#687a98','#dce6f8'], a:['#18489c','#4894f0','#ffd23c'], gem:'#7ee8ff', bon:[{hp:.06},{atk:.05},{dr:.03}] },
+    { k:'gl3', n:'Golden Champion',    r:3, lv:25, tok:200, b:['#5a3608','#d8a224','#fff09a'], a:['#7a1218','#d82c34','#ffe26a'], gem:'#6af6ff', bon:[{hp:.08},{atk:.07},{crit:.05}] },
+    { k:'gl4', n:'Imperial Imperator', r:4, lv:35, tok:360, b:['#151122','#3a2e58','#7c6aa8'], a:['#8a1818','#ffd23c','#fff6b8'], gem:'#fff69a', bon:[{hp:.10},{atk:.09},{crit:.06}] }
+  ];
+  const GL_MAP = {};
+  const GL_WPN_SPECS = [
+    ['pedang',  'glw',     'Gladius',       'Pedang'],
+    ['tombak',  'glw',     'Arena Hasta',   'Tombak'],
+    ['ganda',   'glw',     'Twin Gladii',   'Pedang Ganda'],
+    ['busur',   'glw',     'Colosseum Bow', 'Busur'],
+    ['perisai', 'glw',     'Scutum Shield', 'Perisai'],
+    ['buku',    'glw',     'Tactics Codex', 'Buku Sihir'],
+    ['tombak',  'glstaff', 'Lumi Scepter',  'Tongkat Lumi Master']
+  ];
+  const GL_WEAPONS = [];
+
+  // Register 4 Gladiator armor sets into SETS & SETB
+  GL_TIERS.forEach(T => {
+    GL_MAP[T.k] = T;
+    const sid = 'glad_' + T.k;
+    const eq = { hat:'gh_'+T.k, shirt:'gs_'+T.k, pants:'gp_'+T.k, shoes:'gf_'+T.k, back:'gw_'+T.k };
+    SETS.push({ id: sid, n: T.n, r: T.r, eq, c: RKC[T.r] });
+    SETB[sid] = T.bon;
+    if (typeof DGLV !== 'undefined') DGLV[sid] = T.lv;
+    MAT['gl_' + T.k] = T.b.slice();
+    MAT['gl_' + T.k + 'a'] = T.a.slice();
+    if (T.r >= 3) GLOW['gl_' + T.k] = [T.gem, T.r === 4 ? 'fire' : 'star'];
+
+    // Register 7 Gladiator weapons (including Lumi Scepter staff!) into WDB & WPN
+    GL_WPN_SPECS.forEach(([wt, sh, wn, wsub], wi) => {
+      const def = [wt, T.r, T.n + ' ' + wn, sh, 'gl_' + T.k, 'gl_' + T.k + 'a', 'Senjata eksklusif Colosseum.'];
+      WDB.push(def);
+      const wid = 'glw_' + T.k + '_' + (sh === 'glstaff' ? 'staff' : wt);
+      const gl = T.r >= 3 ? GLOW['gl_' + T.k] : null;
+      const wObj = { id: wid, type: wt, r: T.r, n: def[2], def, z: null, sig: 0, glow: gl ? gl[0] : null, fx: gl ? gl[1] : null, trail: gl ? gl[0] : (T.r >= 2 ? T.b[2] : '#ffffff') };
+      WPN.push(wObj);
+      GL_WEAPONS.push({ id: wid, k: T.k, r: T.r, lv: T.lv, tok: T.tok, n: def[2], wt: sh === 'glstaff' ? 'tongkat' : wt, sub: wsub });
+    });
+  });
+
+  // Pixel-art renderer for the 7 Gladiator weapons (hooks into wArt & pairSword & isStaff!)
+  function glWeaponArt(type, k) {
+    const T = GL_MAP[k] || GL_TIERS[0];
+    const [m0, m1, m2] = T.b, [a0, a1, a2] = T.a, gem = T.gem;
+    const mkG = (w, h) => {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d');
+      const P = (x, y, col) => { if (col && x >= 0 && y >= 0 && x < w && y < h) { g.fillStyle = col; g.fillRect(x | 0, y | 0, 1, 1); } };
+      return [c, P];
+    };
+    if (type === 'pedang') {
+      const [c, P] = mkG(7, 19);
+      P(3, 0, m2); P(2, 1, m2); P(3, 1, '#fff'); P(4, 1, m1);
+      for (let y = 2; y <= 12; y++) { P(2, y, m2); P(3, y, y % 2 ? '#fff' : m1); P(4, y, m0); }
+      for (let x = 0; x <= 6; x++) P(x, 13, x === 3 ? gem : a2);
+      for (let x = 1; x <= 5; x++) P(x, 14, a1);
+      for (let y = 15; y <= 17; y++) P(3, y, a0);
+      P(2, 18, a2); P(3, 18, gem); P(4, 18, a2);
+      return { c, px: 3.5, py: 15 };
+    }
+    if (type === 'tombak') {
+      const [c, P] = mkG(7, 24);
+      P(3, 0, '#fff'); P(2, 1, m2); P(3, 1, '#fff'); P(4, 1, m1);
+      for (let y = 2; y <= 6; y++) { P(2, y, m2); P(3, y, m1); P(4, y, m0); }
+      P(1, 6, a2); P(5, 6, a2); P(2, 7, a1); P(3, 7, gem); P(4, 7, a1);
+      P(1, 8, a1); P(5, 8, a1);
+      for (let y = 8; y <= 22; y++) P(3, y, y % 4 === 0 ? a2 : '#6a4422');
+      P(3, 23, a2);
+      return { c, px: 3.5, py: 15 };
+    }
+    if (type === 'staff') {
+      const [c, P] = mkG(9, 23);
+      for (let y = 7; y <= 21; y++) P(4, y, y % 3 === 0 ? a2 : m1);
+      P(4, 22, a2);
+      [[2,5],[1,4],[1,3],[1,2],[2,1],[6,5],[7,4],[7,3],[7,2],[6,1]].forEach(([x, y]) => P(x, y, y < 3 ? a2 : a1));
+      P(3, 6, a2); P(4, 6, a1); P(5, 6, a2); P(4, 0, a2); P(3, 1, a2); P(5, 1, a2);
+      P(4, 3, '#fff'); P(3, 3, gem); P(5, 3, gem); P(4, 2, gem); P(4, 4, gem);
+      return { c, px: 4.5, py: 15 };
+    }
+    if (type === 'ganda') {
+      const [c, P] = mkG(5, 16);
+      P(2, 0, '#fff');
+      for (let y = 1; y <= 10; y++) { P(1, y, m2); P(2, y, m1); P(3, y, m0); }
+      for (let x = 0; x <= 4; x++) P(x, 11, x === 2 ? gem : a2);
+      for (let y = 12; y <= 14; y++) P(2, y, a0);
+      P(2, 15, a2);
+      return { c, px: 2.5, py: 12 };
+    }
+    if (type === 'busur') {
+      const [c, P] = mkG(9, 18);
+      [[2,1],[4,2],[5,4],[6,6],[6,11],[5,13],[4,15],[2,16]].forEach(([x, y]) => { P(x, y, m1); P(x + 1, y, m2); });
+      for (let y = 7; y <= 10; y++) { P(6, y, y === 8 || y === 9 ? gem : a2); P(7, y, a1); }
+      P(2, 1, a2); P(2, 16, a2);
+      return { c, px: 6.5, py: 9, tipT: [2, 1], tipB: [2, 16] };
+    }
+    if (type === 'perisai') {
+      const [c, P] = mkG(11, 15);
+      for (let y = 1; y <= 13; y++) for (let x = 1; x <= 9; x++) {
+        const edge = x === 1 || x === 9 || y === 1 || y === 13;
+        P(x, y, edge ? a2 : (x === 5 || y === 7) ? a1 : (x + y) % 2 ? m1 : m0);
+      }
+      P(5, 7, gem); P(4, 7, a2); P(6, 7, a2); P(5, 6, a2); P(5, 8, a2);
+      return { c, px: 5.5, py: 7.5 };
+    }
+    const [c, P] = mkG(12, 10);
+    for (let y = 1; y <= 8; y++) for (let x = 1; x <= 10; x++) {
+      const edge = x === 1 || x === 10 || y === 1 || y === 8;
+      P(x, y, edge ? a2 : x === 5 ? a0 : m1);
+    }
+    P(3, 4, gem); P(8, 4, gem); P(7, 6, a2); P(8, 6, a2);
+    return { c, px: 6, py: 4.5 };
+  }
+
+  const wArt0 = wArt;
+  wArt = function(d) {
+    if (d && (d[3] === 'glw' || d[3] === 'glstaff')) return glWeaponArt(d[3] === 'glstaff' ? 'staff' : d[0], String(d[4]).slice(3));
+    return wArt0(d);
+  };
+  const ps0 = pairSword;
+  pairSword = function(d) {
+    if (d && d[3] === 'glw') return { n: d[2].replace('Scutum Shield', 'Gladius'), d: ['pedang', d[1], '', 'glw', d[4], d[5]] };
+    return ps0(d);
+  };
+  if (typeof isStaff === 'function') {
+    const is0 = isStaff;
+    isStaff = function(w) { return (w && w.def && w.def[3] === 'glstaff') || is0(w); };
+  }
+
+  /* ---------- 2. EXPANDED RANKED LADDER + ARENA TOKEN + TIER REWARDS ---------- */
+  const RKT2 = [
+    [0,    '🥉 Bronze III',     '#c88a52', 1], [120,  '🥉 Bronze II',     '#d4965c', 1], [240,  '🥉 Bronze I',      '#e0a266', 1],
+    [360,  '🥈 Silver III',     '#b8c2d6', 2], [500,  '🥈 Silver II',     '#c8d2e6', 2], [640,  '🥈 Silver I',      '#dbe4f6', 2],
+    [800,  '🥇 Gold III',       '#e8b832', 3], [980,  '🥇 Gold II',       '#f5c83c', 3], [1160, '🥇 Gold I',        '#ffe05a', 3],
+    [1360, '💠 Platinum III',   '#5ad8d8', 4], [1560, '💠 Platinum II',   '#72e8e8', 4], [1760, '💠 Platinum I',    '#94f6f6', 4],
+    [2000, '💎 Diamond III',    '#5aaeff', 5], [2250, '💎 Diamond II',    '#78c4ff', 5], [2500, '💎 Diamond I',     '#9ee0ff', 5],
+    [2800, '👑 Legend',         '#ff8aff', 6], [3300, '🔥 Grandmaster',   '#ff5a5a', 7]
+  ];
+  const TIER_MILESTONES = [
+    { rp: 360,  id: 'silver', n: '🥈 Silver',       tok: 40,  gold: 300 },
+    { rp: 800,  id: 'gold',   n: '🥇 Gold',         tok: 80,  gold: 700 },
+    { rp: 1360, id: 'plat',   n: '💠 Platinum',     tok: 140, gold: 1400 },
+    { rp: 2000, id: 'diam',   n: '💎 Diamond',      tok: 220, gold: 2500 },
+    { rp: 2800, id: 'leg',    n: '👑 Legend',       tok: 350, gold: 4500 },
+    { rp: 3300, id: 'gm',     n: '🔥 Grandmaster',  tok: 550, gold: 8000 }
+  ];
+  const rkTier2 = rp => { let t = RKT2[0]; for (const x of RKT2) if ((rp || 0) >= x[0]) t = x; return t; };
+  const arTok = () => (PROF.arTok = PROF.arTok || 0);
+  const addTok = n => { PROF.arTok = (PROF.arTok || 0) + n; saveP(); return n; };
+
+  // Build Ranked NPC opponent matching the RP tier! (Higher rank = Gladiator / Abyss / Dragon Armor & Dragon Weapons!)
+  function buildRankedOppCfg(o) {
+    if (!o.bot && o.duel && o.duel.cfg) return JSON.parse(JSON.stringify(o.duel.cfg));
+    const rp = o.rp || 0;
+    const tier = rkTier2(rp)[3]; // 1=Bronze .. 7=Grandmaster
+    const wt = { warrior:'pedang', assassin:'ganda', mage:'buku', lumi:'tombak' }[o.job] || pick(['pedang','tombak','ganda','busur','perisai','buku']);
+    let setId = 'glad_gl1', wObj = null, lv = Math.max(5, o.lv || 10), petId = null, ev = 0;
+
+    if (tier === 1) { // Bronze: Bronze Gladiator / Dasar
+      setId = Math.random() < .6 ? 'glad_gl1' : 'dasar_rookie';
+      wObj = WPN.find(w => w.id === 'glw_gl1_' + wt) || WPN.find(w => w.type === wt && w.r === 1);
+      lv = Math.max(5, Math.min(12, lv));
+    } else if (tier === 2) { // Silver: Silver Centurion / Zona
+      setId = Math.random() < .65 ? 'glad_gl2' : 'zona_mirror';
+      wObj = WPN.find(w => w.id === 'glw_gl2_' + wt) || WPN.find(w => w.type === wt && w.r === 2);
+      lv = Math.max(13, Math.min(20, lv)); petId = pick(['fox','owl','baja']);
+    } else if (tier === 3) { // Gold: Golden Champion / Champion
+      setId = Math.random() < .7 ? 'glad_gl3' : 'champ_meadow';
+      wObj = WPN.find(w => w.id === 'glw_gl3_' + wt) || WPN.find(w => w.type === wt && w.r === 3);
+      lv = Math.max(21, Math.min(28, lv)); petId = pick(['fox','owl','baja','kutub']);
+    } else if (tier === 4) { // Platinum: Imperial Imperator / Abyss
+      setId = Math.random() < .7 ? 'glad_gl4' : 'abyss_star';
+      wObj = WPN.find(w => w.id === 'glw_gl4_' + wt) || WPN.find(w => w.type === wt && w.r === 4);
+      lv = Math.max(29, Math.min(36, lv)); petId = pick(['kutub','lahar','bayang','baja']); ev = 1;
+    } else if (tier === 5) { // Diamond: Dragon Armor & Dragon Weapons (Sage/Shadow/Frost)!
+      const dk = pick(['sage','shadow','frost']);
+      setId = 'naga_' + dk;
+      wObj = WPN.find(w => w.def[4] === 'n2' + dk && w.type === wt) || WPN.find(w => w.def[4] === 'n2' + dk);
+      lv = Math.max(36, Math.min(43, lv)); petId = pick(['badai','bayang','lahar','ilmu']); ev = 1;
+    } else { // Legend & Grandmaster: Crimson / White Dragon Armor & Mythic Dragon Weapons!
+      const dk = tier >= 7 ? 'white' : pick(['crimson','white']);
+      setId = 'naga_' + dk;
+      wObj = WPN.find(w => w.def[4] === 'n2' + dk && w.type === wt) || WPN.find(w => w.def[4] === 'n2' + dk);
+      lv = Math.max(44, Math.min(50, lv)); petId = pick(['badai','lahar','bayang','ilmu']); ev = 1;
+    }
+    const S = SETS.find(s => s.id === setId) || SETS[0];
+    wObj = wObj || WPN.find(w => w.type === wt) || WPN[0];
+    const r = Math.min(5, Math.max(1, S.r || tier));
+    const G2 = gearCfg(randEq(r, wt, lv));
+    const look = (o.bot && o.bot.look) ? o.bot.look : { g: Math.random() < .45 ? 'p' : 'l', hs: 'pendek', hc: pick(AV.HAIRC), sk: Math.random() * 6 | 0, ec: pick(AV.EYES) };
+    const cfg = rpgCfg({ look, w: wObj.id, eq: S.eq, gear: G2.gear, gb: G2.gb }, lv, { [wt]: MTX[Math.min(4, tier)] }, null);
+    cfg.set = setId; cfg.pet = petId; cfg.npcN = o.n; cfg._rankTier = tier; cfg._ev = ev;
+    return cfg;
+  }
+
+  /* ---------- 3. COLOSSEUM GAUNTLET (SURVIVAL WAVE) ---------- */
+  let GAUNT = null;
+  function startGauntlet(wave) {
+    wave = wave || 1;
+    if (wave === 1) GAUNT = { wv: 1, hpF: 1, tok: 0 };
+    const lv = Math.max(5, Math.min(50, PROF.lv - 2 + wave * 3));
+    const fakeRp = Math.min(3500, (wave - 1) * 450 + 50);
+    const names = ['Gladiator Pemula','Centurion Arena','Juara Perunggu','Ksatria Perak','Juara Emas','Imperator Besi','Ksatria Naga','Penguasa Colosseum'];
+    const opp = { id: 'g_' + wave, n: names[Math.min(names.length - 1, wave - 1)] + ' #' + wave, lv, rp: fakeRp, job: pick(['warrior','assassin','mage','lumi']), bot: 1 };
+    const b = buildRankedOppCfg(opp);
+    closeSheet();
+    LLF = { enc: { kind: 'gauntlet', wave }, cb: () => {}, L: lv, t0: Date.now() };
+    kShow(1);
+    startMatch({ a: llMyCfg(), b, diff: Math.min(2, wave > 3 ? 2 : 1), arena: ZARENA.colosseum || 9, mode: 'll', na: PROF.name, nb: opp.n });
+    W.noCrowd = 0;
+    const [A, B] = G.F; G.time = 99;
+    A.maxHp = Math.round(A.maxHp * jobOf().hp * 1.6);
+    A.hp = Math.max(1, Math.round(A.maxHp * (GAUNT ? GAUNT.hpF : 1)));
+    A.atk *= jobOf().atk; llFxStart(A);
+    llScale(B, lv, wave >= 6 ? 'db' : wave >= 3 ? 'e' : 'n', 0.9 + wave * 0.14, 0.85 + wave * 0.08);
+    $('w1').innerHTML = `<span style="color:#ffd23c">Wave ${wave} · Lv ${lv}</span>`;
+    banner('🔥 GAUNTLET WAVE ' + wave, opp.n, '#ff9a3c', 1.4, 16);
+    hud();
+  }
+
+  /* ---------- 4. LIVE QUIZ DUEL (REAL-TIME VIA SUPABASE) ---------- */
+  const LD = { id: null, ch: null, opp: null, fair: 0, host: 0, inv: null, seed: 0, qn: 0, done: 0 };
+  function ldLeave() {
+    if (LD.ch) { try { TWN.sb.removeChannel(LD.ch); } catch (e) {} }
+    LD.ch = null; LD.id = null; LD.opp = null; LD.done = 0;
+  }
+  function ldInvite(c, fair) {
+    if (!TWN.me || !TWN.ch) { LLW_hint('Harus online di Baniara untuk Live Duel.'); return; }
+    if (!c || c.bot) { LLW_hint('Live Duel hanya untuk pemain online.'); return; }
+    closeSheet();
+    const did = TWN.me + '_' + (Date.now() % 1e6), seed = 1000 + (Math.random() * 9e5 | 0);
+    LD.id = did; LD.opp = c; LD.fair = fair ? 1 : 0; LD.host = 1; LD.seed = seed;
+    TWN.ch.send({ type: 'broadcast', event: 'ld', payload: { t: 'inv', to: c.id, from: TWN.me, n: PROF.name, lv: PROF.lv, did, seed, fair: LD.fair, cfg: llMyCfg() } }).catch(() => {});
+    LLW_hint(`⚡ Tantangan Live Duel (${fair ? 'Fair ⚖️' : 'Normal'}) dikirim ke ${c.n}…`);
+  }
+  window.ldMsg = function(p) {
+    if (!p) return;
+    if (p.t === 'inv') {
+      if (G.scr === 'fight' || LD.inv) { TWN.ch && TWN.ch.send({ type: 'broadcast', event: 'ld', payload: { t: 'dec', to: p.from, n: PROF.name } }).catch(() => {}); return; }
+      LD.inv = p;
+      sheet('⚡ Tantangan Live Duel!', `<div class="note" style="font-size:15px"><b>${String(p.n).replace(/[<>&]/g,'')}</b> (Lv ${p.lv}) menantangmu <b>Live Duel</b>!</div>
+        <div class="note">Mode: <b>${p.fair ? '⚖️ Fair Mode (Stat Disetarakan)' : '⚔️ Normal (Gear Asli)'}</b><br>Kalian dapat <b>soal yang sama di detik yang sama</b>—jawab benar lebih cepat = <b>⚡ Speed Strike!</b></div>
+        <div style="display:flex;gap:8px"><button class="go px" id="ldY" style="flex:1">⚔️ Terima!</button><button class="mini" id="ldN" style="flex:1">Tolak</button></div>`);
+      $('ldY').onclick = () => {
+        LD.inv = null; closeSheet();
+        LD.id = p.did; LD.opp = { id: p.from, n: p.n, lv: p.lv, cfg: p.cfg }; LD.fair = p.fair; LD.host = 0; LD.seed = p.seed;
+        TWN.ch && TWN.ch.send({ type: 'broadcast', event: 'ld', payload: { t: 'acc', to: p.from, from: TWN.me, n: PROF.name, lv: PROF.lv, did: p.did, cfg: llMyCfg() } }).catch(() => {});
+        ldStartBattle(p.cfg, p.n, p.lv, p.fair);
+      };
+      $('ldN').onclick = () => {
+        LD.inv = null; closeSheet();
+        TWN.ch && TWN.ch.send({ type: 'broadcast', event: 'ld', payload: { t: 'dec', to: p.from, n: PROF.name } }).catch(() => {});
+      };
+      return;
+    }
+    if (p.t === 'dec') { LLW_hint(`${p.n} menolak tantangan Live Duel.`); LD.id = null; return; }
+    if (p.t === 'acc' && LD.id === p.did) {
+      LD.opp = { id: p.from, n: p.n, lv: p.lv, cfg: p.cfg };
+      ldStartBattle(p.cfg, p.n, p.lv, LD.fair);
+    }
+  };
+  function ldStartBattle(oppCfg, oppName, oppLv, fair) {
+    if (!TWN.sb || !LD.id) return;
+    ldLeave();
+    const ch = LD.ch = TWN.sb.channel('ll-ld-' + LD.id, { config: { broadcast: { self: false } } });
+    ch.on('broadcast', { event: 'hit' }, ({ payload: p }) => {
+      if (ch !== LD.ch || G.scr !== 'fight' || !G.F || G.st !== 'fight') return;
+      const [A, B] = G.F;
+      if (p.ok) {
+        // Opponent answered faster! Speed Strike hits local player!
+        const dmg = Math.round(A.maxHp * .11);
+        A.hp = Math.max(1, A.hp - dmg); A.flash = .15;
+        B.energy = Math.min(100, (B.energy || 0) + 25);
+        txt(A.x, GY - A.y - 36, '⚡ SPEED STRIKE -' + dmg, '#ff8a7a', 6, 1.0);
+        G.shake = Math.max(G.shake, 3); SND.hit(1); hud();
+      }
+      if (p.ko) { llEnd(0); }
+    });
+    ch.subscribe();
+
+    const b = JSON.parse(JSON.stringify(oppCfg || llMyCfg()));
+    LLF = { enc: { kind: 'liveduel', oppName, fair }, cb: () => { ldLeave(); }, L: oppLv || PROF.lv, t0: Date.now() };
+    kShow(1);
+    startMatch({ a: llMyCfg(), b, diff: 1, arena: ZARENA.colosseum || 9, mode: 'll', na: PROF.name, nb: oppName });
+    W.noCrowd = 0;
+    const [A, B] = G.F; G.time = 99;
+    if (fair) {
+      // Equalize stats cleanly for Fair Mode!
+      const R = refStats(Math.max(10, PROF.lv));
+      A.maxHp = A.hp = B.maxHp = B.hp = Math.round(R.hp * 2.4);
+      A.atk = B.atk = R.atk * 1.1;
+    } else {
+      A.maxHp = A.hp = Math.round(A.maxHp * jobOf().hp * 1.6); A.atk *= jobOf().atk;
+      B.maxHp = B.hp = Math.round(B.maxHp * 1.6);
+    }
+    llFxStart(A);
+    $('w1').innerHTML = `<span style="color:#7ee8ff">⚡ LIVE · ${fair ? 'FAIR ⚖️' : 'Lv ' + (oppLv || PROF.lv)}</span>`;
+    banner('⚡ LIVE QUIZ DUEL!', `${PROF.name} vs ${oppName}`, '#7ee8ff', 1.5, 16);
+    hud();
+  }
+  // Broadcast speed strike on correct answer during Live Duel!
+  {
+    const qa0 = qAnswer;
+    qAnswer = function(v) {
+      const wasOk = QZ.q && v === QZ.q.ans && !QZ.lock && !QZ.rd;
+      const r = qa0.apply(this, arguments);
+      if (wasOk && LLF && LLF.enc && LLF.enc.kind === 'liveduel' && LD.ch) {
+        LD.ch.send({ type: 'broadcast', event: 'hit', payload: { ok: 1 } }).catch(() => {});
+      }
+      return r;
+    };
+  }
+
+  /* ---------- 5. HOOK llEnd FOR GAUNTLET, LIVE DUEL, & RANKED TOKENS ---------- */
+  {
+    const le0 = llEnd;
+    llEnd = function(w) {
+      const enc = LLF && LLF.enc;
+      if (!enc) return le0.apply(this, arguments);
+      const [A] = G.F;
+      const win = !(w === undefined ? A.st === 'ko' || A.hp <= 0 : w === 1);
+
+      if (enc.kind === 'gauntlet') {
+        G.ended = G.round; G.st = 'over';
+        const wv = enc.wave || 1;
+        if (win) {
+          const got = 8 + wv * 4;
+          GAUNT.tok += got;
+          GAUNT.hpF = Math.min(1, (A.hp / A.maxHp) + .25);
+          if (wv > (PROF.arWave || 0)) PROF.arWave = wv;
+          addTok(got);
+          sheet('🔥 WAVE ' + wv + ' CLEAR!', `<div class="note">Kamu dapat <b>🏅 +${got} Arena Token</b> (Total sesi: 🏅 ${GAUNT.tok})<br>HP pulih +25% → <b>${Math.round(GAUNT.hpF * 100)}%</b></div>
+            <div style="display:flex;gap:8px"><button class="go px" id="gNext" style="flex:1">⚔️ Lanjut Wave ${wv + 1}</button><button class="mini" id="gStop">🏠 Selesai</button></div>`);
+          $('gNext').onclick = () => { GAUNT.wv = wv + 1; startGauntlet(wv + 1); };
+          $('gStop').onclick = () => { GAUNT = null; llDone({ win: 1 }); setTimeout(() => llArena('gauntlet'), 250); };
+        } else {
+          const rec = Math.max(PROF.arWave || 0, wv - 1);
+          PROF.arWave = rec; saveP();
+          sheet('😵 GAUNTLET SELESAI', `<div class="note">Terhenti di <b>Wave ${wv}</b> · Rekor terbaik: <b>Wave ${rec}</b><br>Total Token dikumpulkan sesi ini: <b>🏅 ${GAUNT ? GAUNT.tok : 0}</b></div>
+            <button class="go px" id="gEnd">🏛️ Kembali ke Colosseum</button>`);
+          $('gEnd').onclick = () => { GAUNT = null; llDone({ lose: 1 }); setTimeout(() => llArena('gauntlet'), 250); };
+        }
+        return;
+      }
+
+      if (enc.kind === 'liveduel') {
+        G.ended = G.round; G.st = 'over';
+        if (win && LD.ch) LD.ch.send({ type: 'broadcast', event: 'hit', payload: { ko: 1 } }).catch(() => {});
+        ldLeave();
+        const d = today(); if (PROF.ldD !== d) { PROF.ldD = d; PROF.ldN = 0; }
+        let tokMsg = '';
+        if ((PROF.ldN || 0) < 5) {
+          PROF.ldN = (PROF.ldN || 0) + 1;
+          const got = win ? 25 : 10;
+          addTok(got);
+          tokMsg = `<br>Hadiah Live Duel: <b>🏅 +${got} Arena Token</b> (${PROF.ldN}/5 hari ini)`;
+        }
+        sheet(win ? '🏆 LIVE DUEL WIN!' : '😵 LIVE DUEL LOSE', `<div class="note">Duel melawan <b>${enc.oppName}</b> (${enc.fair ? 'Fair Mode ⚖️' : 'Normal'}) selesai!${tokMsg}</div>
+          <button class="go px" id="ldOk">🏛️ Kembali</button>`);
+        $('ldOk').onclick = () => { llDone({ win }); };
+        return;
+      }
+
+      if (enc.kind === 'duel') {
+        // Award Arena Tokens on Ranked Duel completion too!
+        const tier = rkTier2(PROF.rp || 0)[3];
+        const got = win ? (14 + tier * 4) : 5;
+        addTok(got);
+        LLW_hint(`🏅 +${got} Arena Token!`);
+      }
+      return le0.apply(this, arguments);
+    };
+  }
+
+  // Upgrade arFight to use buildRankedOppCfg (NO Fair Mode — real tier gear including Dragon Armor!)
+  if (typeof arFight === 'function') {
+    arFight = function(o) {
+      const b = buildRankedOppCfg(o);
+      const J = JOBS[o.job] || { hp: 1, atk: 1 };
+      closeSheet();
+      if (window.LLW && LLW.duelGo) LLW.duelGo();
+      LLF = { enc: { kind: 'duel', o }, cb: () => { window.LLW && LLW.duelEnd && LLW.duelEnd(); }, L: b.lv || o.lv, t0: Date.now() };
+      kShow(1);
+      startMatch({ a: llMyCfg(), b, diff: Math.min(2, (b._rankTier || 1) >= 4 ? 2 : 1), arena: ZARENA.colosseum || 9, mode: 'll', na: PROF.name, nb: o.n });
+      W.noCrowd = 0;
+      const [A, B] = G.F; G.time = 99;
+      A.maxHp = A.hp = Math.round(A.maxHp * jobOf().hp * 1.6); A.atk *= jobOf().atk; llFxStart(A);
+      B.maxHp = B.hp = Math.round(B.maxHp * (J.hp || 1) * 1.6); B.atk *= (J.atk || 1); B.kind = 'n';
+      const t = rkTier2(o.rp || 0);
+      $('w1').innerHTML = `<span style="color:${t[2]}">Lv ${b.lv || o.lv} · ${t[1]}</span>`;
+      banner('⚔️ RANKED DUEL', `${PROF.name} vs ${o.n}`, '#ffd23c', 1.4, 16);
+      hud();
+    };
+  }
+
+  /* ---------- 6. TOKO COLOSSEUM (4 SET GLADIATOR + 7 SENJATA + MYSTERY BOX) ---------- */
+  function buyGlArmor(k, sl) {
+    const T = GL_MAP[k]; if (!T) return;
+    if (arTok() < T.tok) { SND.bad && SND.bad(); LLW_hint('Arena Token belum cukup!'); return; }
+    if (bag().length >= bagMax()) { LLW_hint('Bag penuh!'); return; }
+    PROF.arTok -= T.tok;
+    const pre = { hat:'gh_', shirt:'gs_', pants:'gp_', shoes:'gf_', back:'gw_' }[sl];
+    const it = mkItem(sl, pre + k, T.r, { lv: T.lv, lset: 'glad_' + k });
+    giveItem(it); saveP(); SND.win && SND.win();
+    LLW_hint(`🏛️ Mendapat ${T.n} (${sl})!`);
+    llArena('shop');
+  }
+  function buyGlWpn(wid) {
+    const W0 = GL_WEAPONS.find(x => x.id === wid); if (!W0) return;
+    if (arTok() < W0.tok) { SND.bad && SND.bad(); LLW_hint('Arena Token belum cukup!'); return; }
+    if (bag().length >= bagMax()) { LLW_hint('Bag penuh!'); return; }
+    PROF.arTok -= W0.tok;
+    const it = mkItem('w', W0.id, W0.r, { lv: W0.lv });
+    giveItem(it); saveP(); SND.win && SND.win();
+    LLW_hint(`⚔️ Mendapat ${W0.n}!`);
+    llArena('shop');
+  }
+  function buyColBox() {
+    if (arTok() < 60) { SND.bad && SND.bad(); LLW_hint('Butuh 60 Arena Token!'); return; }
+    if (bag().length >= bagMax()) { LLW_hint('Bag penuh!'); return; }
+    PROF.arTok -= 60;
+    const r = Math.random() < .15 ? 4 : Math.random() < .5 ? 3 : 2;
+    const it = llGear(PROF.lv, r, 'Windy Meadow');
+    giveItem(it); saveP(); SND.win && SND.win();
+    LLW_hint(`🎁 Colosseum Box: ${gi(it).n}!`);
+    llArena('shop');
+  }
+  function claimTier(id) {
+    const m = TIER_MILESTONES.find(x => x.id === id); if (!m) return;
+    PROF.arClm = PROF.arClm || {};
+    if (PROF.arClm[id] || (PROF.rp || 0) < m.rp) return;
+    PROF.arClm[id] = 1; PROF.coin += m.gold; addTok(m.tok);
+    SND.win && SND.win();
+    LLW_hint(`🏆 Klaim ${m.n}: +${m.tok} 🏅 & +${m.gold} 🪙!`);
+    llArena('ranked');
+  }
+  Object.assign(window, { buyGlArmor, buyGlWpn, buyColBox, claimTier, startGauntlet });
+
+  /* ---------- 7. 4-TAB BATTLE COLOSSEUM HUB UI ---------- */
+  let arTab = 'ranked', arShopTier = 'gl1';
+  const tabBar = cur => `<div style="display:flex;gap:4px;margin-bottom:8px">
+    ${[['ranked','🏆 Ranked'],['gauntlet','🔥 Gauntlet'],['live','⚡ Live'],['shop','🏛️ Toko']].map(([k, lb]) =>
+      `<button class="mini ${cur===k?'on':''}" style="flex:1;padding:6px 4px;${cur===k?'border-color:#ffd23c;color:#ffd23c':''}" onclick="llArena('${k}')">${lb}</button>`
+    ).join('')}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;background:#1a1534;border:1px solid #352e60;border-radius:8px;padding:5px 9px;margin-bottom:8px;font-size:12px">
+      <span>Rank: <b style="color:${rkTier2(PROF.rp||0)[2]}">${rkTier2(PROF.rp||0)[1]}</b> (${PROF.rp||0} RP)</span>
+      <span>🏅 <b style="color:#ffd23c">${arTok()}</b> Token</span>
+    </div>`;
+
+  window.llArena = async function(tab) {
+    arTab = tab || arTab || 'ranked';
+    if (arTab === 'gauntlet') {
+      sheet('⚔️ Battle Colosseum', tabBar('gauntlet') +
+        `<div class="note"><b>🔥 Colosseum Gauntlet</b><br>Lawan gelombang gladiator makin kuat secara beruntun! HP hanya pulih <b>25%</b> tiap wave. Makin tinggi wave, makin banyak <b>🏅 Arena Token</b>!</div>
+         <div class="note" style="text-align:center">Rekor Tertinggi: <b style="color:#ffd23c;font-size:16px">Wave ${PROF.arWave || 0}</b></div>
+         <button class="go px" onclick="startGauntlet(1)">🔥 Mulai Gauntlet (Wave 1)</button>`);
+      return;
+    }
+    if (arTab === 'live') {
+      const online = Object.values(TWN.others || {});
+      sheet('⚔️ Battle Colosseum', tabBar('live') +
+        `<div class="note"><b>⚡ Live Quiz Duel</b><br>Tantang langsung pemain yang sedang online! Kedua pemain dapat <b>soal yang sama di detik yang sama</b>—jawab benar lebih cepat = <b>⚡ Speed Strike</b>!</div>` +
+        (online.length
+          ? `<div class="lst">${online.map(c => `<div class="it"><span class="ic">⚡</span><span><b>${String(c.n).replace(/[<>&]/g,'')}</b><small>Lv ${c.lv || 1}</small></span>
+              <span style="display:flex;gap:4px"><button class="mini" data-ld="${c.id}" data-f="0">⚔️ Normal</button><button class="mini" data-ld="${c.id}" data-f="1">⚖️ Fair</button></span></div>`).join('')}</div>`
+          : `<div class="note">Belum ada pemain lain yang online di Baniara saat ini. Kamu juga bisa klik karakter pemain langsung di kota lalu pilih <b>⚡ Live Duel</b>!</div>`));
+      $('ksheet').querySelectorAll('[data-ld]').forEach(b => b.onclick = () => {
+        const c = TWN.others[b.dataset.ld]; if (c) ldInvite(c, b.dataset.f === '1');
+      });
+      return;
+    }
+    if (arTab === 'shop') {
+      const T = GL_MAP[arShopTier] || GL_TIERS[0];
+      const sls = [['hat','🪖 Helm'],['shirt','🛡️ Armor'],['pants','👖 Greaves'],['shoes','🥾 Boots'],['back','🧣 Cape']];
+      const wpns = GL_WEAPONS.filter(w => w.k === T.k);
+      sheet('⚔️ Battle Colosseum', tabBar('shop') +
+        `<div style="display:flex;gap:4px;margin-bottom:8px">${GL_TIERS.map(t => `<button class="mini" style="flex:1;font-size:10px;${t.k===T.k?'border-color:'+RKC[t.r]+';color:'+RKC[t.r]:''}" onclick="window._arST('${t.k}')">${t.n.split(' ')[0]}<br>Lv ${t.lv}</button>`).join('')}</div>
+         <div class="sec" style="color:${RKC[T.r]}">${T.n} (${RK[T.r]} · Lv ${T.lv}) · 🏅 ${T.tok}/item</div>
+         <div class="lst">${sls.map(([sl, lb]) => `<div class="it ${arTok()<T.tok?'lk':''}" onclick="buyGlArmor('${T.k}','${sl}')"><span class="ic">${lb.split(' ')[0]}</span><span><b>${T.n} ${lb.split(' ')[1]}</b><small>${RK[T.r]} · Lv ${T.lv} · 2 Versi Kelamin</small></span><i>🏅 ${T.tok}</i></div>`).join('')}</div>
+         <div class="sec">⚔️ 7 Senjata ${T.n} (termasuk 🐾 Tongkat Lumi Master)</div>
+         <div class="lst">${wpns.map(w => `<div class="it ${arTok()<w.tok?'lk':''}" onclick="buyGlWpn('${w.id}')"><span class="ic">${w.wt==='tongkat'?'🐾':'⚔️'}</span><span><b>${w.n}</b><small>${w.sub} · ${RK[w.r]} · Lv ${w.lv}</small></span><i>🏅 ${w.tok}</i></div>`).join('')}</div>
+         <div class="sec">🎁 Lainnya</div>
+         <div class="lst"><div class="it ${arTok()<60?'lk':''}" onclick="buyColBox()"><span class="ic">🎁</span><span><b>Colosseum Mystery Box</b><small>Item acak Rare–Legendary sesuai levelmu</small></span><i>🏅 60</i></div></div>`);
+      return;
+    }
+
+    // Default tab: 🏆 Ranked Duel (NO Fair Mode — real gear scaling!)
+    if (ptOn()) { sheet('⚔️ Battle Colosseum', tabBar('ranked') + `<div class="note">Keluar party dulu untuk Ranked Duel.</div>`); return; }
+    sheet('⚔️ Battle Colosseum', tabBar('ranked') + '<div class="note">Memuat daftar lawan…</div>');
+    try { await tnInfo(); } catch (e) {}
+    if (!TWN.built && typeof botsBuild === 'function') botsBuild();
+    const I = (typeof arInfo === 'function' ? await arInfo() : null) || { rp: PROF.rp || 0, dn: 0, dvs: {}, list: [] };
+    PROF.rp = I.rp != null ? I.rp : (PROF.rp || 0);
+    const T = rkTier2(PROF.rp), nx = RKT2.find(x => x[0] > PROF.rp), left = Math.max(0, 10 - (I.dn || 0)), dv = I.dvs || {};
+    const L = [...(I.list || []).map(o => ({ id: o.u, n: o.n, lv: o.lv, job: o.job, pw: o.pw, rp: o.rp, duel: o.duel })), ...(TWN.bots || []).map(b => ({ id: b.id, n: b.n, lv: b.lv, job: b.job, pw: b.pw, rp: botRP(b), bot: b }))]
+      .sort((x, y) => Math.abs((x.rp || 0) - PROF.rp) - Math.abs((y.rp || 0) - PROF.rp)).slice(0, 10);
+    AR.L = L;
+    const clm = PROF.arClm || {};
+    const claimHtml = TIER_MILESTONES.filter(m => PROF.rp >= m.rp && !clm[m.id]).map(m =>
+      `<button class="go px" style="margin-bottom:6px" onclick="claimTier('${m.id}')">🎁 Klaim Hadiah ${m.n}: +${m.tok} 🏅 +${m.gold} 🪙</button>`
+    ).join('');
+    sheet('⚔️ Battle Colosseum', tabBar('ranked') + claimHtml +
+      `<div class="note" style="text-align:center"><b style="font-size:17px;color:${T[2]}">${T[1]}</b> · <b>${PROF.rp} RP</b>${nx ? ` · ${nx[0] - PROF.rp} lagi ke ${nx[1]}` : ''}<br><small>Duel hari ini: <b>${left}/10</b> · Rank tinggi memakai Set Gladiator &amp; Armor Naga!</small></div>
+       <div class="lst">${L.map((o, i) => {
+         const t = rkTier2(o.rp || 0), J = JOBS[o.job] || { ic: '⚔️' }, used = (dv[o.id] || 0) >= 2;
+         return `<div class="it ${used || !left ? 'lk' : ''}" data-i="${i}"><span class="ic">${J.ic}</span><span><b>${String(o.n).replace(/[<>&]/g,'')}</b><small>Lv ${o.lv} · <span style="color:${t[2]}">${t[1]} ${o.rp}</span></small></span><i>${used ? '2/2' : 'Duel'}</i></div>`;
+       }).join('')}</div>`);
+    $('ksheet').querySelectorAll('[data-i]').forEach(el => el.onclick = () => {
+      const o = AR.L[+el.dataset.i];
+      if (!left) { LLW_hint('Duel Rank hari ini habis!'); return; }
+      if ((dv[o.id] || 0) >= 2) { LLW_hint('Sudah 2× melawan dia hari ini.'); return; }
+      arFight(o);
+    });
+  };
+  window._arST = k => { arShopTier = k; llArena('shop'); };
+  LLK.arena = () => llArena('ranked');
+
+  // Add ⚡ Live Duel button directly onto online player profiles in Baniara!
+  if (typeof tnProfile === 'function') {
+    const tp0 = tnProfile;
+    tnProfile = function(id) {
+      tp0.apply(this, arguments);
+      const c = TWN.others && TWN.others[id];
+      if (c && $('ksheet')) {
+        const b = document.createElement('button');
+        b.className = 'go px'; b.style.marginTop = '6px';
+        b.textContent = '⚡ Tantang Live Duel';
+        b.onclick = () => sheet('⚡ Live Duel: ' + c.n, `<div class="note">Pilih mode tantangan untuk <b>${String(c.n).replace(/[<>&]/g,'')}</b>:</div>
+          <div style="display:flex;gap:8px"><button class="go px" id="ldM0" style="flex:1">⚔️ Normal</button><button class="go px" id="ldM1" style="flex:1;background:#2a6ab0">⚖️ Fair Mode</button></div>`);
+        const origClick = b.onclick;
+        b.onclick = () => { origClick(); $('ldM0').onclick = () => ldInvite(c, 0); $('ldM1').onclick = () => ldInvite(c, 1); };
+        const bd = $('shB'); if (bd) bd.appendChild(b);
+      }
+    };
+  }
 })();
 
 })();
@@ -9849,7 +11033,7 @@ function musTick(){const ac=SND.ctx;if(!ac||ac.state!=='running')return;const on
   if(k!==MUS.key&&(urgent||now-MUS.wantT>1500))musSet(k);
   const s=MUS.song;if(!s)return;const sp=60/s.bpm/4;if(MUS.next<ac.currentTime-.02)MUS.next=ac.currentTime+.06;
   let n=0;while(MUS.next<ac.currentTime+1.0&&n++<48){try{chipStep(ac,MUS.bus,s,MUS.next-MUS.st*sp,MUS.bar,MUS.st)}catch(e){}MUS.next+=sp;if(++MUS.st>=16){MUS.st=0;MUS.bar=(MUS.bar+1)%s.chords.length}}}
-setInterval(musTick,90);
+/* v41: digantikan oleh LUMI_AUD 16-bit JRPG Engine */
 window.__MUS=()=>({key:MUS.key,want:MUS.want,bar:MUS.bar,lite:MLITE,ctx:SND.ctx&&SND.ctx.state});window.__CHIP={chipBus,chipStep,CHIP_SONGS};
 
 /* ================= AVATAR: pelukis game lama + aksesoris asli + Set Bos turunan + pilih tampilan ================= */
@@ -10516,4 +11700,304 @@ requestAnimationFrame(frame);
 /* kunci tegak juga saat sudah terpasang sebagai aplikasi */
 try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('portrait').catch(()=>{})}catch(e){}
 </script>
+
+<script>
+/* ================= v41 · LUMIMON LEGENDS 16-BIT JRPG AUDIO ENGINE (7 Tema Khas + Night Mode + Ducking + 14 SFX) ================= */
+(() => {
+"use strict";
+const AUD = {
+  ac: null, musG: null, sfxG: null, revIn: null, nb: null,
+  musVol: .68, sfxVol: .82, night: false,
+  playing: null, curKey: '', wantKey: '', wantT: 0,
+  timer: null, stepIdx: 0, barIdx: 0, nextT: 0
+};
+
+function initAudio() {
+  if (AUD.ac) { if (AUD.ac.state === 'suspended') AUD.ac.resume().catch(() => {}); return AUD.ac; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+  const ac = AUD.ac = new AC();
+  const comp = ac.createDynamicsCompressor();
+  comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = .01; comp.release.value = .18;
+  const masterLP = ac.createBiquadFilter(); masterLP.type = 'lowpass'; masterLP.frequency.value = 7600;
+  comp.connect(masterLP); masterLP.connect(ac.destination);
+
+  AUD.musG = ac.createGain(); AUD.musG.gain.value = AUD.musVol * .48; AUD.musG.connect(comp);
+  AUD.sfxG = ac.createGain(); AUD.sfxG.gain.value = AUD.sfxVol * .68; AUD.sfxG.connect(comp);
+
+  const revIn = AUD.revIn = ac.createGain(); revIn.gain.value = .40;
+  const d1 = ac.createDelay(1.0); d1.delayTime.value = .27;
+  const d2 = ac.createDelay(1.0); d2.delayTime.value = .41;
+  const fb = ac.createGain(); fb.gain.value = .30;
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2100;
+  revIn.connect(d1); d1.connect(lp); lp.connect(fb); fb.connect(d2); d2.connect(d1);
+  if (ac.createStereoPanner) {
+    const pL = ac.createStereoPanner(); pL.pan.value = -.55;
+    const pR = ac.createStereoPanner(); pR.pan.value = .55;
+    d1.connect(pL); pL.connect(AUD.musG); d2.connect(pR); pR.connect(AUD.musG);
+  } else { d1.connect(AUD.musG); d2.connect(AUD.musG); }
+
+  const nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), ch = nb.getChannelData(0);
+  for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  AUD.nb = nb;
+  return ac;
+}
+
+function duckMusic(dur = .9, level = .36) {
+  if (!AUD.ac || !AUD.musG) return;
+  const t = AUD.ac.currentTime, base = isMusOn() ? AUD.musVol * .48 : 0;
+  AUD.musG.gain.cancelScheduledValues(t);
+  AUD.musG.gain.setTargetAtTime(base * level, t, .04);
+  AUD.musG.gain.setTargetAtTime(base, t + dur, .28);
+}
+
+const m2f = m => 440 * Math.pow(2, (m - 69) / 12);
+function playInst(inst, midi, t, dur, vol = .2, send = .35) {
+  const ac = AUD.ac; if (!ac || !midi) return;
+  const f = m2f(midi), g = ac.createGain(), out = AUD.musG;
+  if (inst === 'flute') {
+    const o1 = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain(), lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = AUD.night ? 1800 : 3200;
+    o1.type = 'sine'; o1.frequency.setValueAtTime(f, t);
+    o2.type = 'triangle'; o2.frequency.setValueAtTime(f * 2, t); g2.gain.value = .14;
+    if (dur > .22) {
+      const lfo = ac.createOscillator(), lg = ac.createGain();
+      lfo.frequency.value = 5.2; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(7, t + .22);
+      lfo.connect(lg); lg.connect(o1.detune); lg.connect(o2.detune); lfo.start(t); lfo.stop(t + dur + .2);
+    }
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .045);
+    g.gain.setTargetAtTime(vol * .75, t + .05, .14); g.gain.setTargetAtTime(.0001, t + dur, .09);
+    o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g);
+    g.connect(out); if (send > 0) { const s = ac.createGain(); s.gain.value = send; g.connect(s); s.connect(AUD.revIn); }
+    o1.start(t); o2.start(t); o1.stop(t + dur + .35); o2.stop(t + dur + .35);
+  } else if (inst === 'harp' || inst === 'box') {
+    const o1 = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain();
+    o1.type = inst === 'box' ? 'sine' : 'triangle'; o1.frequency.setValueAtTime(f, t);
+    o2.type = 'sine'; o2.frequency.setValueAtTime(f * (inst === 'box' ? 3 : 2), t); g2.gain.value = inst === 'box' ? .18 : .22;
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .006);
+    g.gain.exponentialRampToValueAtTime(.0008, t + Math.max(.25, dur * 1.4));
+    o1.connect(g); o2.connect(g2); g2.connect(g);
+    g.connect(out); const s = ac.createGain(); s.gain.value = send + .25; g.connect(s); s.connect(AUD.revIn);
+    o1.start(t); o2.start(t); o1.stop(t + Math.max(.35, dur * 1.6)); o2.stop(t + Math.max(.35, dur * 1.6));
+  } else if (inst === 'gamelan') {
+    const o1 = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain();
+    o1.type = 'sine'; o1.frequency.setValueAtTime(f, t);
+    o2.type = 'sine'; o2.frequency.setValueAtTime(f * 2.756, t); g2.gain.value = .16;
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .008);
+    g.gain.exponentialRampToValueAtTime(.0008, t + 1.1);
+    o1.connect(g); o2.connect(g2); g2.connect(g);
+    g.connect(out); const s = ac.createGain(); s.gain.value = .6; g.connect(s); s.connect(AUD.revIn);
+    o1.start(t); o2.start(t); o1.stop(t + 1.2); o2.stop(t + 1.2);
+  } else if (inst === 'brass' || inst === 'lead') {
+    const o1 = ac.createOscillator(), o2 = ac.createOscillator(), lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(inst === 'brass' ? 700 : 1200, t);
+    lp.frequency.linearRampToValueAtTime(inst === 'brass' ? 2500 : 3400, t + .06); lp.frequency.setTargetAtTime(1350, t + .07, .15);
+    o1.type = 'sawtooth'; o1.frequency.setValueAtTime(f, t); o1.detune.value = -5;
+    o2.type = inst === 'brass' ? 'sawtooth' : 'triangle'; o2.frequency.setValueAtTime(f, t); o2.detune.value = 5;
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .022);
+    g.gain.setTargetAtTime(vol * .72, t + .03, .1); g.gain.setTargetAtTime(.0001, t + dur, .07);
+    o1.connect(lp); o2.connect(lp); lp.connect(g);
+    g.connect(out); if (send > 0) { const s = ac.createGain(); s.gain.value = send; g.connect(s); s.connect(AUD.revIn); }
+    o1.start(t); o2.start(t); o1.stop(t + dur + .25); o2.stop(t + dur + .25);
+  } else if (inst === 'pad') {
+    const o1 = ac.createOscillator(), o2 = ac.createOscillator(), lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = AUD.night ? 950 : 1350;
+    o1.type = 'triangle'; o1.frequency.setValueAtTime(f, t); o1.detune.value = -7;
+    o2.type = 'sawtooth'; o2.frequency.setValueAtTime(f, t); o2.detune.value = 7;
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.32, dur * .4));
+    g.gain.setTargetAtTime(.0001, t + dur, .22);
+    o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(out);
+    o1.start(t); o2.start(t); o1.stop(t + dur + .65); o2.stop(t + dur + .65);
+  } else if (inst === 'bass') {
+    const o = ac.createOscillator(), lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 480; o.type = 'triangle'; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .01);
+    g.gain.setTargetAtTime(vol * .7, t + .02, .08); g.gain.setTargetAtTime(.0001, t + dur, .05);
+    o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .16);
+  }
+}
+function playDrum(kind, t, vol = .26) {
+  const ac = AUD.ac; if (!ac) return;
+  if (kind === 'k' || kind === 'timp') {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(kind === 'timp' ? 115 : 145, t);
+    o.frequency.exponentialRampToValueAtTime(kind === 'timp' ? 52 : 40, t + (kind === 'timp' ? .22 : .11));
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + (kind === 'timp' ? .35 : .17));
+    o.connect(g); g.connect(AUD.musG); o.start(t); o.stop(t + .38);
+  } else {
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = AUD.nb; f.type = kind === 's' ? 'bandpass' : 'highpass';
+    f.frequency.value = kind === 's' ? 1750 : 6800; f.Q.value = .9;
+    const d = kind === 's' ? .14 : .04;
+    g.gain.setValueAtTime(vol * (kind === 's' ? .55 : .2), t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    s.connect(f); f.connect(g); g.connect(AUD.musG); s.start(t, Math.random() * .4); s.stop(t + d + .02);
+  }
+}
+
+const TRACKS = {
+  title: {
+    bpm: 94, leadInst: 'flute', arpInst: 'harp', bars: 8,
+    lead: [[74,0,76,0,78,0,81,0,79,0,78,0,76,0,74,0],[71,0,74,0,78,0,76,0,74,-1,-1,0,0,0,0,0],[74,0,76,0,78,0,81,0,83,0,81,0,78,0,76,0],[79,0,78,0,76,0,74,0,76,-1,-1,0,0,0,0,0],[81,0,83,0,86,0,85,0,81,0,78,0,79,0,81,0],[78,0,76,0,74,0,71,0,74,-1,76,-1,78,0,0,0],[79,0,81,0,83,0,81,0,78,0,76,0,74,0,76,0],[74,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0]],
+    chords: [[62,66,69],[59,62,66],[55,59,62],[57,61,64],[62,66,69],[59,62,66],[55,59,62],[57,62,66]],
+    bass: [50,47,43,45,50,47,43,45], drums: ['k...h...k...h...','k...h...k..kh...']
+  },
+  baniara: {
+    bpm: 82, leadInst: 'flute', arpInst: 'gamelan', bars: 8,
+    lead: [[74,0,76,0,79,-1,76,0,74,0,71,0,69,-1,0,0],[67,0,69,0,71,0,74,0,71,-1,-1,0,0,0,0,0],[74,0,76,0,79,0,81,0,79,0,76,0,74,-1,0,0],[71,0,74,0,76,0,74,0,71,-1,-1,0,0,0,0,0],[79,0,76,0,74,0,71,0,74,0,76,0,79,-1,0,0],[76,0,74,0,71,0,69,0,67,-1,-1,0,0,0,0,0],[69,0,71,0,74,0,76,0,74,0,71,0,69,0,71,0],[67,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0]],
+    chords: [[55,59,62],[52,55,59],[48,52,55],[50,55,59],[55,59,62],[52,55,59],[48,52,57],[55,59,62]],
+    bass: [43,40,36,38,43,40,36,43], drums: ['k.......k...k...','k.......k.......']
+  },
+  overworld: {
+    bpm: 114, leadInst: 'flute', arpInst: 'harp', bars: 8,
+    lead: [[77,0,79,0,81,0,84,0,82,0,81,0,79,0,77,0],[74,0,77,0,81,0,79,0,77,-1,0,0,72,0,74,0],[77,0,79,0,81,0,84,0,86,0,84,0,81,0,79,0],[82,0,81,0,79,0,77,0,79,-1,-1,0,0,0,0,0],[84,0,82,0,81,0,79,0,77,0,79,0,81,-1,0,0],[79,0,77,0,74,0,72,0,74,-1,77,0,79,0,0,0],[81,0,82,0,84,0,81,0,79,0,77,0,74,0,77,0],[77,-1,-1,-1,0,0,0,0,72,0,74,0,76,0,0,0]],
+    chords: [[53,57,60],[50,53,57],[58,62,65],[60,64,67],[53,57,60],[50,53,57],[58,62,65],[53,57,60]],
+    bass: [41,38,46,48,41,38,46,41], drums: ['k..hk.s.k.hk..s.','k..hk.s.k.hks.h.']
+  },
+  battle: {
+    bpm: 142, leadInst: 'lead', arpInst: 'harp', bars: 8,
+    lead: [[76,0,79,0,83,0,81,0,79,0,78,0,76,0,74,0],[76,0,79,0,83,0,86,0,83,-1,0,0,81,0,79,0],[84,0,83,0,81,0,79,0,78,0,79,0,81,0,83,0],[79,0,78,0,76,0,74,0,76,-1,0,0,71,0,74,0],[76,76,79,0,83,0,84,0,83,0,81,0,79,0,78,0],[81,0,79,0,78,0,76,0,74,-1,0,0,78,0,81,0],[83,0,84,0,86,0,83,0,81,0,79,0,78,0,81,0],[76,-1,-1,0,83,0,81,0,79,0,78,0,74,0,0,0]],
+    chords: [[52,55,59],[48,52,55],[50,54,57],[52,55,59],[48,52,55],[50,54,57],[47,51,54],[52,55,59]],
+    bass: [40,36,38,40,36,38,35,40], drums: ['k.hks.hkk.hks.hk','k.hks.hkk.hks.ss']
+  },
+  boss: {
+    bpm: 152, leadInst: 'brass', arpInst: 'box', bars: 8,
+    lead: [[74,0,77,0,81,0,82,0,81,0,79,0,77,0,76,0],[74,0,73,0,74,0,77,0,81,-1,0,0,82,0,81,0],[86,0,85,0,81,0,79,0,77,0,76,0,74,0,77,0],[76,-1,0,0,73,0,76,0,81,-1,0,0,79,0,77,0],[82,0,81,0,79,0,77,0,79,0,81,0,82,0,86,0],[85,0,81,0,79,0,77,0,76,-1,0,0,73,0,76,0],[74,74,77,0,81,81,82,0,85,0,86,0,85,0,81,0],[74,-1,-1,-1,0,0,73,0,74,0,76,0,77,0,0,0]],
+    chords: [[50,53,57],[46,50,53],[43,46,50],[45,49,52],[46,50,53],[45,49,52],[50,53,57],[45,49,52]],
+    bass: [38,34,31,33,34,33,38,33], drums: ['k.khs.hkk.khs.hk','k.khs.hkkskhs.ss']
+  },
+  dragon: {
+    bpm: 162, leadInst: 'brass', arpInst: 'lead', bars: 8,
+    lead: [[71,0,73,0,74,0,78,0,76,0,74,0,73,0,71,0],[78,0,76,0,74,0,73,0,71,-1,0,0,78,0,81,0],[83,0,81,0,78,0,76,0,78,0,81,0,83,0,85,0],[86,-1,85,0,83,0,81,0,78,-1,-1,0,0,0,0,0],[71,71,74,0,78,78,83,0,81,0,78,0,76,0,74,0],[73,0,76,0,78,0,81,0,78,-1,0,0,74,0,73,0],[79,0,78,0,76,0,74,0,73,0,74,0,76,0,78,0],[83,-1,-1,-1,78,0,76,0,74,0,73,0,0,0,0,0]],
+    chords: [[47,50,54],[43,47,50],[45,49,52],[42,46,49],[47,50,54],[43,47,50],[40,43,47],[42,46,49]],
+    bass: [35,31,33,30,35,31,28,30], drums: ['t.kks.hkt.kks.hk','t.kks.hktksks.ss']
+  },
+  colosseum: {
+    bpm: 138, leadInst: 'brass', arpInst: 'harp', bars: 8,
+    lead: [[72,0,72,76,79,-1,76,0,79,0,81,0,84,-1,0,0],[82,0,81,0,79,0,76,0,74,-1,0,0,79,0,0,0],[72,0,74,0,76,0,79,0,81,0,84,0,86,-1,0,0],[84,0,81,0,79,0,76,0,79,-1,-1,0,0,0,0,0],[84,0,84,82,81,0,79,0,76,0,79,0,81,-1,0,0],[79,0,76,0,74,0,72,0,74,-1,76,0,79,0,0,0],[81,0,82,0,84,0,81,0,79,0,76,0,74,0,76,0],[72,-1,-1,-1,79,0,76,0,72,0,0,0,0,0,0,0]],
+    chords: [[48,52,55],[46,50,53],[45,48,52],[43,47,50],[48,52,55],[46,50,53],[41,45,48],[43,48,52]],
+    bass: [36,34,33,31,36,34,29,36], drums: ['k.hks.hkk.khs.hk','k.hks.skk.khs.ss']
+  }
+};
+
+function isMusOn() {
+  try { const o = window.LLW && LLW.opt && LLW.opt(); if (o && (!o.snd || o.musOff)) return false; } catch (e) {}
+  return true;
+}
+
+const VILLAGES = new Set(['Baniara Village','Mossbrook Hamlet','Frostwatch Outpost','Tidecrest Port','Sunspire Oasis','Ashen Camp']);
+function detectTrackKey() {
+  const bCtx = window.__V41_MUS_CTX && window.__V41_MUS_CTX();
+  if (bCtx) return bCtx;
+  const stEl = document.getElementById('start');
+  if (stEl && !stEl.classList.contains('hide') && getComputedStyle(stEl).display !== 'none') return 'title';
+  const znEl = document.getElementById('zn');
+  const zn = (znEl && znEl.textContent || '').trim();
+  if (VILLAGES.has(zn)) return 'baniara';
+  if (zn === 'Abyss Isle') return 'boss';
+  return 'overworld';
+}
+
+function detectNight() {
+  const ck = document.getElementById('clock');
+  const m = ck && ck.textContent && ck.textContent.match(/(\d{1,2}):/);
+  if (m) { const h = +m[1]; return h >= 19 || h < 5; }
+  return false;
+}
+
+function tickMusic() {
+  const ac = AUD.ac;
+  if (!ac || ac.state !== 'running') return;
+  const on = isMusOn();
+  if (AUD.musG) AUD.musG.gain.setTargetAtTime(on ? AUD.musVol * .48 : 0, ac.currentTime, .25);
+  if (!on) return;
+
+  const k = detectTrackKey();
+  const night = (k === 'baniara' || k === 'overworld') && detectNight();
+  AUD.night = night;
+  const now = performance.now();
+  if (k !== AUD.wantKey) { AUD.wantKey = k; AUD.wantT = now; }
+  const urgent = ['battle','boss','dragon','colosseum','title'].includes(k) || ['battle','boss','dragon','colosseum'].includes(AUD.curKey);
+  if (k !== AUD.curKey && (urgent || now - AUD.wantT > 1200)) {
+    AUD.curKey = k; AUD.playing = TRACKS[k] || TRACKS.overworld;
+    AUD.barIdx = 0; AUD.stepIdx = 0; AUD.nextT = ac.currentTime + .08;
+  }
+
+  const tr = AUD.playing; if (!tr) return;
+  const bpm = AUD.night ? tr.bpm * .82 : tr.bpm;
+  const sp = 60 / bpm / 4;
+  if (AUD.nextT < ac.currentTime - .05) AUD.nextT = ac.currentTime + .05;
+
+  let guard = 0;
+  while (AUD.nextT < ac.currentTime + .28 && guard++ < 16) {
+    const t = AUD.nextT, b = AUD.barIdx, i = AUD.stepIdx;
+    const ch = tr.chords[b % tr.chords.length], leadRow = tr.lead[b % tr.lead.length], note = leadRow[i];
+    if (note > 0) {
+      let len = 1; while (i + len < 16 && leadRow[i + len] === -1) len++;
+      const inst = AUD.night ? 'flute' : tr.leadInst;
+      playInst(inst, note, t, len * sp * 1.15, inst === 'brass' ? .15 : .21, .38);
+    }
+    if (i === 0) ch.forEach(m => playInst('pad', m, t, 15.5 * sp, .045, .2));
+    if (i % 2 === 0) {
+      const aInst = AUD.night ? 'box' : tr.arpInst;
+      if (aInst !== 'gamelan' || i % 4 === 0) playInst(aInst, ch[(i / 2) % ch.length] + 12, t, sp * 1.8, aInst === 'gamelan' ? .11 : .08, .4);
+    }
+    const bs = tr.bass[b % tr.bass.length];
+    if (i === 0 || i === 8 || (bpm > 125 && (i === 4 || i === 12))) playInst('bass', bs + (i === 8 ? 7 : 0), t, sp * 2.4, .20, 0);
+    if (!AUD.night || tr.bpm > 130) {
+      const dc = tr.drums[b % tr.drums.length][i];
+      if (dc === 'k') playDrum('k', t, .24);
+      else if (dc === 't') playDrum('timp', t, .30);
+      else if (dc === 's') playDrum('s', t, .20);
+      else if (dc === 'h') playDrum('h', t, .12);
+    }
+    AUD.nextT += sp; AUD.stepIdx++;
+    if (AUD.stepIdx >= 16) { AUD.stepIdx = 0; AUD.barIdx = (AUD.barIdx + 1) % tr.bars; }
+  }
+}
+
+/* --- TACTILE SFX SUITE --- */
+function sfxTone(f0, f1, dur, vol = .2, type = 'triangle', dl = 0, lpHz = 4200) {
+  const ac = initAudio(); if (!ac) return;
+  const t = ac.currentTime + dl, o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = lpHz; o.type = type; o.frequency.setValueAtTime(f0, t);
+  if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(25, f1), t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+  o.connect(lp); lp.connect(g); g.connect(AUD.sfxG); o.start(t); o.stop(t + dur + .04);
+}
+function sfxNoise(f0, f1, dur, vol = .2, type = 'bandpass', dl = 0) {
+  const ac = initAudio(); if (!ac) return;
+  const t = ac.currentTime + dl, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = AUD.nb; f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(60, f1), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  s.connect(f); f.connect(g); g.connect(AUD.sfxG); s.start(t, Math.random() * .4); s.stop(t + dur + .03);
+}
+
+function playSfx(id, arg) {
+  if (!initAudio()) return;
+  if (id === 'hit') { const p = .9 + Math.random() * .24; sfxNoise(1200 * p, 2600 * p, .1, .2); sfxTone(200 * p, 62, .13, .28, 'triangle', .03); }
+  else if (id === 'crit') { sfxTone(150, 38, .24, .38, 'sawtooth', 0, 1200); sfxNoise(1600, 180, .2, .26, 'lowpass'); sfxTone(1174, 1760, .16, .15, 'triangle', .02); }
+  else if (id === 'parry') { sfxTone(1568, 2093, .22, .18, 'triangle'); sfxTone(1046, 1396, .24, .12, 'sine'); sfxNoise(4500, 1800, .12, .16, 'highpass'); }
+  else if (id === 'fire') { sfxNoise(320, 1400, .35, .28, 'bandpass'); sfxTone(140, 70, .3, .2, 'sawtooth', 0, 700); }
+  else if (id === 'ice') { [1318, 1760, 2349, 2637].forEach((f, i) => sfxTone(f, f * 1.02, .26, .12, 'sine', i * .035)); }
+  else if (id === 'poison') { [220, 340, 260, 420].forEach((f, i) => sfxTone(f, f * 1.6, .09, .14, 'sine', i * .055)); }
+  else if (id === 'streak') {
+    const scale = [523, 587, 659, 740, 784, 880, 988, 1046];
+    const f = scale[Math.min(7, Math.max(0, ((arg || 1) - 1)))];
+    sfxTone(f, f, .14, .2, 'triangle'); sfxTone(f * 1.5, f * 1.5, .22, .14, 'sine', .06);
+  }
+  else if (id === 'bad') { sfxTone(310, 220, .18, .18, 'triangle', 0, 1400); sfxTone(230, 170, .24, .16, 'triangle', .1, 1200); }
+  else if (id === 'coin') { sfxTone(1318, 1318, .08, .18, 'sine'); sfxTone(1975, 1975, .24, .18, 'sine', .07); }
+  else if (id === 'chest') { [523, 659, 784, 1046, 1318].forEach((f, i) => sfxTone(f, f, .24, .15, 'triangle', i * .06)); }
+  else if (id === 'win') { duckMusic(1.4, .25); [[587,.12,0],[587,.12,.12],[587,.12,.24],[740,.22,.36],[659,.22,.56],[740,.14,.78],[880,.55,.92]].forEach(([f, d, t]) => { sfxTone(f, f, d, .2, 'triangle', t); sfxTone(f * .5, f * .5, d, .12, 'sine', t); }); }
+  else if (id === 'lvup') { duckMusic(1.2, .3); [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => sfxTone(f, f, .28, .16, 'triangle', i * .075)); }
+  else if (id === 'evo') { duckMusic(1.6, .22); [440, 554, 659, 880, 1108, 1318, 1760].forEach((f, i) => sfxTone(f, f * 1.01, .35, .16, 'sine', i * .09)); }
+  else if (id === 'sp') { duckMusic(1.0, .3); sfxNoise(400, 3600, .28, .22); [587, 740, 880, 1174].forEach((f, i) => sfxTone(f, f * 1.03, .4, .14, 'sawtooth', .04 + i * .045, 2800)); }
+}
+
+// Unlock audio cleanly on first user gesture
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { initAudio(); }, { passive: true }));
+setInterval(tickMusic, 60);
+window.LUMI_AUD = { sfx: playSfx, duck: duckMusic, init: initAudio };
+})();
+</script>
+
 </body></html>
