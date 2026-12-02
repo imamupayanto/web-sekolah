@@ -3,8 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1a2a">
-<meta name="lumimon-baru" content="cinematic-v48">
-<title>Lumimon Legends v48</title>
+<meta name="lumimon-baru" content="audio-remaster-v49">
+<title>Lumimon Legends v49</title>
 <script>
 /* Bingkai tegak (seperti game lama): di layar lebar game tampil sebagai kolom tegak di tengah.
    Tinggi memakai innerHeight (bukan 100vh) supaya tidak terpotong bilah alamat browser HP. */
@@ -4391,7 +4391,7 @@ function buildFrames(look,eq){const o={R:[],L:[]};o.PR=abyssFrame(look,eq,'right
 
 /* ---------- suara sintetis ---------- */
 const SND={ctx:null,on:true,
-  init(){if(this.ctx){this.ctx.resume&&this.ctx.resume();return}try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();const n=this.ctx.sampleRate;this.nb=this.ctx.createBuffer(1,n,n);const d=this.nb.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}catch(e){}},
+  init(){if(this.ctx){this.ctx.resume&&this.ctx.resume();return}try{this.ctx=(window.LUMI_AUD&&LUMI_AUD.init())||new (window.AudioContext||window.webkitAudioContext)();this.nb=(window.LUMI_AUD&&LUMI_AUD.noiseBuf&&LUMI_AUD.noiseBuf())||null;if(!this.nb){const n=this.ctx.sampleRate;this.nb=this.ctx.createBuffer(1,n,n);const d=this.nb.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}}catch(e){}},
   env(g,t,a,v,d){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+d)},
   noise(f0,f1,d,v,type='bandpass',q=1.2,delay=0){const c=this.ctx;if(!c||!this.on)return;const t=c.currentTime+delay,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=this.nb;fl.type=type;fl.Q.value=q;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+d);this.env(g,t,.01,v,d);s.connect(fl).connect(g).connect(c.destination);s.start(t,Math.random()*.5);s.stop(t+d+.05)},
   tone(f0,f1,d,v,type='sine',delay=0){const c=this.ctx;if(!c||!this.on)return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);this.env(g,t,.005,v,d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.05)},
@@ -7484,11 +7484,11 @@ function llShop(k){if(k==='ok')return llKnightArmory('ok_cadet');if(k==='lumi'){
   $('ksheet').querySelectorAll('[data-u]').forEach(el=>el.onclick=()=>{const P=PROF,i=P.st[k].findIndex(x=>x.u===el.dataset.u),it=P.st[k][i];if(!it)return;const p=llPrice(it);
     if(P.coin<p){SND.bad&&SND.bad();return}if(bag().length>=bagMax())return;P.coin-=p;P.st[k].splice(i,1);it.u=uid();giveItem(it);saveP();SND.win&&SND.win();llShop(k)})}
 function llSettings(){sheet('⚙️ Settings',`<div class="lst"><div class="it" id="stM"><span class="ic">🎮</span><span><b>Battle Mode: ${SEL.manual?'Manual':'Auto'}</b><small>${SEL.manual?'Kamu gerakkan ksatria sendiri, tanpa soal. EXP battle hanya ¼':'Ksatria bertarung otomatis, kamu menjawab soal untuk jurus. EXP penuh'}</small></span><i>Change</i></div>
-  ${window.LLW?(()=>{const o=LLW.opt();return`<div class="it" id="stS"><span class="ic">${o.snd?'🔊':'🔇'}</span><span><b>Sound: ${o.snd?'On':'Off'}</b><small>Suara suasana & efek</small></span><i>Change</i></div><div class="it" id="stMu"><span class="ic">🎵</span><span><b>Music: ${o.mus?'On':'Off'}</b><small>Musik latar</small></span><i>Change</i></div><div class="it" id="stZ"><span class="ic">🔍</span><span><b>Zoom: ${['Near','Medium','Far'][o.zoom]}</b><small>Jarak pandang peta</small></span><i>Change</i></div><div class="it" id="stCam"><span class="ic">📷</span><span><b>Camera: ${o.cam3d?'HD-2D (24°)':'Klasik (0°)'}</b><small>${o.cam3d?'Tanah miring 24° · objek berdiri tegak':'Tampak atas datar (mode lama)'}</small></span><i>Change</i></div>`})():''}
+  ${window.LLW?(()=>{const o=LLW.opt();return`<div class="it" id="stS"><span class="ic">${o.snd?'🔊':'🔇'}</span><span><b>Sound: ${o.snd?'On':'Off'}</b><small>Suara suasana & efek</small></span><i>Change</i></div><div class="it" id="stMu"><span class="ic">🎵</span><span><b>Music: ${o.mus?'On':'Off'}</b><small>Musik latar JRPG 10 bioma</small></span><i>Change</i></div><div class="it" style="cursor:default"><span class="ic">🎚️</span><span style="flex:1"><b>Volume Musik (<span id="stMuP">${o.musVol}%</span>)</b><input id="stMuR" type="range" min="0" max="100" step="5" value="${o.musVol}" style="width:100%;margin-top:4px;accent-color:#ffd23c"></span></div><div class="it" style="cursor:default"><span class="ic">🔊</span><span style="flex:1"><b>Volume SFX &amp; Alam (<span id="stSfP">${o.sfxVol}%</span>)</b><input id="stSfR" type="range" min="0" max="100" step="5" value="${o.sfxVol}" style="width:100%;margin-top:4px;accent-color:#7cf29a"></span></div><div class="it" id="stZ"><span class="ic">🔍</span><span><b>Zoom: ${['Near','Medium','Far'][o.zoom]}</b><small>Jarak pandang peta</small></span><i>Change</i></div><div class="it" id="stCam"><span class="ic">📷</span><span><b>Camera: ${o.cam3d?'HD-2D (24°)':'Klasik (0°)'}</b><small>${o.cam3d?'Tanah miring 24° · objek berdiri tegak':'Tampak atas datar (mode lama)'}</small></span><i>Change</i></div>`})():''}
   <div class="it" id="stCut"><span class="ic">🎬</span><span><b>Opening &amp; Story Intro</b><small>Putar ulang cutscene pertarungan &amp; kisah awal</small></span><i>Play</i></div>
   <div class="it" id="stD"><span class="ic">🧪</span><span><b>Developer Mode: ${DEV.on?'On':'Off'}</b><small>Untuk pengujian (butuh password)</small></span><i>${DEV.on?'Off':'On'}</i></div>${DEV.on?'<button class="ghost" onclick="openDev()">🧪 Open Developer Panel</button>':''}
   <div class="it" id="stR"><span class="ic">🗑️</span><span><b>Reset Progress</b><small>Hapus progres di HP ini</small></span><i>Delete</i></div></div>`);
-  $('stM').onclick=()=>{SEL.manual=SEL.manual?0:1;save();llSettings()};if($('stS')){$('stS').onclick=()=>{LLW.setSnd(!LLW.opt().snd);llSettings()};$('stMu').onclick=()=>{LLW.setMus(!LLW.opt().mus);llSettings()};$('stZ').onclick=()=>{LLW.setZoom((LLW.opt().zoom+1)%3);llSettings()};if($('stCam'))$('stCam').onclick=()=>{LLW.setCam3d(!LLW.opt().cam3d);llSettings()}}
+  $('stM').onclick=()=>{SEL.manual=SEL.manual?0:1;save();llSettings()};if($('stS')){$('stS').onclick=()=>{LLW.setSnd(!LLW.opt().snd);llSettings()};$('stMu').onclick=()=>{LLW.setMus(!LLW.opt().mus);llSettings()};if($('stMuR'))$('stMuR').oninput=e=>{const v=+e.target.value;$('stMuP').textContent=v+'%';LLW.setMusVol(v)};if($('stSfR'))$('stSfR').oninput=e=>{const v=+e.target.value;$('stSfP').textContent=v+'%';LLW.setSfxVol(v)};$('stZ').onclick=()=>{LLW.setZoom((LLW.opt().zoom+1)%3);llSettings()};if($('stCam'))$('stCam').onclick=()=>{LLW.setCam3d(!LLW.opt().cam3d);llSettings()}}
   $('stD').onclick=()=>{if(DEV.on){DEV.on=0;devSave();llSettings()}else devAuth(()=>{DEV.on=1;devSave();llSettings()})};$('stR').onclick=()=>{if(confirm('Hapus semua progres Lumimon Legends di HP ini?'))LLK.reset()}}
 /* hadiah kecil harian dari NPC desa */
 function llVillageGift(vn,nm){const P=PROF,d=today();P.vg=P.vg&&P.vg.d===d?P.vg:{d,got:[]};
@@ -9791,6 +9791,11 @@ Object.assign(window,{llKnightArmory,buyOkArmor,buyOkWpn,llQuests,llClaimDaily,l
   SND.parry = function(){ if(!this.on)return; if(LA()){ LA().sfx('parry'); } else _parry(); };
   SND.cut   = function(){ if(!this.on)return; if(LA()){ LA().sfx('sp'); } else _cut(); };
   SND.win   = function(){ if(!this.on)return; if(LA()){ LA().sfx('win'); } else _win(); };
+  /* v49: Remaster seluruh sisa SFX battle ke LUMI_AUD */
+  ['swing','heavy','block','clash','dash','charge','chg','ding','boom','wall','jump','land','ko','bell','crowd'].forEach(k=>{
+    const prev=SND[k]&&SND[k].bind(SND);
+    SND[k]=function(a){if(!this.on)return;if(LA()){LA().sfx(k,a)}else if(prev)prev(a)};
+  });
 
   // Elemental SFX on Lumi skill!
   if (typeof petSkill === 'function') {
@@ -10851,8 +10856,8 @@ function rainNow(){if(ADM.hujan!=null)return ADM.hujan;if(Q.has('hujan'))return 
 const SND=(()=>{let ctx=null,mg=null,L={},on=true,nb=null,nextBird=0,nextCr=0,nextFire=0;
   function noise(){const b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
   function layer(type,f,q){const s=ctx.createBufferSource();s.buffer=nb;s.loop=true;const fl=ctx.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q||.7;const g=ctx.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(mg);s.start();return{g,fl}}
-  function init(){if(ctx||!on)return;try{ctx=new (window.AudioContext||window.webkitAudioContext)();mg=ctx.createGain();mg.gain.value=.55;mg.connect(ctx.destination);nb=noise();
-    L.wind=layer('bandpass',480,.6);L.wave=layer('lowpass',520,.5);L.rain=layer('highpass',1400,.4);L.lava=layer('lowpass',140,.8)}catch(e){ctx=null}}
+  function init(){if(ctx||!on)return;try{ctx=(window.LUMI_AUD&&LUMI_AUD.init())||new (window.AudioContext||window.webkitAudioContext)();mg=ctx.createGain();mg.gain.value=.48;mg.connect((window.LUMI_AUD&&LUMI_AUD.sfxBus&&LUMI_AUD.sfxBus())||ctx.destination);nb=(window.LUMI_AUD&&LUMI_AUD.noiseBuf&&LUMI_AUD.noiseBuf())||noise();
+    L.wind=layer('bandpass',760,1.15);L.wave=layer('lowpass',310,.55);L.rain=layer('highpass',2600,.5);L.lava=layer('lowpass',110,.8)}catch(e){ctx=null}}
   function set(k,v){if(L[k])L[k].g.gain.setTargetAtTime(v,ctx.currentTime,.6)}
   function tone(f,d,type,vol,f2){if(!ctx||!on)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,ctx.currentTime);if(f2)o.frequency.exponentialRampToValueAtTime(f2,ctx.currentTime+d);g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(vol||.08,ctx.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);o.connect(g);g.connect(mg);o.start();o.stop(ctx.currentTime+d+.02)}
   function bird(){const t=ctx.currentTime,b=2200+Math.random()*1800,n=2+(Math.random()*3|0);for(let i=0;i<n;i++){const o=ctx.createOscillator(),g=ctx.createGain(),s=t+i*.11;o.frequency.setValueAtTime(b,s);o.frequency.exponentialRampToValueAtTime(b*(1.25+Math.random()*.3),s+.07);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.035,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+.08);o.connect(g);g.connect(mg);o.start(s);o.stop(s+.1)}}
@@ -10863,7 +10868,7 @@ const SND=(()=>{let ctx=null,mg=null,L={},on=true,nb=null,nextBird=0,nextCr=0,ne
   function owl(){tone(420,.35,'sine',.04,380);setTimeout(()=>tone(400,.5,'sine',.035,360),450)}
   let nextFr=0,nextGu=0,nextOw=0;
   function update(dt,e){if(!ctx)return;if(ctx.state==='suspended')ctx.resume();const t=ctx.currentTime;
-    set('wind',on?e.wind*.32:0);set('wave',on?e.wave*.42*(.65+.35*Math.sin(t*.45)):0);set('rain',on&&e.rain?.16:0);set('lava',on?e.lava*.5:0);if(!on)return;
+    set('wind',on?e.wind*.085:0);set('wave',on?e.wave*.11*(.65+.35*Math.sin(t*.45)):0);set('rain',on&&e.rain?.065:0);set('lava',on?e.lava*.15:0);if(!on)return;
     if(e.birds&&t>nextBird){nextBird=t+1.5+Math.random()*4;bird()}
     if(e.night&&t>nextCr){nextCr=t+.5+Math.random()*1.2;cricket()}
     if(e.frog&&t>nextFr){nextFr=t+2+Math.random()*4;frog()}if(e.gull&&t>nextGu){nextGu=t+5+Math.random()*8;gull()}if(e.owl&&t>nextOw){nextOw=t+9+Math.random()*12;owl()}
@@ -11278,10 +11283,12 @@ const WACT={fn:()=>{const d=LLK.wToggle();SND.pop();showHint(d?'⚔️ Senjata d
 setInterval(actTick,120);
 addEventListener('keydown',e=>{if((e.key==='e'||e.key==='E'||e.key==='Enter')&&!actB.classList.contains('hide')&&e.target.tagName!=='INPUT')actB.click()});
 /* ---------- setelan dunia: suara, musik, zoom ---------- */
-LLW.opt=function(){return{snd:SND.on,mus:!(SV&&SV.musOff),zoom:zIdx(),cam3d:!(SV&&SV.cam3d===false)}};
+LLW.opt=function(){return{snd:SND.on,mus:!(SV&&SV.musOff),musVol:SV&&SV.musVol!=null?SV.musVol:80,sfxVol:SV&&SV.sfxVol!=null?SV.sfxVol:80,zoom:zIdx(),cam3d:!(SV&&SV.cam3d===false)}};
 LLW.setCam3d=function(v){if(SV){SV.cam3d=!!v;save()}CAM3D.on=cam3dOn();resize()};
 LLW.setSnd=function(v){SND.on=v;if(SV){SV.snd=v;save()}$('bSnd').textContent=v?'🔊':'🔇'};
 LLW.setMus=function(v){if(SV){SV.musOff=!v;save()}};
+LLW.setMusVol=function(v){v=Math.max(0,Math.min(100,Math.round(+v||0)));if(SV){SV.musVol=v;save()}if(window.LUMI_AUD&&LUMI_AUD.setVol)LUMI_AUD.setVol(v,null)};
+LLW.setSfxVol=function(v){v=Math.max(0,Math.min(100,Math.round(+v||0)));if(SV){SV.sfxVol=v;save()}if(window.LUMI_AUD&&LUMI_AUD.setVol)LUMI_AUD.setVol(null,v)};
 LLW.setZoom=function(i){if(SV){SV.zoom=i;save()}resize()};
 LLW.setWp=wpSet;LLW.clearWp=wpClear;LLW.getWp=()=>WP;LLW.openMap=openMap;
 
@@ -12374,167 +12381,261 @@ try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('port
 </script>
 
 <script>
-/* ================= v45 · LUMIMON LEGENDS 16-BIT JRPG AUDIO ENGINE (Halus, Crossfade, Ducking Stabil, Mute/Music Sync) ================= */
+/* ================= v49 · LUMIMON LEGENDS 16-BIT JRPG AUDIO REMASTER 2.0 =================
+   - Master EQ terbuka (HPF 32 Hz + High-Shelf +2.5 dB @ 4.5 kHz + LPF 13.5 kHz) → jernih, tidak mendem
+   - Gema stereo sinkron BPM + HPF 380 Hz → bersih, tidak keruh/off-beat
+   - Stereo Panning per grup instrumen + dinamika aksen ketukan + zero-click release
+   - Pad berhenti bersih sebelum akor bar berikutnya → bebas tabrakan harmoni
+   - 10 tema musik (Title, Baniara/Desa, Meadow/Coast, Wildwood/Marsh, Frost/Mirror, Desert/Ember, Battle, Boss, Dragon, Colosseum)
+   - Deteksi zona langsung dari LLW.zoneAt() (memperbaiki bug emoji #zn yang membuat musik Baniara tidak menyala)
+   - 1 AudioContext tunggal berbagi bus SFX untuk Battle, Dunia, & Ambient */
 (() => {
 "use strict";
 const AUD = {
-  ac: null, musG: null, trackG: null, sfxG: null, revLo: null, revHi: null, nb: null,
-  musVol: .66, sfxVol: .80, night: false,
+  ac: null, musG: null, trackG: null, sfxG: null, revLo: null, revHi: null,
+  d1: null, d2: null, nb: null,
+  panC: null, panL: null, panA: null, panPL: null, panPR: null,
+  musVol: .80, sfxVol: .80, night: false,
   playing: null, curKey: '', wantKey: '', wantT: 0,
-  duckUntil: 0, lastMusOn: null,
+  duckUntil: 0, lastMusOn: null, lastMusVol: -1, lastSfxVol: -1,
   stepIdx: 0, barIdx: 0, nextT: 0
 };
 
-function isSfxOn() {
-  try { const o = window.LLW && LLW.opt && LLW.opt(); if (o && o.snd === false) return false; } catch (e) {}
-  return true;
+function getOpt() {
+  try { return (window.LLW && LLW.opt && LLW.opt()) || {}; } catch (e) { return {}; }
 }
-function isMusOn() {
-  try { const o = window.LLW && LLW.opt && LLW.opt(); if (o && (o.snd === false || o.mus === false)) return false; } catch (e) {}
-  return true;
+function isSfxOn() { const o = getOpt(); return o.snd !== false; }
+function isMusOn() { const o = getOpt(); return o.snd !== false && o.mus !== false; }
+function readMusVol() { const o = getOpt(); return o.musVol != null ? Math.max(0, Math.min(1, o.musVol / 100)) : AUD.musVol; }
+function readSfxVol() { const o = getOpt(); return o.sfxVol != null ? Math.max(0, Math.min(1, o.sfxVol / 100)) : AUD.sfxVol; }
+
+function mkPan(ac, val, dest) {
+  if (ac.createStereoPanner) {
+    const p = ac.createStereoPanner();
+    p.pan.value = val;
+    p.connect(dest);
+    return p;
+  }
+  const g = ac.createGain();
+  g.gain.value = 1;
+  g.connect(dest);
+  return g;
 }
 
 function initAudio() {
   if (AUD.ac) { if (AUD.ac.state === 'suspended') AUD.ac.resume().catch(() => {}); return AUD.ac; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
   const ac = AUD.ac = new AC();
+
+  // Studio-clean Master Chain: HPF 32Hz -> High-Shelf +2.5dB @ 4.5kHz -> LPF 13.5kHz -> Gentle Compressor
+  const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 32;
+  const air = ac.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 4500; air.gain.value = 2.5;
+  const masterLP = ac.createBiquadFilter(); masterLP.type = 'lowpass'; masterLP.frequency.value = 13500; masterLP.Q.value = .55;
   const comp = ac.createDynamicsCompressor();
-  comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 3; comp.attack.value = .012; comp.release.value = .22;
-  const masterLP = ac.createBiquadFilter(); masterLP.type = 'lowpass'; masterLP.frequency.value = 6400;
-  comp.connect(masterLP); masterLP.connect(ac.destination);
+  comp.threshold.value = -14; comp.knee.value = 18; comp.ratio.value = 2.4; comp.attack.value = .015; comp.release.value = .24;
+  hp.connect(air); air.connect(masterLP); masterLP.connect(comp); comp.connect(ac.destination);
 
-  AUD.musG = ac.createGain(); AUD.musG.gain.value = isMusOn() ? AUD.musVol * .48 : 0; AUD.musG.connect(comp);
-  AUD.sfxG = ac.createGain(); AUD.sfxG.gain.value = isSfxOn() ? AUD.sfxVol * .68 : 0; AUD.sfxG.connect(comp);
+  AUD.musG = ac.createGain(); AUD.musG.gain.value = isMusOn() ? readMusVol() * .44 : 0; AUD.musG.connect(hp);
+  AUD.sfxG = ac.createGain(); AUD.sfxG.gain.value = isSfxOn() ? readSfxVol() * .68 : 0; AUD.sfxG.connect(hp);
 
-  // Clean warm stereo echo (non-runaway, shared sends — zero node allocation per note!)
-  const revIn = ac.createGain(); revIn.gain.value = .32;
-  const d1 = ac.createDelay(1.0); d1.delayTime.value = .24;
-  const d2 = ac.createDelay(1.0); d2.delayTime.value = .37;
-  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800;
-  const fb = ac.createGain(); fb.gain.value = .22;
-  revIn.connect(lp); lp.connect(d1); lp.connect(d2);
-  d1.connect(fb); fb.connect(lp);
-  if (ac.createStereoPanner) {
-    const pL = ac.createStereoPanner(); pL.pan.value = -.45;
-    const pR = ac.createStereoPanner(); pR.pan.value = .45;
-    d1.connect(pL); pL.connect(AUD.musG); d2.connect(pR); pR.connect(AUD.musG);
-  } else { d1.connect(AUD.musG); d2.connect(AUD.musG); }
+  // Clean Tempo-Synced Stereo Echo (HPF 380Hz removes low-mid mud, LPF 4200Hz keeps shimmer silky)
+  const revHP = ac.createBiquadFilter(); revHP.type = 'highpass'; revHP.frequency.value = 380;
+  const revLP = ac.createBiquadFilter(); revLP.type = 'lowpass'; revLP.frequency.value = 4200;
+  const d1 = AUD.d1 = ac.createDelay(1.2); d1.delayTime.value = .33;
+  const d2 = AUD.d2 = ac.createDelay(1.2); d2.delayTime.value = .22;
+  const fb = ac.createGain(); fb.gain.value = .20;
+  const revOut = ac.createGain(); revOut.gain.value = .30;
+  revHP.connect(revLP); revLP.connect(d1); revLP.connect(d2);
+  d1.connect(fb); fb.connect(revLP);
+  d1.connect(mkPan(ac, -.48, revOut));
+  d2.connect(mkPan(ac, .48, revOut));
+  revOut.connect(AUD.musG);
 
-  AUD.revLo = ac.createGain(); AUD.revLo.gain.value = .24; AUD.revLo.connect(revIn);
-  AUD.revHi = ac.createGain(); AUD.revHi.gain.value = .45; AUD.revHi.connect(revIn);
+  AUD.revLo = ac.createGain(); AUD.revLo.gain.value = .20; AUD.revLo.connect(revHP);
+  AUD.revHi = ac.createGain(); AUD.revHi.gain.value = .36; AUD.revHi.connect(revHP);
 
-  const nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), ch = nb.getChannelData(0);
+  // Shared 2s white-noise buffer
+  const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), ch = nb.getChannelData(0);
   for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
   AUD.nb = nb;
   return ac;
 }
 
-function duckMusic(dur = .9, level = .36) {
+function syncDelayToBpm(bpm) {
+  if (!AUD.ac || !AUD.d1 || !AUD.d2) return;
+  const ct = AUD.ac.currentTime, q = 60 / Math.max(60, bpm);
+  // Dotted 8th left + 8th right -> musical stereo depth locked to beat!
+  AUD.d1.delayTime.setTargetAtTime(Math.min(.9, q * .75), ct, .12);
+  AUD.d2.delayTime.setTargetAtTime(Math.min(.9, q * .50), ct, .12);
+}
+
+function duckMusic(dur = .9, level = .38) {
   if (!AUD.ac || !AUD.musG || !isMusOn()) return;
-  const t = AUD.ac.currentTime, base = AUD.musVol * .48;
+  const t = AUD.ac.currentTime, base = readMusVol() * .44;
   AUD.duckUntil = Math.max(AUD.duckUntil, t + dur + .25);
   AUD.musG.gain.cancelScheduledValues(t);
-  AUD.musG.gain.setTargetAtTime(base * level, t, .05);
-  AUD.musG.gain.setTargetAtTime(base, t + dur, .28);
+  AUD.musG.gain.setTargetAtTime(base * level, t, .045);
+  AUD.musG.gain.setTargetAtTime(base, t + dur, .26);
 }
 
 const m2f = m => 440 * Math.pow(2, (m - 69) / 12);
-function playInst(inst, midi, t, dur, vol = .2, send = .35) {
-  const ac = AUD.ac, out = AUD.trackG || AUD.musG; if (!ac || !out || !midi) return;
+
+// Zero-click envelope helper: guarantees smooth linear fade to near-zero before stop()
+function stopZero(g, endT, rel, oscs) {
+  const r = Math.max(.025, rel);
+  g.gain.setValueAtTime(Math.max(.0001, g.gain.value || .0001), endT);
+  g.gain.linearRampToValueAtTime(.00001, endT + r);
+  const st = endT + r + .018;
+  oscs.forEach(o => { try { o.stop(st); } catch (e) {} });
+}
+
+function playInst(inst, midi, t, dur, vol = .18, send = .28, destOverride) {
+  const ac = AUD.ac;
+  const out = destOverride || (inst === 'bass' ? AUD.panC : inst === 'arp' || inst === 'harp' || inst === 'gamelan' || inst === 'celesta' || inst === 'box' ? AUD.panA : AUD.panL) || AUD.trackG || AUD.musG;
+  if (!ac || !out || !midi) return;
   const f = m2f(midi), g = ac.createGain();
-  const rev = send >= .4 ? AUD.revHi : send > 0 ? AUD.revLo : null;
+  const rev = send >= .34 ? AUD.revHi : send > 0 ? AUD.revLo : null;
+
   if (inst === 'flute') {
     const o1 = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain(), lp = ac.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = AUD.night ? 1700 : 2900;
+    lp.type = 'lowpass'; lp.frequency.value = AUD.night ? 4200 : 7200; lp.Q.value = .6;
     o1.type = 'sine'; o1.frequency.setValueAtTime(f, t);
-    o2.type = 'triangle'; o2.frequency.setValueAtTime(f * 2, t); g2.gain.value = .12;
+    o2.type = 'triangle'; o2.frequency.setValueAtTime(f * 2, t); g2.gain.value = .14;
     if (dur > .24) {
       const lfo = ac.createOscillator(), lg = ac.createGain();
-      lfo.frequency.value = 5.0; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(6, t + .24);
-      lfo.connect(lg); lg.connect(o1.detune); lg.connect(o2.detune); lfo.start(t); lfo.stop(t + dur + .22);
+      lfo.frequency.value = 5.1; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(7, t + .22);
+      lfo.connect(lg); lg.connect(o1.detune); lg.connect(o2.detune);
+      lfo.start(t); lfo.stop(t + dur + .16);
     }
-    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .048);
-    g.gain.setTargetAtTime(vol * .74, t + .055, .14); g.gain.setTargetAtTime(.0001, t + dur, .10);
+    const rel = .09;
+    g.gain.setValueAtTime(.00001, t);
+    g.gain.linearRampToValueAtTime(vol, t + .032);
+    g.gain.setTargetAtTime(vol * .76, t + .04, .14);
+    g.gain.setValueAtTime(vol * .70, t + Math.max(.045, dur - .01));
+    g.gain.linearRampToValueAtTime(.00001, t + dur + rel);
     o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g);
     g.connect(out); if (rev) g.connect(rev);
-    o1.start(t); o2.start(t); o1.stop(t + dur + .38); o2.stop(t + dur + .38);
-  } else if (inst === 'harp' || inst === 'box') {
-    const o1 = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain();
-    o1.type = inst === 'box' ? 'sine' : 'triangle'; o1.frequency.setValueAtTime(f, t);
-    o2.type = 'sine'; o2.frequency.setValueAtTime(f * (inst === 'box' ? 3 : 2), t); g2.gain.value = inst === 'box' ? .14 : .18;
-    const dec = Math.max(.26, dur * 1.4);
-    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .008);
-    g.gain.exponentialRampToValueAtTime(.0008, t + dec);
-    o1.connect(g); o2.connect(g2); g2.connect(g);
+    o1.start(t); o2.start(t); o1.stop(t + dur + rel + .02); o2.stop(t + dur + rel + .02);
+  } else if (inst === 'celesta' || inst === 'box') {
+    // Crystalline bell/celesta with gentle upper harmonic shimmer
+    const o1 = ac.createOscillator(), o2 = ac.createOscillator(), o3 = ac.createOscillator(), g2 = ac.createGain(), g3 = ac.createGain();
+    o1.type = 'sine'; o1.frequency.setValueAtTime(f, t);
+    o2.type = 'sine'; o2.frequency.setValueAtTime(f * 2, t); g2.gain.value = .22;
+    o3.type = 'sine'; o3.frequency.setValueAtTime(f * 4, t); g3.gain.value = .06;
+    const dec = Math.max(.34, Math.min(1.1, dur * 1.8));
+    g.gain.setValueAtTime(.00001, t);
+    g.gain.linearRampToValueAtTime(vol, t + .005);
+    g.gain.exponentialRampToValueAtTime(.0004, t + dec);
+    g.gain.linearRampToValueAtTime(.00001, t + dec + .04);
+    o1.connect(g); o2.connect(g2); g2.connect(g); o3.connect(g3); g3.connect(g);
     g.connect(out); if (AUD.revHi) g.connect(AUD.revHi);
-    o1.start(t); o2.start(t); o1.stop(t + dec + .08); o2.stop(t + dec + .08);
+    const st = t + dec + .06;
+    o1.start(t); o2.start(t); o3.start(t); o1.stop(st); o2.stop(st); o3.stop(st);
+  } else if (inst === 'harp' || inst === 'lute') {
+    // Crisp plucked string with transient brightness sweep
+    const o1 = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain(), lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.Q.value = .7;
+    lp.frequency.setValueAtTime(inst === 'lute' ? 5400 : 6200, t);
+    lp.frequency.exponentialRampToValueAtTime(1600, t + .18);
+    o1.type = 'triangle'; o1.frequency.setValueAtTime(f, t);
+    o2.type = 'sine'; o2.frequency.setValueAtTime(f * 2, t); g2.gain.value = inst === 'lute' ? .26 : .18;
+    const dec = Math.max(.26, Math.min(.75, dur * 1.45));
+    g.gain.setValueAtTime(.00001, t);
+    g.gain.linearRampToValueAtTime(vol, t + .005);
+    g.gain.exponentialRampToValueAtTime(.0005, t + dec);
+    g.gain.linearRampToValueAtTime(.00001, t + dec + .03);
+    o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g);
+    g.connect(out); if (rev) g.connect(rev);
+    const st = t + dec + .05;
+    o1.start(t); o2.start(t); o1.stop(st); o2.stop(st);
   } else if (inst === 'gamelan') {
     const o1 = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain();
     o1.type = 'sine'; o1.frequency.setValueAtTime(f, t);
-    o2.type = 'sine'; o2.frequency.setValueAtTime(f * 2.756, t); g2.gain.value = .14;
-    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .01);
-    g.gain.exponentialRampToValueAtTime(.0008, t + 1.15);
+    o2.type = 'sine'; o2.frequency.setValueAtTime(f * 2.756, t); g2.gain.value = .13;
+    const dec = 1.05;
+    g.gain.setValueAtTime(.00001, t);
+    g.gain.linearRampToValueAtTime(vol, t + .007);
+    g.gain.exponentialRampToValueAtTime(.0005, t + dec);
+    g.gain.linearRampToValueAtTime(.00001, t + dec + .04);
     o1.connect(g); o2.connect(g2); g2.connect(g);
     g.connect(out); if (AUD.revHi) g.connect(AUD.revHi);
-    o1.start(t); o2.start(t); o1.stop(t + 1.22); o2.stop(t + 1.22);
+    o1.start(t); o2.start(t); o1.stop(t + dec + .06); o2.stop(t + dec + .06);
   } else if (inst === 'brass' || inst === 'lead') {
     const o1 = ac.createOscillator(), o2 = ac.createOscillator(), lp = ac.createBiquadFilter();
-    lp.type = 'lowpass'; lp.Q.value = .7;
-    lp.frequency.setValueAtTime(inst === 'brass' ? 620 : 980, t);
-    lp.frequency.linearRampToValueAtTime(inst === 'brass' ? 2100 : 2650, t + .065);
-    lp.frequency.setTargetAtTime(1250, t + .08, .16);
-    o1.type = 'sawtooth'; o1.frequency.setValueAtTime(f, t); o1.detune.value = -4;
-    o2.type = 'triangle'; o2.frequency.setValueAtTime(f, t); o2.detune.value = 4;
-    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .028);
-    g.gain.setTargetAtTime(vol * .72, t + .035, .11); g.gain.setTargetAtTime(.0001, t + dur, .085);
+    lp.type = 'lowpass'; lp.Q.value = .65;
+    lp.frequency.setValueAtTime(inst === 'brass' ? 950 : 1400, t);
+    lp.frequency.linearRampToValueAtTime(inst === 'brass' ? 4200 : 5400, t + .055);
+    lp.frequency.setTargetAtTime(inst === 'brass' ? 2400 : 3000, t + .07, .16);
+    o1.type = 'sawtooth'; o1.frequency.setValueAtTime(f, t); o1.detune.value = -5;
+    o2.type = 'triangle'; o2.frequency.setValueAtTime(f, t); o2.detune.value = 5;
+    const rel = .075;
+    g.gain.setValueAtTime(.00001, t);
+    g.gain.linearRampToValueAtTime(vol, t + .022);
+    g.gain.setTargetAtTime(vol * .74, t + .03, .10);
+    g.gain.setValueAtTime(vol * .68, t + Math.max(.035, dur - .01));
+    g.gain.linearRampToValueAtTime(.00001, t + dur + rel);
     o1.connect(lp); o2.connect(lp); lp.connect(g);
     g.connect(out); if (rev) g.connect(rev);
-    o1.start(t); o2.start(t); o1.stop(t + dur + .28); o2.stop(t + dur + .28);
+    o1.start(t); o2.start(t); o1.stop(t + dur + rel + .02); o2.stop(t + dur + rel + .02);
   } else if (inst === 'pad') {
+    // Stereo warm strings pad: ends cleanly BEFORE the next bar so chords NEVER clash!
     const o1 = ac.createOscillator(), lp = ac.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = AUD.night ? 880 : 1200;
+    lp.type = 'lowpass'; lp.frequency.value = AUD.night ? 1800 : 2500;
     o1.type = 'triangle'; o1.frequency.setValueAtTime(f, t);
-    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.36, dur * .4));
-    g.gain.setTargetAtTime(.0001, t + dur, .24);
+    const atk = Math.min(.28, dur * .32), rel = .18;
+    g.gain.setValueAtTime(.00001, t);
+    g.gain.linearRampToValueAtTime(vol, t + atk);
+    g.gain.setValueAtTime(vol * .88, t + Math.max(atk + .02, dur - rel));
+    g.gain.linearRampToValueAtTime(.00001, t + dur);
     o1.connect(lp); lp.connect(g); g.connect(out);
-    o1.start(t); o1.stop(t + dur + .7);
+    o1.start(t); o1.stop(t + dur + .02);
   } else if (inst === 'bass') {
     const o = ac.createOscillator(), lp = ac.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 440; o.type = 'triangle'; o.frequency.setValueAtTime(f, t);
-    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .012);
-    g.gain.setTargetAtTime(vol * .7, t + .022, .08); g.gain.setTargetAtTime(.0001, t + dur, .06);
-    o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .18);
-  }
-}
-function playDrum(kind, t, vol = .24) {
-  const ac = AUD.ac, out = AUD.trackG || AUD.musG; if (!ac || !out) return;
-  if (kind === 'k' || kind === 'timp') {
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime(kind === 'timp' ? 112 : 140, t);
-    o.frequency.exponentialRampToValueAtTime(kind === 'timp' ? 50 : 40, t + (kind === 'timp' ? .22 : .11));
-    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .004);
-    g.gain.exponentialRampToValueAtTime(.001, t + (kind === 'timp' ? .35 : .17));
-    o.connect(g); g.connect(out); o.start(t); o.stop(t + .38);
-  } else {
-    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-    s.buffer = AUD.nb; f.type = kind === 's' ? 'bandpass' : 'highpass';
-    f.frequency.value = kind === 's' ? 1680 : 6200; f.Q.value = .85;
-    const d = kind === 's' ? .13 : .036;
-    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol * (kind === 's' ? .5 : .18), t + .003);
-    g.gain.exponentialRampToValueAtTime(.001, t + d);
-    s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * .4); s.stop(t + d + .02);
+    lp.type = 'lowpass'; lp.frequency.value = 720; lp.Q.value = .6;
+    o.type = 'triangle'; o.frequency.setValueAtTime(f, t);
+    const rel = .045;
+    g.gain.setValueAtTime(.00001, t);
+    g.gain.linearRampToValueAtTime(vol, t + .009);
+    g.gain.setTargetAtTime(vol * .72, t + .018, .08);
+    g.gain.setValueAtTime(vol * .62, t + Math.max(.025, dur - .01));
+    g.gain.linearRampToValueAtTime(.00001, t + dur + rel);
+    o.connect(lp); lp.connect(g); g.connect(out);
+    o.start(t); o.stop(t + dur + rel + .02);
   }
 }
 
+function playDrum(kind, t, vol = .22) {
+  const ac = AUD.ac, out = AUD.panC || AUD.trackG || AUD.musG; if (!ac || !out) return;
+  if (kind === 'k' || kind === 'timp') {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(kind === 'timp' ? 116 : 148, t);
+    o.frequency.exponentialRampToValueAtTime(kind === 'timp' ? 50 : 42, t + (kind === 'timp' ? .20 : .10));
+    const d = kind === 'timp' ? .32 : .15;
+    g.gain.setValueAtTime(.00001, t); g.gain.linearRampToValueAtTime(vol, t + .004);
+    g.gain.exponentialRampToValueAtTime(.0006, t + d); g.gain.linearRampToValueAtTime(.00001, t + d + .02);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .03);
+  } else {
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = AUD.nb; f.type = kind === 's' ? 'bandpass' : 'highpass';
+    f.frequency.value = kind === 's' ? 2100 : 7600; f.Q.value = .8;
+    const d = kind === 's' ? .12 : .032;
+    g.gain.setValueAtTime(.00001, t); g.gain.linearRampToValueAtTime(vol * (kind === 's' ? .46 : .17), t + .003);
+    g.gain.exponentialRampToValueAtTime(.0006, t + d); g.gain.linearRampToValueAtTime(.00001, t + d + .015);
+    s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * .8); s.stop(t + d + .025);
+  }
+}
+
+/* ---------- 10 TEMA MUSIK BIOMA & PERTARUNGAN ---------- */
 const TRACKS = {
   title: {
-    bpm: 94, leadInst: 'flute', arpInst: 'harp', bars: 8,
+    bpm: 96, leadInst: 'flute', arpInst: 'harp', bars: 8,
     lead: [[74,0,76,0,78,0,81,0,79,0,78,0,76,0,74,0],[71,0,74,0,78,0,76,0,74,-1,-1,0,0,0,0,0],[74,0,76,0,78,0,81,0,83,0,81,0,78,0,76,0],[79,0,78,0,76,0,74,0,76,-1,-1,0,0,0,0,0],[81,0,83,0,86,0,85,0,81,0,78,0,79,0,81,0],[78,0,76,0,74,0,71,0,74,-1,76,-1,78,0,0,0],[79,0,81,0,83,0,81,0,78,0,76,0,74,0,76,0],[74,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0]],
     chords: [[62,66,69],[59,62,66],[55,59,62],[57,61,64],[62,66,69],[59,62,66],[55,59,62],[57,62,66]],
     bass: [50,47,43,45,50,47,43,45], drums: ['k...h...k...h...','k...h...k..kh...']
   },
   baniara: {
-    bpm: 82, leadInst: 'flute', arpInst: 'gamelan', bars: 8,
+    bpm: 84, leadInst: 'flute', arpInst: 'gamelan', bars: 8,
     lead: [[74,0,76,0,79,-1,76,0,74,0,71,0,69,-1,0,0],[67,0,69,0,71,0,74,0,71,-1,-1,0,0,0,0,0],[74,0,76,0,79,0,81,0,79,0,76,0,74,-1,0,0],[71,0,74,0,76,0,74,0,71,-1,-1,0,0,0,0,0],[79,0,76,0,74,0,71,0,74,0,76,0,79,-1,0,0],[76,0,74,0,71,0,69,0,67,-1,-1,0,0,0,0,0],[69,0,71,0,74,0,76,0,74,0,71,0,69,0,71,0],[67,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0]],
     chords: [[55,59,62],[52,55,59],[48,52,55],[50,55,59],[55,59,62],[52,55,59],[48,52,57],[55,59,62]],
     bass: [43,40,36,38,43,40,36,43], drums: ['k.......k...k...','k.......k.......']
@@ -12545,6 +12646,27 @@ const TRACKS = {
     chords: [[53,57,60],[50,53,57],[58,62,65],[60,64,67],[53,57,60],[50,53,57],[58,62,65],[53,57,60]],
     bass: [41,38,46,48,41,38,46,41], drums: ['k..hk.s.k.hk..s.','k..hk.s.k.hks.h.']
   },
+  forest: {
+    // Wildwood Forest & Misty Marsh — D Dorian lembut & misterius
+    bpm: 90, leadInst: 'flute', arpInst: 'lute', bars: 8,
+    lead: [[74,0,0,0,76,0,77,0,81,-1,79,0,77,0,76,0],[74,-1,-1,0,72,0,69,0,74,-1,0,0,0,0,0,0],[77,0,0,0,79,0,81,0,83,-1,81,0,79,0,77,0],[76,-1,-1,0,74,0,72,0,69,-1,0,0,0,0,0,0],[81,0,79,0,77,0,76,0,74,-1,72,0,74,0,76,0],[77,0,76,0,74,0,72,0,69,-1,-1,0,0,0,0,0],[72,0,74,0,76,0,77,0,79,-1,77,0,76,0,74,0],[74,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0]],
+    chords: [[50,53,57],[55,59,62],[53,57,60],[52,55,59],[50,53,57],[48,52,55],[55,59,62],[50,53,57]],
+    bass: [38,43,41,40,38,36,43,38], drums: ['k.......h.......','k...h...k.......']
+  },
+  frost: {
+    // Frostpeak & Mirror Lake — E Lydian bening & berkilau (Celesta + Harp)
+    bpm: 80, leadInst: 'celesta', arpInst: 'harp', bars: 8,
+    lead: [[76,0,0,0,80,0,83,0,82,-1,80,0,78,0,0,0],[76,0,0,0,78,0,80,0,83,-1,-1,0,0,0,0,0],[88,0,87,0,83,0,80,0,82,-1,80,0,78,0,0,0],[80,-1,-1,0,78,0,76,0,75,-1,0,0,0,0,0,0],[83,0,85,0,87,0,88,0,87,-1,83,0,80,0,0,0],[82,0,80,0,78,0,76,0,78,-1,-1,0,0,0,0,0],[80,0,82,0,83,0,87,0,83,0,80,0,78,0,0,0],[76,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0]],
+    chords: [[52,56,59],[54,58,61],[52,56,59],[59,63,66],[52,56,59],[54,58,61],[56,59,63],[52,56,59]],
+    bass: [40,42,40,47,40,42,44,40], drums: ['........h.......','........h.......']
+  },
+  volcano: {
+    // Crimson Desert & Ember Crater — A Phrygian petualangan tegas
+    bpm: 118, leadInst: 'brass', arpInst: 'lute', bars: 8,
+    lead: [[69,0,70,0,72,0,76,0,74,0,72,0,70,0,69,0],[70,-1,69,0,67,0,69,0,72,-1,0,0,0,0,0,0],[76,0,77,0,76,0,74,0,72,0,70,0,69,0,70,0],[72,-1,70,0,69,0,67,0,69,-1,0,0,0,0,0,0],[81,0,82,0,81,0,79,0,77,0,76,0,74,0,72,0],[74,0,76,0,74,0,72,0,70,-1,0,0,69,0,70,0],[72,0,74,0,76,0,77,0,76,0,74,0,72,0,70,0],[69,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0]],
+    chords: [[57,60,64],[58,62,65],[55,58,62],[57,60,64],[57,60,64],[58,62,65],[55,58,62],[57,60,64]],
+    bass: [45,46,43,45,45,46,43,45], drums: ['t..hk.s.t.hk..s.','t..hk.s.t..ks.h.']
+  },
   battle: {
     bpm: 142, leadInst: 'lead', arpInst: 'harp', bars: 8,
     lead: [[76,0,79,0,83,0,81,0,79,0,78,0,76,0,74,0],[76,0,79,0,83,0,86,0,83,-1,0,0,81,0,79,0],[84,0,83,0,81,0,79,0,78,0,79,0,81,0,83,0],[79,0,78,0,76,0,74,0,76,-1,0,0,71,0,74,0],[76,76,79,0,83,0,84,0,83,0,81,0,79,0,78,0],[81,0,79,0,78,0,76,0,74,-1,0,0,78,0,81,0],[83,0,84,0,86,0,83,0,81,0,79,0,78,0,81,0],[76,-1,-1,0,83,0,81,0,79,0,78,0,74,0,0,0]],
@@ -12552,7 +12674,7 @@ const TRACKS = {
     bass: [40,36,38,40,36,38,35,40], drums: ['k.hks.hkk.hks.hk','k.hks.hkk.hks.ss']
   },
   boss: {
-    bpm: 152, leadInst: 'brass', arpInst: 'box', bars: 8,
+    bpm: 152, leadInst: 'brass', arpInst: 'celesta', bars: 8,
     lead: [[74,0,77,0,81,0,82,0,81,0,79,0,77,0,76,0],[74,0,73,0,74,0,77,0,81,-1,0,0,82,0,81,0],[86,0,85,0,81,0,79,0,77,0,76,0,74,0,77,0],[76,-1,0,0,73,0,76,0,81,-1,0,0,79,0,77,0],[82,0,81,0,79,0,77,0,79,0,81,0,82,0,86,0],[85,0,81,0,79,0,77,0,76,-1,0,0,73,0,76,0],[74,74,77,0,81,81,82,0,85,0,86,0,85,0,81,0],[74,-1,-1,-1,0,0,73,0,74,0,76,0,77,0,0,0]],
     chords: [[50,53,57],[46,50,53],[43,46,50],[45,49,52],[46,50,53],[45,49,52],[50,53,57],[45,49,52]],
     bass: [38,34,31,33,34,33,38,33], drums: ['k.khs.hkk.khs.hk','k.khs.hkkskhs.ss']
@@ -12567,19 +12689,36 @@ const TRACKS = {
     bpm: 138, leadInst: 'brass', arpInst: 'harp', bars: 8,
     lead: [[72,0,72,76,79,-1,76,0,79,0,81,0,84,-1,0,0],[82,0,81,0,79,0,76,0,74,-1,0,0,79,0,0,0],[72,0,74,0,76,0,79,0,81,0,84,0,86,-1,0,0],[84,0,81,0,79,0,76,0,79,-1,-1,0,0,0,0,0],[84,0,84,82,81,0,79,0,76,0,79,0,81,-1,0,0],[79,0,76,0,74,0,72,0,74,-1,76,0,79,0,0,0],[81,0,82,0,84,0,81,0,79,0,76,0,74,0,76,0],[72,-1,-1,-1,79,0,76,0,72,0,0,0,0,0,0,0]],
     chords: [[48,52,55],[46,50,53],[45,48,52],[43,47,50],[48,52,55],[46,50,53],[41,45,48],[43,48,52]],
-    bass: [36,34,33,31,36,34,29,36], drums: ['k.hks.hkk.khs.hk','k.hks.skk.khs.ss']
+    bass: [36,34,33,31,36,34,29,36], drums: ['k.hks.hkk.hks.hk','k.hks.skk.hks.ss']
   }
 };
 
 const VILLAGES = new Set(['Baniara Village','Mossbrook Hamlet','Frostwatch Outpost','Tidecrest Port','Sunspire Oasis','Ashen Camp']);
+const FORESTS  = new Set(['Wildwood Forest','Misty Marsh']);
+const FROSTS   = new Set(['Frostpeak','Mirror Lake']);
+const VOLCANOS = new Set(['Crimson Desert','Ember Crater']);
+
+function currentZoneName() {
+  try {
+    if (window.LLW && LLW.zoneAt && window.__LLW && __LLW.PL) {
+      const z = LLW.zoneAt(__LLW.PL.x, __LLW.PL.y);
+      if (z && z.n) return z.n;
+    }
+  } catch (e) {}
+  const znEl = document.getElementById('zn');
+  return ((znEl && znEl.textContent) || '').replace(/^[^A-Za-z0-9]+/, '').trim();
+}
+
 function detectTrackKey() {
   const bCtx = window.__V41_MUS_CTX && window.__V41_MUS_CTX();
   if (bCtx) return bCtx;
   const stEl = document.getElementById('start');
   if (stEl && !stEl.classList.contains('hide') && getComputedStyle(stEl).display !== 'none') return 'title';
-  const znEl = document.getElementById('zn');
-  const zn = (znEl && znEl.textContent || '').trim();
+  const zn = currentZoneName();
   if (VILLAGES.has(zn)) return 'baniara';
+  if (FORESTS.has(zn)) return 'forest';
+  if (FROSTS.has(zn)) return 'frost';
+  if (VOLCANOS.has(zn)) return 'volcano';
   if (zn === 'Abyss Isle') return 'boss';
   return 'overworld';
 }
@@ -12596,119 +12735,181 @@ function switchTrack(k) {
   const t = ac.currentTime;
   if (AUD.trackG) {
     const oldG = AUD.trackG;
-    try { oldG.gain.cancelScheduledValues(t); oldG.gain.setValueAtTime(oldG.gain.value, t); oldG.gain.linearRampToValueAtTime(.0001, t + .55); } catch (e) {}
-    setTimeout(() => { try { oldG.disconnect(); } catch (e) {} }, 1200);
+    try { oldG.gain.cancelScheduledValues(t); oldG.gain.setValueAtTime(oldG.gain.value, t); oldG.gain.linearRampToValueAtTime(.00001, t + .55); } catch (e) {}
+    setTimeout(() => { try { oldG.disconnect(); } catch (e) {} }, 1000);
   }
   const ng = AUD.trackG = ac.createGain();
-  ng.gain.setValueAtTime(.0001, t);
+  ng.gain.setValueAtTime(.00001, t);
   ng.gain.linearRampToValueAtTime(1, t + .65);
   ng.connect(AUD.musG);
+  // Create stereo sub-buses attached to the new track gain so crossfades pan cleanly
+  AUD.panC  = mkPan(ac,  0.00, ng);
+  AUD.panL  = mkPan(ac,  0.12, ng);
+  AUD.panA  = mkPan(ac, -0.36, ng);
+  AUD.panPL = mkPan(ac, -0.26, ng);
+  AUD.panPR = mkPan(ac,  0.26, ng);
+
   AUD.curKey = k; AUD.playing = TRACKS[k] || TRACKS.overworld;
   AUD.barIdx = 0; AUD.stepIdx = 0; AUD.nextT = t + .08;
+  syncDelayToBpm(AUD.night ? AUD.playing.bpm * .84 : AUD.playing.bpm);
 }
 
 function tickMusic() {
   const ac = AUD.ac;
   if (!ac || ac.state !== 'running') return;
-  const on = isMusOn(), sfxOn = isSfxOn(), ct = ac.currentTime;
-  if (AUD.sfxG) AUD.sfxG.gain.setTargetAtTime(sfxOn ? AUD.sfxVol * .68 : 0, ct, .04);
-  // Only update master music gain when mute state toggles OR after ducking finishes (no 60ms conflict!)
-  if (AUD.musG && (AUD.lastMusOn !== on || (!on && AUD.musG.gain.value > .002))) {
-    AUD.lastMusOn = on;
+  const inCut = !!document.getElementById('v48Cut');
+  const on = isMusOn() && !inCut, sfxOn = isSfxOn(), ct = ac.currentTime;
+  const mv = readMusVol(), sv = readSfxVol();
+  if (AUD.sfxG && (AUD.lastSfxVol !== (sfxOn ? sv : 0))) {
+    AUD.lastSfxVol = sfxOn ? sv : 0;
+    AUD.sfxG.gain.setTargetAtTime(sfxOn ? sv * .68 : 0, ct, .04);
+  }
+  const wantMusGain = on ? mv * .44 : 0;
+  if (AUD.musG && (AUD.lastMusOn !== on || AUD.lastMusVol !== mv)) {
+    AUD.lastMusOn = on; AUD.lastMusVol = mv;
     AUD.musG.gain.cancelScheduledValues(ct);
-    AUD.musG.gain.setTargetAtTime(on ? AUD.musVol * .48 : 0, ct, .22);
-  } else if (AUD.musG && on && ct > AUD.duckUntil && Math.abs(AUD.musG.gain.value - AUD.musVol * .48) > .02) {
-    AUD.musG.gain.setTargetAtTime(AUD.musVol * .48, ct, .22);
+    AUD.musG.gain.setTargetAtTime(wantMusGain, ct, inCut ? .08 : .22);
+  } else if (AUD.musG && on && ct > AUD.duckUntil && Math.abs(AUD.musG.gain.value - wantMusGain) > .015) {
+    AUD.musG.gain.setTargetAtTime(wantMusGain, ct, .22);
   }
   if (!on) return;
 
   const k = detectTrackKey();
-  const night = (k === 'baniara' || k === 'overworld') && detectNight();
-  AUD.night = night;
+  const isPeaceful = k === 'baniara' || k === 'overworld' || k === 'forest' || k === 'frost';
+  const night = isPeaceful && detectNight();
+  if (night !== AUD.night) {
+    AUD.night = night;
+    if (AUD.playing) syncDelayToBpm(night ? AUD.playing.bpm * .84 : AUD.playing.bpm);
+  }
   const now = performance.now();
   if (k !== AUD.wantKey) { AUD.wantKey = k; AUD.wantT = now; }
   const urgent = ['battle','boss','dragon','colosseum','title'].includes(k) || ['battle','boss','dragon','colosseum'].includes(AUD.curKey);
-  if (k !== AUD.curKey && (urgent || now - AUD.wantT > 1200)) switchTrack(k);
+  if (k !== AUD.curKey && (urgent || now - AUD.wantT > 1100)) switchTrack(k);
 
   const tr = AUD.playing; if (!tr) return;
-  const bpm = AUD.night ? tr.bpm * .82 : tr.bpm;
+  const bpm = AUD.night ? tr.bpm * .84 : tr.bpm;
   const sp = 60 / bpm / 4;
   if (AUD.nextT < ct - .04) AUD.nextT = ct + .06;
 
-  // Smooth 0.80s lookahead so audio NEVER stutters during heavy frames!
   let guard = 0;
   while (AUD.nextT < ct + .80 && guard++ < 28) {
     const t = AUD.nextT, b = AUD.barIdx, i = AUD.stepIdx;
     const ch = tr.chords[b % tr.chords.length], leadRow = tr.lead[b % tr.lead.length], note = leadRow[i];
+    // Human musical dynamics: accent strong beats, soften off-beats
+    const vel = (i === 0 || i === 8) ? 1.0 : (i === 4 || i === 12) ? .88 : .74;
     if (note > 0) {
       let len = 1; while (i + len < 16 && leadRow[i + len] === -1) len++;
-      const inst = AUD.night ? 'flute' : tr.leadInst;
-      playInst(inst, note, t, len * sp * 1.12, inst === 'brass' ? .14 : .19, .36);
+      const inst = AUD.night ? (k === 'frost' ? 'celesta' : 'flute') : tr.leadInst;
+      playInst(inst, note, t, len * sp * 1.05, (inst === 'brass' ? .14 : inst === 'celesta' ? .16 : .19) * vel, .30);
     }
-    if (i === 0) ch.forEach(m => playInst('pad', m, t, 15.5 * sp, .042, 0));
+    if (i === 0) {
+      // Stereo pad ends at 13.4*sp so chords NEVER overlap into the next bar!
+      ch.forEach((m, ci) => playInst('pad', m, t, 13.4 * sp, .034, 0, ci % 2 ? AUD.panPR : AUD.panPL));
+    }
     if (i % 2 === 0) {
-      const aInst = AUD.night ? 'box' : tr.arpInst;
-      if (aInst !== 'gamelan' || i % 4 === 0) playInst(aInst, ch[(i / 2) % ch.length] + 12, t, sp * 1.8, aInst === 'gamelan' ? .10 : .075, .42);
+      const aInst = AUD.night ? 'celesta' : tr.arpInst;
+      if (aInst !== 'gamelan' || i % 4 === 0) {
+        playInst(aInst, ch[(i / 2) % ch.length] + 12, t, sp * 1.7, (aInst === 'gamelan' ? .10 : .072) * vel, .34);
+      }
     }
     const bs = tr.bass[b % tr.bass.length];
-    if (i === 0 || i === 8 || (bpm > 125 && (i === 4 || i === 12))) playInst('bass', bs + (i === 8 ? 7 : 0), t, sp * 2.4, .19, 0);
+    if (i === 0 || i === 8 || (bpm > 125 && (i === 4 || i === 12))) {
+      playInst('bass', bs + (i === 8 ? 7 : 0), t, sp * 2.2, .19 * vel, 0, AUD.panC);
+    }
     if (!AUD.night || tr.bpm > 130) {
       const dc = tr.drums[b % tr.drums.length][i];
-      if (dc === 'k') playDrum('k', t, .22);
-      else if (dc === 't') playDrum('timp', t, .28);
-      else if (dc === 's') playDrum('s', t, .18);
-      else if (dc === 'h') playDrum('h', t, .11);
+      if (dc === 'k') playDrum('k', t, .22 * vel);
+      else if (dc === 't') playDrum('timp', t, .26 * vel);
+      else if (dc === 's') playDrum('s', t, .17 * vel);
+      else if (dc === 'h') playDrum('h', t, .10 * vel);
     }
     AUD.nextT += sp; AUD.stepIdx++;
     if (AUD.stepIdx >= 16) { AUD.stepIdx = 0; AUD.barIdx = (AUD.barIdx + 1) % tr.bars; }
   }
 }
 
-/* --- TACTILE SFX SUITE --- */
-function sfxTone(f0, f1, dur, vol = .2, type = 'triangle', dl = 0, lpHz = 3800) {
+/* --- UNIFIED REMASTERED SFX SUITE (Warm, Punchy, Zero-Click, Cohesive) --- */
+function sfxTone(f0, f1, dur, vol = .18, type = 'triangle', dl = 0, lpHz = 6200) {
   if (!isSfxOn()) return;
-  const ac = initAudio(); if (!ac) return;
+  const ac = initAudio(); if (!ac || ac.state !== 'running') return;
   const t = ac.currentTime + dl, o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
-  lp.type = 'lowpass'; lp.frequency.value = lpHz; o.type = type; o.frequency.setValueAtTime(f0, t);
-  if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(25, f1), t + dur);
-  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
-  o.connect(lp); lp.connect(g); g.connect(AUD.sfxG); o.start(t); o.stop(t + dur + .04);
+  lp.type = 'lowpass'; lp.frequency.value = lpHz;
+  o.type = type; o.frequency.setValueAtTime(Math.max(24, f0), t);
+  if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(24, f1), t + dur);
+  g.gain.setValueAtTime(.00001, t);
+  g.gain.linearRampToValueAtTime(vol, t + Math.min(.01, dur * .25));
+  g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  g.gain.linearRampToValueAtTime(.00001, t + dur + .018);
+  o.connect(lp); lp.connect(g); g.connect(AUD.sfxG);
+  o.start(t); o.stop(t + dur + .03);
 }
-function sfxNoise(f0, f1, dur, vol = .2, type = 'bandpass', dl = 0) {
+function sfxNoise(f0, f1, dur, vol = .18, type = 'bandpass', dl = 0, q = 1.0) {
   if (!isSfxOn()) return;
-  const ac = initAudio(); if (!ac) return;
+  const ac = initAudio(); if (!ac || ac.state !== 'running' || !AUD.nb) return;
   const t = ac.currentTime + dl, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-  s.buffer = AUD.nb; f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(60, f1), t + dur);
-  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-  s.connect(f); f.connect(g); g.connect(AUD.sfxG); s.start(t, Math.random() * .4); s.stop(t + dur + .03);
+  s.buffer = AUD.nb; f.type = type; f.Q.value = q;
+  f.frequency.setValueAtTime(Math.max(40, f0), t);
+  if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
+  g.gain.setValueAtTime(.00001, t);
+  g.gain.linearRampToValueAtTime(vol, t + Math.min(.008, dur * .2));
+  g.gain.exponentialRampToValueAtTime(.0006, t + dur);
+  g.gain.linearRampToValueAtTime(.00001, t + dur + .018);
+  s.connect(f); f.connect(g); g.connect(AUD.sfxG);
+  s.start(t, Math.random() * .8); s.stop(t + dur + .03);
 }
 
 function playSfx(id, arg) {
   if (!isSfxOn() || !initAudio()) return;
-  if (id === 'hit') { const p = .9 + Math.random() * .24; sfxNoise(1200 * p, 2400 * p, .1, .18); sfxTone(200 * p, 62, .13, .26, 'triangle', .03); }
-  else if (id === 'crit') { sfxTone(150, 38, .24, .34, 'sawtooth', 0, 1100); sfxNoise(1500, 180, .2, .24, 'lowpass'); sfxTone(1174, 1760, .16, .14, 'triangle', .02); }
-  else if (id === 'parry') { sfxTone(1568, 2093, .22, .16, 'triangle'); sfxTone(1046, 1396, .24, .11, 'sine'); sfxNoise(4200, 1800, .12, .14, 'highpass'); }
-  else if (id === 'fire') { sfxNoise(320, 1400, .35, .25, 'bandpass'); sfxTone(140, 70, .3, .18, 'sawtooth', 0, 700); }
-  else if (id === 'ice') { [1318, 1760, 2349, 2637].forEach((f, i) => sfxTone(f, f * 1.02, .26, .11, 'sine', i * .035)); }
-  else if (id === 'poison') { [220, 340, 260, 420].forEach((f, i) => sfxTone(f, f * 1.6, .09, .13, 'sine', i * .055)); }
-  else if (id === 'streak') {
+  const p = .92 + Math.random() * .16;
+  if (id === 'hit')       { sfxNoise(1400 * p, 3000 * p, .085, .17, 'bandpass', 0, 1.1); sfxTone(190 * p, 58, .12, .25, 'triangle', .02, 1600); }
+  else if (id === 'crit') { sfxTone(155, 38, .22, .32, 'sawtooth', 0, 1250); sfxNoise(1800, 220, .18, .22, 'lowpass'); sfxTone(1174, 1760, .15, .14, 'triangle', .02, 6500); }
+  else if (id === 'swing'){ const h = !!arg; sfxNoise(h ? 680 : 1050, h ? 2800 : 4400, .11, .16, 'bandpass', 0, 1.3); }
+  else if (id === 'heavy'){ sfxNoise(420, 3200, .24, .22, 'bandpass', 0, 1.0); sfxTone(110, 48, .26, .24, 'sawtooth', 0, 900); }
+  else if (id === 'block'){ sfxTone(980 * p, 780 * p, .10, .13, 'triangle', 0, 3600); sfxTone(1480 * p, 1240 * p, .12, .08, 'sine', 0, 4800); }
+  else if (id === 'parry'){ sfxTone(1568, 2093, .22, .16, 'triangle', 0, 7200); sfxTone(1046, 1396, .24, .11, 'sine'); sfxNoise(4600, 2000, .11, .14, 'highpass'); }
+  else if (id === 'clash'){ sfxTone(1975, 1648, .32, .16, 'triangle', 0, 6200); sfxTone(1318, 1108, .35, .13, 'sine'); sfxNoise(5200, 1400, .24, .22, 'highpass'); sfxTone(150, 44, .20, .26, 'triangle', 0, 1200); }
+  else if (id === 'dash') { sfxNoise(2800, 560, .13, .16, 'bandpass', 0, .9); sfxTone(380, 190, .09, .08, 'sine'); }
+  else if (id === 'charge'){ sfxTone(220, 1046, .52, .13, 'triangle', 0, 3800); sfxTone(330, 1568, .52, .08, 'sine'); }
+  else if (id === 'chg')  { sfxTone(240, 720, .38, .11, 'triangle', 0, 3200); }
+  else if (id === 'ding') { sfxTone(1760, 1760, .22, .13, 'sine'); sfxTone(2637, 2637, .26, .08, 'sine', .04); }
+  else if (id === 'boom') { sfxNoise(1100, 70, .48, .32, 'lowpass'); sfxTone(118, 32, .48, .34, 'sine', 0, 420); }
+  else if (id === 'wall') { sfxNoise(780, 90, .30, .26, 'lowpass'); sfxTone(138, 42, .26, .26, 'triangle', 0, 600); }
+  else if (id === 'jump') { sfxTone(310, 620, .09, .10, 'triangle', 0, 3200); }
+  else if (id === 'land') { sfxNoise(420, 110, .07, .14, 'lowpass'); }
+  else if (id === 'ko')   { duckMusic(1.1, .3); sfxTone(210, 42, .78, .32, 'sawtooth', 0, 720); sfxNoise(760, 55, .80, .28, 'lowpass'); }
+  else if (id === 'bell') { sfxTone(880, 874, .46, .16, 'triangle', 0, 5400); sfxTone(1318, 1312, .48, .09, 'sine', .01); }
+  else if (id === 'crowd'){ const v = Math.min(1, arg || .6); sfxNoise(900, 1600, .65, .07 * v, 'bandpass', 0, .9); }
+  else if (id === 'fire') { sfxNoise(380, 1700, .32, .22, 'bandpass', 0, 1.1); sfxTone(150, 72, .28, .17, 'sawtooth', 0, 800); }
+  else if (id === 'ice')  { [1318, 1760, 2349, 2637].forEach((f, i) => sfxTone(f, f * 1.015, .24, .11, 'sine', i * .035)); }
+  else if (id === 'poison'){ [240, 360, 280, 440].forEach((f, i) => sfxTone(f, f * 1.5, .09, .12, 'sine', i * .055)); }
+  else if (id === 'streak'){
     const scale = [523, 587, 659, 740, 784, 880, 988, 1046];
     const f = scale[Math.min(7, Math.max(0, ((arg || 1) - 1)))];
-    sfxTone(f, f, .14, .18, 'triangle'); sfxTone(f * 1.5, f * 1.5, .22, .13, 'sine', .06);
+    sfxTone(f, f, .13, .17, 'triangle', 0, 6200); sfxTone(f * 1.5, f * 1.5, .22, .12, 'sine', .055);
   }
-  else if (id === 'bad') { sfxTone(310, 220, .18, .16, 'triangle', 0, 1400); sfxTone(230, 170, .24, .14, 'triangle', .1, 1200); }
-  else if (id === 'coin') { sfxTone(1318, 1318, .08, .16, 'sine'); sfxTone(1975, 1975, .24, .16, 'sine', .07); }
-  else if (id === 'chest') { [523, 659, 784, 1046, 1318].forEach((f, i) => sfxTone(f, f, .24, .14, 'triangle', i * .06)); }
-  else if (id === 'win') { duckMusic(1.4, .25); [[587,.12,0],[587,.12,.12],[587,.12,.24],[740,.22,.36],[659,.22,.56],[740,.14,.78],[880,.55,.92]].forEach(([f, d, t]) => { sfxTone(f, f, d, .18, 'triangle', t); sfxTone(f * .5, f * .5, d, .11, 'sine', t); }); }
-  else if (id === 'lvup') { duckMusic(1.2, .3); [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => sfxTone(f, f, .28, .15, 'triangle', i * .075)); }
-  else if (id === 'evo') { duckMusic(1.6, .22); [440, 554, 659, 880, 1108, 1318, 1760].forEach((f, i) => sfxTone(f, f * 1.01, .35, .15, 'sine', i * .09)); }
-  else if (id === 'sp') { duckMusic(1.0, .3); sfxNoise(400, 3200, .26, .20); [587, 740, 880, 1174].forEach((f, i) => sfxTone(f, f * 1.02, .38, .12, 'triangle', .04 + i * .045, 2600)); }
+  else if (id === 'bad')  { sfxTone(300, 215, .17, .15, 'triangle', 0, 1600); sfxTone(220, 165, .22, .13, 'triangle', .09, 1400); }
+  else if (id === 'coin') { sfxTone(1318, 1318, .08, .15, 'sine'); sfxTone(1975, 1975, .22, .15, 'sine', .065); }
+  else if (id === 'chest'){ [523, 659, 784, 1046, 1318].forEach((f, i) => sfxTone(f, f, .24, .14, 'triangle', i * .06, 6500)); }
+  else if (id === 'win')  { duckMusic(1.4, .25); [[587,.12,0],[587,.12,.12],[587,.12,.24],[740,.22,.36],[659,.22,.56],[740,.14,.78],[880,.55,.92]].forEach(([f, d, t]) => { sfxTone(f, f, d, .17, 'triangle', t, 6400); sfxTone(f * .5, f * .5, d, .10, 'sine', t); }); }
+  else if (id === 'lvup') { duckMusic(1.2, .30); [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => sfxTone(f, f, .28, .15, 'triangle', i * .072, 7200)); }
+  else if (id === 'evo')  { duckMusic(1.6, .22); [440, 554, 659, 880, 1108, 1318, 1760].forEach((f, i) => sfxTone(f, f * 1.01, .35, .14, 'sine', i * .085)); }
+  else if (id === 'sp')   { duckMusic(1.0, .30); sfxNoise(480, 3600, .24, .18, 'bandpass', 0, 1.0); [587, 740, 880, 1174].forEach((f, i) => sfxTone(f, f * 1.015, .36, .12, 'triangle', .04 + i * .045, 5200)); }
 }
 
-// Unlock audio cleanly on first user gesture
 ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { initAudio(); }, { passive: true }));
 setInterval(tickMusic, 100);
-window.LUMI_AUD = { sfx: playSfx, duck: duckMusic, init: initAudio, state: () => ({ key: AUD.curKey, night: AUD.night, on: isMusOn(), sfxOn: isSfxOn(), ctx: AUD.ac && AUD.ac.state }) };
+window.LUMI_AUD = {
+  sfx: playSfx, duck: duckMusic, init: initAudio,
+  sfxBus: () => { initAudio(); return AUD.sfxG; },
+  noiseBuf: () => { initAudio(); return AUD.nb; },
+  setVol: (m, s) => {
+    if (m != null) AUD.musVol = Math.max(0, Math.min(1, m / 100));
+    if (s != null) AUD.sfxVol = Math.max(0, Math.min(1, s / 100));
+    AUD.lastMusVol = -1; AUD.lastSfxVol = -1;
+    tickMusic();
+  },
+  state: () => ({ key: AUD.curKey, night: AUD.night, on: isMusOn(), sfxOn: isSfxOn(), musVol: Math.round(readMusVol() * 100), sfxVol: Math.round(readSfxVol() * 100), ctx: AUD.ac && AUD.ac.state })
+};
 })();
 </script>
 
