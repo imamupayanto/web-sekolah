@@ -4,8 +4,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1a2a">
 <meta name="lumimon-baru" content="abyss-50f-endgame-v51">
-<title>Lumimon Legends v62</title>
-<script>var GAMEV='v62';</script>
+<title>Lumimon Legends v63</title>
+<script>var GAMEV='v63';</script>
 <script>
 /* Bingkai tegak (seperti game lama): di layar lebar game tampil sebagai kolom tegak di tengah.
    Tinggi memakai innerHeight (bukan 100vh) supaya tidak terpotong bilah alamat browser HP. */
@@ -4902,7 +4902,7 @@ function frame(now){requestAnimationFrame(frame);if(G.scr!=='fight')return;let d
 /* ---------- gambar ---------- */
 function vhFix(){const H=(window.visualViewport&&visualViewport.height)||innerHeight;document.documentElement.style.height=H+'px';document.body.style.height=H+'px';return H}
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{vhFix();if(G.scr==='fight')fit()});vhFix();addEventListener('resize',vhFix);
-function fit(){const H=vhFix(),hd=($('khud')&&$('khud').offsetHeight)||64;let w=Math.min(innerWidth,480);const qh=typeof llFitVW==='function'?llFitVW(H,w):250;const mx=H-(typeof manOn==='function'&&manOn()?190:qh);if(w*VH/VW>mx)w=Math.max(180,Math.floor(mx*VW/VH));cv.parentNode.style.width=w+'px';const dpr=Math.min(3,devicePixelRatio||1);cv.style.width=w+'px';cv.style.height=(w*VH/VW)+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(w*VH/VW*dpr);K=cv.width/VW;if(typeof G!=='undefined')G.comboY=Math.max(30,(hd+16)*VW/w)}
+function fit(){const H=vhFix(),hd=($('khud')&&$('khud').offsetHeight)||64;let w=Math.min(innerWidth,480);const qh=typeof llFitVW==='function'?llFitVW(H,w):250;const mx=H-(typeof manOn==='function'&&manOn()?190:qh);if(w*VH/VW>mx)w=Math.max(180,Math.floor(mx*VW/VH));cv.parentNode.style.width=w+'px';const dpr=Math.min(2,devicePixelRatio||1);cv.style.width=w+'px';cv.style.height=(w*VH/VW)+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(w*VH/VW*dpr);K=cv.width/VW;if(typeof G!=='undefined')G.comboY=Math.max(30,(hd+16)*VW/w)}
 addEventListener('resize',fit);
 function drawWeaponL(g,f,r,th){if(f.hideW)return;g.save();g.translate(r.H.x,r.H.y);g.rotate((th==null?f.th:th)*Math.PI/180);
   if(f.w.glow||f.st==='chg'){g.shadowColor=f.st==='chg'?'#ffd23c':f.w.glow;g.shadowBlur=(f.st==='chg'?10:6)*K/4}g.drawImage(f.art.c,-f.art.px,-f.art.py-r.slide);g.restore()}
@@ -6320,8 +6320,9 @@ addEventListener('resize',()=>fit());
 const GQK={ln:1,ci:1,dm:1,st:1,rock:1,sq:1,lf:1,cf:1};
 {const o=fx;fx=function(p){if(GQK[p.k]){const lo=gqLo();if((lo&&Math.random()<.5)||G.fx.length>(lo?140:320))return}return o.apply(this,arguments)}}
 // pengukur FPS (Otomatis): rata-rata < 38 fps selama 3 dtk di battle/kota → Hemat (bertahan sampai game ditutup)
-(function gqLoop(now){requestAnimationFrame(gqLoop);if(GQ.mode!=='auto'||GQ.lo||document.hidden||(G.scr!=='fight'&&G.scr!=='town'&&G.scr!=='map')){GQ.n=0;GQ.t0=now;return}
-  if(!GQ.n)GQ.t0=now;GQ.n++;const el=now-GQ.t0;if(el>=3000){const fps=(GQ.n-1)*1000/el;GQ.n=0;if(fps<38){GQ.lo=1;fit();window.__wResize&&__wResize();try{LLW_hint('⚡ Mode HP Low Spec aktif otomatis')}catch(e){}try{DG.add('Grafis Hemat otomatis ('+Math.round(fps)+' fps)')}catch(e){}}}})(performance.now());
+function gqAsk(){const K=document.getElementById('ksheet');if(GQ.ask!==1||G.scr==='fight'||document.hidden||(K&&!K.classList.contains('hide')))return;GQ.ask=2;try{SND.ding&&SND.ding()}catch(e){}sheet('⚡ Game Terasa Berat?',`<div style="text-align:center;font-size:40px">📱</div><div class="note">Game berjalan sekitar <b>${GQ.fps} fps</b> di HP ini (idealnya 50–60).<br>Nyalakan <b>HP Low Spec</b> supaya game & musik lebih lancar. Grafis jadi lebih sederhana (kamera Classic). Bisa diubah lagi di ⚙️ Settings.</div><button class="go px" id="gqY">⚡ Nyalakan HP Low Spec</button><button class="ghost" id="gqN">Nanti saja</button><button class="ghost" id="gqX">Jangan tanya lagi</button>`);$('gqY').onclick=()=>{gqSet('lo');closeSheet();try{LLW_hint('⚡ HP Low Spec aktif')}catch(e){}};$('gqN').onclick=()=>closeSheet();$('gqX').onclick=()=>{try{localStorage.setItem('kn_gqask','no')}catch(e){}closeSheet()}}
+(function gqLoop(now){requestAnimationFrame(gqLoop);if(GQ.ask===1)gqAsk();if((GQ.mode!=='auto'&&GQ.mode!=='hi')||GQ.lo||(GQ.mode==='hi'&&GQ.ask)||document.hidden||(G.scr!=='fight'&&G.scr!=='town'&&G.scr!=='map')){GQ.n=0;GQ.t0=now;return}
+  if(!GQ.n)GQ.t0=now;GQ.n++;const el=now-GQ.t0;if(el>=3000){const fps=(GQ.n-1)*1000/el;GQ.n=0;if(GQ.mode==='hi'){if(fps<40){GQ.bad=(GQ.bad||0)+1;if(GQ.bad>=2){let no='';try{no=localStorage.getItem('kn_gqask')}catch(e){}GQ.fps=Math.round(fps);GQ.ask=no==='no'?2:1}}else GQ.bad=0}else if(fps<38){GQ.lo=1;fit();window.__wResize&&__wResize();try{LLW_hint('⚡ Mode HP Low Spec aktif otomatis')}catch(e){}try{DG.add('Grafis Hemat otomatis ('+Math.round(fps)+' fps)')}catch(e){}}}})(performance.now());
 // bayangan gerak (afterimage) dimatikan saat Hemat
 {const o=step;step=function(dt){o.apply(this,arguments);if(gqLo()&&G.ghost.length>2)G.ghost.length=2}}
 // angka damage tidak saling menumpuk: bergantian kiri-kanan, sedikit lebih tinggi
@@ -13572,7 +13573,7 @@ function resize(){const w=innerWidth,h=innerHeight,Z=ZOOMS[zIdx()];SCL=(w<420?Z[
   CAM3D.ox0=(VW*SCL)/2;CAM3D.sy0=Math.round(h*CAM3D.ay);CAM3D.oy0=CAM3D.pt+CAM3D.sy0;CAM3D.fx=0;CAM3D.fy=0;
   cv.style.left=(on?(w/2-CAM3D.ox0).toFixed(2):0)+'px';cv.style.top=(on?-CAM3D.pt:0)+'px';cv.style.transformOrigin=on?`${CAM3D.ox0}px ${CAM3D.oy0}px`:'';cv.style.transform=on?`perspective(${CAM3D.P}px) rotateX(${CAM3D.ang}deg)`:'';
   OBJC.width=Math.max(1,Math.round(w));OBJC.height=Math.max(1,Math.round(h));OBJC.style.width=w+'px';OBJC.style.height=h+'px';OBJC.style.display=on?'block':'none';og.imageSmoothingEnabled=false;
-  TDPR=Math.min(window.__gqLo&&__gqLo()?1:3,window.devicePixelRatio||1);
+  TDPR=Math.min(window.__gqLo&&__gqLo()?1:2,window.devicePixelRatio||1);
   if(on){TXC.width=Math.round(w*TDPR);TXC.height=Math.round(h*TDPR);TXC.style.width=w+'px';TXC.style.height=h+'px';TXC.style.left='0px';TXC.style.top='0px';TXC.style.transform='';LC.width=Math.max(1,Math.ceil(w/SCL));LC.height=Math.max(1,Math.ceil(h/SCL))}
   else{TXC.width=Math.round(VW*SCL*TDPR);TXC.height=Math.round(VH*SCL*TDPR);TXC.style.width=cv.style.width;TXC.style.height=cv.style.height;TXC.style.left='0px';TXC.style.top='0px';TXC.style.transform='';LC.width=VW;LC.height=VH}
   hdFog.style.display=on?'block':'none'}
@@ -13634,7 +13635,7 @@ const FX={snow:0,fog:0,ember:0,heat:0,leaf:0,bfly:0,ffly:0,rain:0};const PT=[];c
 let lastZ=undefined,saveT=0,mmT=0,clockT=0,acc=0,frames=0,fpsV=0,worst=0,last=performance.now();
 const CAM={x:PL.x,y:PL.y};
 function zoneNow(){const z=ZON[Math.floor(PL.y/TS)*N+Math.floor(PL.x/TS)];return z===255?null:D.zones[z]}
-function frame(now){if(window.__gqLo&&__gqLo()&&now-(frame.l||0)<31){requestAnimationFrame(frame);return}frame.l=now;TQ.length=0;try{frameInner()}catch(e){console.error(e);const el=$('dbg');el.style.display='block';el.textContent='Galat: '+e.message}try{txFlush()}catch(e){}requestAnimationFrame(frame)}
+function frame(now){if(now-(frame.l||0)<500){const KC=document.getElementById('K'),OX=document.getElementById('oxOv');if((KC&&KC.classList.contains('fight')&&!KC.classList.contains('hide'))||(OX&&!OX.classList.contains('hide'))){requestAnimationFrame(frame);return}}if(window.__gqLo&&__gqLo()&&now-(frame.l||0)<31){requestAnimationFrame(frame);return}frame.l=now;TQ.length=0;try{frameInner()}catch(e){console.error(e);const el=$('dbg');el.style.display='block';el.textContent='Galat: '+e.message}try{txFlush()}catch(e){}requestAnimationFrame(frame)}
 function frameInner(){
   const now=performance.now();const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;acc+=dt;frames++;worst=Math.max(worst,dt);
   if(acc>=1){fpsV=Math.round(frames/acc);if(DEBUG){$('dbg').style.display='block';$('dbg').textContent=`FPS ${fpsV} · terlambat ${Math.round(worst*1000)} ms · chunk ${CHK.size} · ${WK?'worker':'langsung'}`}acc=0;frames=0;worst=0}
@@ -15115,7 +15116,8 @@ function mkPan(ac, val, dest) {
 function initAudio() {
   if (AUD.ac) { if (AUD.ac.state === 'suspended') AUD.ac.resume().catch(() => {}); return AUD.ac; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-  const ac = AUD.ac = new AC();
+  let ac0; try { ac0 = new AC({ latencyHint: 'balanced' }); } catch (e) { ac0 = new AC(); }
+  const ac = AUD.ac = ac0;
 
   // Studio-clean Master Chain: HPF 32Hz -> High-Shelf +2.5dB @ 4.5kHz -> LPF 13.5kHz -> Gentle Compressor
   const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 32;
@@ -15551,6 +15553,7 @@ function sfxNoise(f0, f1, dur, vol = .18, type = 'bandpass', dl = 0, q = 1.0) {
 
 function playSfx(id, arg) {
   if (!isSfxOn() || !initAudio()) return;
+  { const n = performance.now(), R = AUD.sfxR || (AUD.sfxR = []); AUD.sfxT = AUD.sfxT || {}; if (n - (AUD.sfxT[id] || 0) < 45) return; while (R.length && n - R[0] > 250) R.shift(); if (R.length >= 12) return; AUD.sfxT[id] = n; R.push(n); } /* v63: batas efek suara */
   const p = .92 + Math.random() * .16;
   if (id === 'hit')       { sfxNoise(1400 * p, 3000 * p, .085, .17, 'bandpass', 0, 1.1); sfxTone(190 * p, 58, .12, .25, 'triangle', .02, 1600); }
   else if (id === 'crit') { sfxTone(155, 38, .22, .32, 'sawtooth', 0, 1250); sfxNoise(1800, 220, .18, .22, 'lowpass'); sfxTone(1174, 1760, .15, .14, 'triangle', .02, 6500); }
