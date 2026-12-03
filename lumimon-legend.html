@@ -1,11 +1,12 @@
 <!doctype html>
 <html lang="id"><head>
 <meta charset="utf-8">
+<script>/* v64: batas FPS (60 / 30) untuk layar 90/120 Hz */(function(){var D={};window.__fpsCap=+(function(){try{return localStorage.getItem("kn_fps")}catch(e){}})()||60;window.__fpsOk=function(k,now){var T=1000/(window.__fpsCap||60),d=D[k];if(d===undefined||now-d>250){D[k]=now+T;return true}if(now<d-2)return false;D[k]=Math.max(d+T,now-T*.5);return true}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1a2a">
 <meta name="lumimon-baru" content="abyss-50f-endgame-v51">
-<title>Lumimon Legends v63</title>
-<script>var GAMEV='v63';</script>
+<title>Lumimon Legends v64</title>
+<script>var GAMEV='v64';</script>
 <script>
 /* Bingkai tegak (seperti game lama): di layar lebar game tampil sebagai kolom tegak di tengah.
    Tinggi memakai innerHeight (bukan 100vh) supaya tidak terpotong bilah alamat browser HP. */
@@ -4890,7 +4891,7 @@ function step(dt){G.t+=dt;llFxTick(dt);const [A,B]=G.F;
   /* suasana */
   if(G.drops&&G.drops.length)updDrops(dt);updPets(dt);stepWorld(dt);
   if(G.st==='intro'){G.it-=dt;if(G.it<=0){G.st='fight';banner('FIGHT!','','#ff5a3a',.8,20);SND.bell();hype(.7,-1);G.shake=2}}}
-function frame(now){requestAnimationFrame(frame);if(G.scr!=='fight')return;let dt=Math.min(.05,(now-G.last)/1000);G.last=now;if(G.paused){draw();return}
+function frame(now){requestAnimationFrame(frame);if(G.scr!=='fight')return;if(window.__fpsOk&&!__fpsOk('b',now))return;let dt=Math.min(.05,(now-G.last)/1000);G.last=now;if(G.paused){draw();return}
   if(G.cut){G.cut.t+=dt;if(G.cut.t>=G.cut.dur){const a=G.cut.f;G.cut=null;startSpecialAction(a)}draw();return}
   if(G.slowT>0){G.slowT-=dt;if(G.slowT<=0)G.slow=1}
   if(G.stop>0){G.stop-=dt;G.shake*=.92;draw();return}
@@ -7758,13 +7759,13 @@ function llSettings(){const o=window.LLW?LLW.opt():null,lo=gqLo();
   sheet('⚙️ Settings',`<div class="sec">Account</div><div class="lst"></div>
   <div class="sec">Game</div><div class="lst">${row('🎮','Battle Mode',SEL.manual?'Kamu gerakkan ksatria sendiri, tanpa soal · EXP ¼':'Ksatria bertarung otomatis, kamu menjawab soal · EXP penuh',seg('stM',SEL.manual?1:0,[[0,'Auto'],[1,'Manual']]))}</div>
   ${o?`<div class="sec">Sound</div><div class="lst">${row('🎵',`Music · <span id="stMuP">${mv}%</span>`,'',sl('stMuR',mv,'#ffd23c'))}${row('🔊',`SFX · <span id="stSfP">${sv}%</span>`,'',sl('stSfR',sv,'#7cf29a'))}</div>
-  <div class="sec">Display</div><div class="lst">${row('⚡','HP Low Spec',loSub,seg('stLo',GQ.mode,[['auto','Auto'],['lo','On'],['hi','Off']]))}${row('📷','Camera',lo?'HP Low Spec memakai Classic':({classic:'Tampak atas · paling ringan & luas',hd:'Miring 3D + langit · zoom dekat',cine:'Miring 3D · zoom dekat sekali (ala film)'})[o.camMode||'hd'],seg('stCam',lo?'classic':(o.camMode||'hd'),[['classic','Classic'],['hd','HD-2D'],['cine','Cinematic']]))}</div>`:''}
+  <div class="sec">Display</div><div class="lst">${row('⚡','HP Low Spec',loSub,seg('stLo',GQ.mode,[['auto','Auto'],['lo','On'],['hi','Off']]))}${row('📷','Camera',lo?'HP Low Spec memakai Classic':({classic:'Tampak atas · paling ringan & luas',hd:'Miring 3D + langit · zoom dekat',cine:'Miring 3D · zoom dekat sekali (ala film)'})[o.camMode||'hd'],seg('stCam',lo?'classic':(o.camMode||'hd'),[['classic','Classic'],['hd','HD-2D'],['cine','Cinematic']]))}${row('🎞️','Batas FPS',(window.__fpsCap||60)===30?'30 · hemat baterai, HP tetap dingin':'60 · halus (layar 90/120 Hz tetap dibatasi 60)',seg('stFps',String(window.__fpsCap||60),[['60','60'],['30','30 Hemat']]))}</div>`:''}
   <div class="sec">Lainnya</div><div class="lst"><div class="it" id="stCut"><span class="ic">🎬</span><span><b>Tonton Ulang Cerita</b><small>Opening & kisah awal</small></span><i>Play</i></div>
   ${DEV.on?`<div class="it" id="stDv"><span class="ic">🧪</span><span><b>Developer Panel</b><small>Developer Mode: On</small></span><i>Open</i></div><div class="it" id="stD"><span class="ic">🔒</span><span><b>Matikan Developer Mode</b></span><i>Off</i></div>`:''}
   <div class="it" id="stR"><span class="ic">🗑️</span><span><b>Reset Progress</b><small>Hapus semua progres di HP ini</small></span><i>Delete</i></div></div>
   <div id="stVer" style="text-align:center;opacity:.45;font-size:11px;padding:12px 0 4px;user-select:none">Lumimon Legends ${typeof GAMEV!=='undefined'?GAMEV:''}</div>`);
   const segOn=(id,fn)=>{const E=$(id);if(E)E.querySelectorAll('button').forEach(b=>b.onclick=()=>{fn(b.dataset.v);llSettings()})};
-  segOn('stM',v=>{SEL.manual=+v;save()});
+  segOn('stM',v=>{SEL.manual=+v;save()});segOn('stFps',v=>{window.__fpsCap=+v||60;try{localStorage.setItem('kn_fps',String(window.__fpsCap))}catch(e){}});
   if(o){const fix=()=>{const m=+$('stMuR').value,f=+$('stSfR').value;LLW.setSnd(m>0||f>0)};
     $('stMuR').oninput=e=>{const v=+e.target.value;$('stMuP').textContent=v+'%';LLW.setMus(v>0);if(v>0)LLW.setMusVol(v);fix()};
     $('stSfR').oninput=e=>{const v=+e.target.value;$('stSfP').textContent=v+'%';LLW.setSfxVol(v);fix()};
@@ -11509,6 +11510,7 @@ window.__skT={cur:t=>skCur(t),unl:i=>skUnl(i),equip:t=>{const J={pedang:'warrior
       function loop(now) {
         if (!OPEN) return;
         requestAnimationFrame(loop);
+        if (window.__fpsOk && !__fpsOk('x', now)) return;
         const dt = Math.min(0.05, (now - S.last) / 1000 || 0.016);
         S.last = now;
         step(dt);
@@ -13543,8 +13545,8 @@ const CAM3D={on:false,ang:38,ay:0.63,dual:1,smooth:1,px:0,pt:0,pb:0,P:900,fx:0,f
 const hdFog=document.createElement('div');hdFog.id='hd2dFog';hdFog.style.cssText='position:fixed;left:0;right:0;top:0;height:18%;pointer-events:none;z-index:1;background:linear-gradient(to bottom,rgba(14,24,48,.30),rgba(14,24,48,.07) 58%,transparent);display:none';TXC.after(hdFog);
 /* v59 · HD-2D: langit/cakrawala per zona + tilt-shift + warna + vignette + debu cahaya */
 const HDSKY=document.createElement('div');HDSKY.id='hdSky';HDSKY.style.cssText='position:fixed;inset:0;pointer-events:none;display:none;background-repeat:no-repeat';cv.before(HDSKY);
-const HDTS=document.createElement('div');HDTS.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1;display:none;-webkit-backdrop-filter:blur(2.6px);backdrop-filter:blur(2.6px);-webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.75) 9%,transparent 25%,transparent 76%,rgba(0,0,0,.8) 92%,#000 100%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.75) 9%,transparent 25%,transparent 76%,rgba(0,0,0,.8) 92%,#000 100%)';
-const HDGR=document.createElement('div');HDGR.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1;display:none;mix-blend-mode:soft-light;background:linear-gradient(180deg,rgba(255,176,96,.32),rgba(255,214,160,.08) 45%,rgba(90,120,220,.22))';
+const HDTS=document.createElement('div');HDTS.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1;display:none;background:linear-gradient(180deg,rgba(214,228,255,.20) 0%,rgba(214,228,255,.09) 10%,transparent 24%,transparent 78%,rgba(40,28,70,.10) 91%,rgba(40,28,70,.22) 100%)';
+const HDGR=document.createElement('div');HDGR.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1;display:none;background:linear-gradient(180deg,rgba(255,176,96,.11),rgba(255,214,160,.03) 45%,rgba(90,120,220,.08))';
 const HDVG=document.createElement('div');HDVG.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1;display:none;background:radial-gradient(ellipse at 50% 52%,transparent 52%,rgba(8,4,20,.5) 100%)';
 hdFog.after(HDTS);HDTS.after(HDGR);HDGR.after(HDVG);
 const SKYP={def:['#5a8fd8','#fcd9a6','#a6b8d8','#7f99c2'],marsh:['#6f8c8a','#d4dcb4','#7d917a','#5f7a5a'],wild:['#5c94c8','#e2f0b8','#6f9a6a','#3f7a4a'],coral:['#4aa0e8','#d8f2ff','#8fc4e0','#5e9cc8'],desert:['#e0a060','#ffe2a8','#e0a86a','#c98048'],frost:['#8fb8e6','#f2f8ff','#d8e6f6','#a8c0e0'],ember:['#3a1a2a','#ff8a4a','#6a2a2a','#3e1818'],mirror:['#7aa8e0','#eef6ff','#b8d0ec','#8aa8d4'],abyss:['#120a24','#5a3a8a','#2a1a4a','#1a1030']};
@@ -13555,7 +13557,7 @@ function skyFor(zn){zn=(zn||'').toLowerCase();const k=/marsh|rawa/.test(zn)?'mar
   return SKYC[k]=`url("data:image/svg+xml,${encodeURIComponent(svg)}") 0 0/100% 26% no-repeat,linear-gradient(180deg,${P[0]} 0%,${P[1]} 24%,${P[3]} 26%,${P[3]} 100%)`}
 let hdZ='',hdT=0;const MOTES=[];
 function hdFx(){const on=CAM3D.on;[HDSKY,HDTS,HDGR,HDVG].forEach(e=>e.style.display=on?'block':'none');if(!on)return;
-  const cine=camMode()==='cine',bl=(cine?3.2:2.6)+'px';HDTS.style.backdropFilter=HDTS.style.webkitBackdropFilter=`blur(${bl})`;
+  const cine=camMode()==='cine',bl=(cine?3.2:2.6)+'px';
   try{const z=zoneNow();const zn=z?z.n:'';if(zn!==hdZ){hdZ=zn;HDSKY.style.background=skyFor(zn)}}catch(e){}
   try{const {dk}=sky(hourNow());HDSKY.style.filter=`brightness(${(1-.72*dk).toFixed(2)})`;HDGR.style.opacity=(1-dk*.8).toFixed(2);HDVG.style.opacity=(.85+dk*.15).toFixed(2)}catch(e){}}
 function hdMotes(dk){if(!CAM3D.on)return;const W=OBJC.width,H=OBJC.height;while(MOTES.length<14)MOTES.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*8,vy:-4-Math.random()*8,ph:Math.random()*6});
@@ -13635,7 +13637,7 @@ const FX={snow:0,fog:0,ember:0,heat:0,leaf:0,bfly:0,ffly:0,rain:0};const PT=[];c
 let lastZ=undefined,saveT=0,mmT=0,clockT=0,acc=0,frames=0,fpsV=0,worst=0,last=performance.now();
 const CAM={x:PL.x,y:PL.y};
 function zoneNow(){const z=ZON[Math.floor(PL.y/TS)*N+Math.floor(PL.x/TS)];return z===255?null:D.zones[z]}
-function frame(now){if(now-(frame.l||0)<500){const KC=document.getElementById('K'),OX=document.getElementById('oxOv');if((KC&&KC.classList.contains('fight')&&!KC.classList.contains('hide'))||(OX&&!OX.classList.contains('hide'))){requestAnimationFrame(frame);return}}if(window.__gqLo&&__gqLo()&&now-(frame.l||0)<31){requestAnimationFrame(frame);return}frame.l=now;TQ.length=0;try{frameInner()}catch(e){console.error(e);const el=$('dbg');el.style.display='block';el.textContent='Galat: '+e.message}try{txFlush()}catch(e){}requestAnimationFrame(frame)}
+function frame(now){if(window.__fpsOk&&!__fpsOk('w',now)){requestAnimationFrame(frame);return}if(now-(frame.l||0)<500){const KC=document.getElementById('K'),OX=document.getElementById('oxOv');if((KC&&KC.classList.contains('fight')&&!KC.classList.contains('hide'))||(OX&&!OX.classList.contains('hide'))){requestAnimationFrame(frame);return}}if(window.__gqLo&&__gqLo()&&now-(frame.l||0)<31){requestAnimationFrame(frame);return}frame.l=now;TQ.length=0;try{frameInner()}catch(e){console.error(e);const el=$('dbg');el.style.display='block';el.textContent='Galat: '+e.message}try{txFlush()}catch(e){}requestAnimationFrame(frame)}
 function frameInner(){
   const now=performance.now();const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;acc+=dt;frames++;worst=Math.max(worst,dt);
   if(acc>=1){fpsV=Math.round(frames/acc);if(DEBUG){$('dbg').style.display='block';$('dbg').textContent=`FPS ${fpsV} · terlambat ${Math.round(worst*1000)} ms · chunk ${CHK.size} · ${WK?'worker':'langsung'}`}acc=0;frames=0;worst=0}
@@ -18843,6 +18845,7 @@ window.LUMI_AUD = {
 
   function loop(ts) {
     RAF = requestAnimationFrame(loop);
+    if (window.__fpsOk && !__fpsOk('a', ts)) return;
     const dt = Math.min(.05, (ts - (lastT || ts)) / 1000);
     lastT = ts;
     step(dt);
