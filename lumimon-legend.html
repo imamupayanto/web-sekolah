@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1a2a">
 <meta name="lumimon-baru" content="abyss-50f-endgame-v51">
-<title>Lumimon Legends v64</title>
-<script>var GAMEV='v64';</script>
+<title>Lumimon Legends v66</title>
+<script>var GAMEV='v66';</script>
 <script>
 /* Bingkai tegak (seperti game lama): di layar lebar game tampil sebagai kolom tegak di tengah.
    Tinggi memakai innerHeight (bukan 100vh) supaya tidak terpotong bilah alamat browser HP. */
@@ -7536,7 +7536,7 @@ function llEnd(w){if(!LLF)return;const[A,B]=G.F;G.ended=G.round;G.st='over';cons
   const bq=$('bQuit');if(bq)bq.style.visibility='hidden';setTimeout(()=>{if(bq)bq.style.visibility='';if(lose){sheet('😵 LOSE',`<div class="note">${f.enc.kind==='lumi'?'Lumi liar':'Musuh'} terlalu kuat. Kamu dibawa pulang ke Baniara untuk istirahat.</div><div class="note">💡 Naikkan level, ganti Equipment di 🎒 Bag, atau beli di toko.</div><button class="go px" id="llOk">🏠 Return to Town</button>`);$('llOk').onclick=()=>llDone({lose:1});return}
     const log=llReward(f,A);sheet('🏆 WIN!',`<div class="rew">${log.map(l=>`<div>${l}</div>`).join('')}</div><button class="go px" id="llOk">▶ Continue</button>`);$('llOk').onclick=()=>llDone({win:1})},dl)}
 function llReward(f,A){const AC=f.ac||{m:1,d:1,t:''},GP=f.gp||llLvGap(f.L),P=PROF,L=f.L,e=f.enc,K=e.kind==='mob'?(e.m.k==='e'?2.5:1.3):1,ob=1+orbBonus(),log=[],s=A.stats||{};
-  const FX=llFxAll(),gold=Math.round((5+2.5*L)*K*ob*(1+(A.bonus.coin||0)+.2*(FX.gold||0))*(.9+Math.random()*.2)*devM('gold')*AC.m*GP.g),GX=llGearXp(),xp=Math.max(1,Math.round((10+4*L)*K*ob*(1+(A.bonus.exp||0))*(SEL.manual?.25:1)*AC.m*GX.m*GP.x));
+  const FX=llFxAll(),gold=Math.round((5+2.5*L)*K*ob*(1+(A.bonus.coin||0)+.2*(FX.gold||0))*(.9+Math.random()*.2)*devM('gold')*AC.m*GP.g*(window.llInvBuffOn&&llInvBuffOn()?1.1:1)),GX=llGearXp(),xp=Math.max(1,Math.round((10+4*L)*K*ob*(1+(A.bonus.exp||0))*(SEL.manual?.25:1)*AC.m*GX.m*GP.x));
   P.coin+=gold;log.push(`🪙 +${gold} gold`);llAddExp(xp,log);if(typeof llDailyAdd==='function')llDailyAdd('win',1);if(window.LLV48)LLV48.onEvent('battle_win');{const zq=(e.m&&e.m.z?zOfId(e.m.z):null)||e.zn||(typeof llZoneName==='function'?llZoneName():'');if(zq){P.sqKill=P.sqKill||{};P.sqKill[zq]=(P.sqKill[zq]||0)+1}}log.splice(1,0,`✨ +${xp} EXP`+(SEL.manual?' <small>(Manual: EXP ¼)</small>':ob>1?` <small>(🔮 Orb ×${orbF(ob)})</small>`:''));
   llTeamExp(xp,log);
   if(s.qok)log.push(`🧠 ${s.qok} soal benar`);if(AC.t)log.push(AC.t);if(GX.t)log.push(GX.t);if(GP.t)log.push(GP.t);
@@ -11570,6 +11570,851 @@ window.__skT={cur:t=>skCur(t),unl:i=>skUnl(i),equip:t=>{const J={pedang:'warrior
 
     })();
 
+/* ================= v65–v66 · DAILY INVASION (event 19.30 WIB + Mode Latihan) ================= */
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const rInt = (a, b) => Math.floor(rnd(a, b + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const dist = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1);
+  const TAU = Math.PI * 2;
+  const fmt = n => Math.round(n).toLocaleString('id-ID');
+  const hint = t => { try { LLW_hint(t); } catch (e) {} };
+
+  /* ---------- jadwal & tema ---------- */
+  const DUR = { p1: 120, p2: 120, p3: 180 }, TOT = 420, LATE = 240, LOBBY = 300;
+  const UNIT_PER_PLAYER = 420;
+  const THEMES = [
+    { n: 'INVASI AKBAR', ic: '👑', z: ['windy', 'mirror', 'marsh', 'wildwood', 'coral', 'desert', 'frost', 'ember'], boss: { n: 'Shadow Dragon', drg: 'shadow' }, kr: [3, 4], ch: [3, 4], shard: 1, tint: '#7c3aed' },
+    { n: 'Windy Meadow', ic: '🌾', z: ['windy'], boss: { zb: 'windy' }, kr: [1], ch: [2], tint: '#65b84b' },
+    { n: 'Mirror Lake & Misty Marsh', ic: '💀', z: ['mirror', 'marsh'], boss: { zb: 'marsh' }, kr: [1], ch: [2], tint: '#7c9cc8' },
+    { n: 'Wildwood Forest', ic: '🌳', z: ['wildwood'], boss: { zb: 'wildwood' }, kr: [1, 2], ch: [2, 3], tint: '#428f52' },
+    { n: 'Coral Coast & Crimson Desert', ic: '🏴‍☠️', z: ['coral', 'desert'], boss: { zb: 'desert' }, kr: [1, 2], ch: [2, 3], tint: '#d69a3c' },
+    { n: 'Frostpeak', ic: '❄️', z: ['frost'], boss: { n: 'Frost Dragon', drg: 'frost' }, kr: [2, 3], ch: [3], tint: '#7ce8ff' },
+    { n: 'Ember Crater', ic: '🔥', z: ['ember'], boss: { n: 'Crimson Dragon', drg: 'crimson' }, kr: [2, 3], ch: [3], tint: '#ff6a2a' }
+  ];
+  const DAYN = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const KRN = ['', 'Putih', 'Biru', 'Ungu', 'Emas', 'Merah'];
+  const CHN = ['', 'Common', 'Rare', 'Epic', 'Legendary', 'Mythic'];
+
+  /* ---------- jam server ---------- */
+  const SV = { off: 0, st: null, lastSt: 0, busy: false };
+  const now = () => Date.now() + SV.off;
+  const wib = t => new Date(t + 7 * 3600e3);
+  const dayKey = t => wib(t).toISOString().slice(0, 10);
+  const defT0 = t => { const d = wib(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 19, 30) - 7 * 3600e3; };
+  const themeOf = t => THEMES[wib(t).getUTCDay()];
+  function t0() { const n = now(); return (SV.st && SV.st.day === dayKey(n) && SV.st.t0) ? SV.st.t0 : defT0(n); }
+  function evPhase() { const d = (now() - t0()) / 1000; if (d < -LOBBY) return 'wait'; if (d < 0) return 'lobby'; if (d < TOT) return 'live'; return 'done'; }
+
+  function who() {
+    let a = null; try { a = accGet(); } catch (e) {}
+    if (!PROF.invGid) { PROF.invGid = 'g' + Math.random().toString(36).slice(2, 12); try { saveP(); } catch (e) {} }
+    return { p_user: a ? a.u : '', p_tok: a ? a.tok : '', p_gid: PROF.invGid };
+  }
+  function applySt(r, t1) {
+    if (!r || !r.ok) return false;
+    if (r.now) SV.off = r.now - Date.now() + Math.max(0, (Date.now() - t1) / 2);
+    SV.st = r; SV.lastSt = Date.now(); return true;
+  }
+  async function fetchSt() {
+    if (SV.busy) return; SV.busy = true; const t1 = Date.now();
+    try { applySt(await llRpc('ll_inv_state', {}), t1); } catch (e) {}
+    SV.busy = false;
+  }
+
+  /* ---------- buff & gelar ---------- */
+  const buffOn = () => !!(PROF && PROF.invBuff && PROF.invBuff > Date.now());
+  const titleOn = () => !!(PROF && PROF.invTitle && PROF.invTitle.exp > Date.now());
+  window.llInvBuffOn = buffOn;
+
+  /* ---------- state ---------- */
+  const W = 560, H = 560, CX = 280, CY = 280, BMIN = 54, BMAX = 506;
+  const GATES = [{ n: 'NORTH', x: CX, y: 48 }, { n: 'SOUTH', x: CX, y: 512 }, { n: 'WEST', x: 48, y: CY }, { n: 'EAST', x: 512, y: CY }];
+  const WPN = {
+    ganda: { rng: 40, cd: .24, d: .8, ranged: 0, sp: 'dash' }, pedang: { rng: 46, cd: .32, d: 1.1, ranged: 0, sp: 'wave' },
+    perisai: { rng: 40, cd: .36, d: .95, ranged: 0, sp: 'nova' }, tombak: { rng: 58, cd: .34, d: 1, ranged: 0, sp: 'spears' },
+    busur: { rng: 135, cd: .3, d: .85, ranged: 1, sp: 'arrows' }, buku: { rng: 130, cd: .34, d: .95, ranged: 1, sp: 'stars' },
+    tongkat: { rng: 120, cd: .35, d: .8, ranged: 1, sp: 'lumis' }
+  };
+  const S = { on: false, mode: 'prac', theme: null, t: 0, last: 0 };
+  let cv = null, ctx = null, VW = 330, VH = 470, DPR = 2, BG = null, BGk = '';
+  const SPR = {};
+
+  function sprKid(key, look, dir, f) { const k = 'k' + key + dir + (f % 4); if (!SPR[k]) { try { SPR[k] = AV.kidImg(look || {}, dir, f % 4); } catch (e) { SPR[k] = null; } } return SPR[k]; }
+  function sprMob(m) { const k = 'm' + m.n + m.k + m.sd; if (!(k in SPR)) { try { SPR[k] = mobSheet2(m); } catch (e) { SPR[k] = null; } } return SPR[k]; }
+  function sprLumi(id, f, flip) { const k = 'l' + id + (f % 2) + (flip ? 1 : 0); if (!(k in SPR)) { try { SPR[k] = LG.monImg(id, false, f % 2, flip, false); } catch (e) { SPR[k] = null; } } return SPR[k]; }
+
+  function zoneRow(id) { try { return ZONE8.find(z => z.id === id); } catch (e) { return null; } }
+  function mobDef(kind) {
+    const T = S.theme, z = zoneRow(pick(T.z)); if (!z) return null;
+    const m = kind === 'elite' ? pick(z.el) : pick(z.mob);
+    return { n: m[0], wt: m[1], cr: m[2], tk: m[3], k: kind === 'elite' ? 'e' : 'n', lv: PROF.lv, z: z.id, sd: rInt(1, 4) };
+  }
+
+  /* ---------- efek ---------- */
+  const addFx = o => { if (S.fx.length > 140) return; const l = o.l || .35; S.fx.push(Object.assign({ x: 0, y: 0, vx: 0, vy: 0, s: 2, c: '#fff' }, o, { l, m: l })); };
+  const addRing = (x, y, c, r = 24, l = .28, w = 2.4) => S.rings.push({ x, y, c, r, l, m: l, w });
+  const addSlash = (x, y, a, r = 24, c = '#5ae2ff', w = 5.5, l = .18) => S.slashes.push({ x, y, a, r, c, w, l, m: l });
+  function addBolt(x0, y0, x1, y1, c = '#ffd23c', l = .16, w = 2) { const p = [[x0, y0]]; for (let i = 1; i < 5; i++) { const k = i / 5; p.push([x0 + (x1 - x0) * k + rnd(-6, 6), y0 + (y1 - y0) * k + rnd(-6, 6)]); } p.push([x1, y1]); S.bolts.push({ p, c, l, m: l, w }); }
+  const addPop = (x, y, t, c = '#ffd23c', sz = 10) => S.pops.push({ x, y, t: String(t), c, sz, l: .75, m: .75 });
+  const addChat = (e, t) => { S.chats = S.chats.filter(c => c.e !== e); S.chats.push({ e, t, l: 2.2 }); };
+  let bnTm = 0;
+  function banner(t, s) { const b = $('ivBn'); if (!b) return; $('ivBnT').textContent = t; $('ivBnS').textContent = s || ''; b.classList.add('on'); clearTimeout(bnTm); bnTm = setTimeout(() => b.classList.remove('on'), 2800); }
+
+  /* ---------- sekutu: 3 Knight NPC + teman bayangan / bot ---------- */
+  const NPC = [
+    { n: 'Cmdr. Valen', role: 'melee', col: '#ffd23c', hx: CX, hy: CY - 78, look: { g: 'l', hs: 'pendek', hc: '#d4a843', sk: 0, ec: '#24142c', hat: 'okh_ok_commander', shirt: 'oks_ok_commander', pants: 'okp_ok_commander', shoes: 'okf_ok_commander', back: 'okw_ok_commander' } },
+    { n: 'Lady Lyra', role: 'ranged', col: '#5ae2ff', hx: CX - 78, hy: CY, look: { g: 'p', hs: 'panjang', hc: '#cbd5e1', sk: 0, ec: '#24142c', hat: 'okh_ok_lieutenant', shirt: 'oks_ok_lieutenant', pants: 'okp_ok_lieutenant', shoes: 'okf_ok_lieutenant', back: 'okw_ok_lieutenant' } },
+    { n: 'Lt. Aldric', role: 'melee', col: '#7ce8ff', hx: CX + 78, hy: CY, look: { g: 'l', hs: 'pendek', hc: '#334155', sk: 1, ec: '#24142c', hat: 'okh_ok_lieutenant', shirt: 'oks_ok_lieutenant', pants: 'okp_ok_lieutenant', shoes: 'okf_ok_lieutenant', back: 'okw_ok_lieutenant' } }
+  ];
+  const BOTN = ['Bima', 'Nadia', 'Fajar', 'Citra', 'Gilang', 'Lala', 'Raka', 'Ayu'];
+  const SLOTS = [[CX - 50, CY + 82], [CX + 56, CY + 74], [CX + 58, CY - 58], [CX - 60, CY - 56], [CX, CY + 110]];
+  function botLook(i) { const g = i % 2 ? 'p' : 'l'; try { return { g, hs: AV.HSTYLES[g][(i * 3) % 6][0], hc: AV.HAIRC[(i * 5) % AV.HAIRC.length], sk: i % 6, ec: AV.EYES[i % 5] }; } catch (e) { return { g }; } }
+  function mkAlly(o, i, kind) {
+    return Object.assign({ id: kind + i, kind, x: o.hx, y: o.hy, dir: 'down', walk: 0, atkCd: rnd(0, .5), spCd: rnd(6, 11), dmg: 0, kills: 0, spd: kind === 'npc' ? 78 : rnd(88, 100), pickT: rnd(1, 3) }, o);
+  }
+  function buildAllies(list) {
+    const A = NPC.map((o, i) => mkAlly(o, i, 'npc'));
+    const real = (list || []).slice(0, 5);
+    for (let i = 0; i < 5; i++) {
+      const sl = SLOTS[i], r = real[i];
+      if (r) A.push(mkAlly({ n: String(r.n || 'Knight').slice(0, 14), lv: r.lv, look: r.look || botLook(i), role: i % 2 ? 'ranged' : 'melee', col: '#c4b5fd', hx: sl[0], hy: sl[1] }, i, 'ghost'));
+      else A.push(mkAlly({ n: '🤖 ' + BOTN[(i + S.seed) % BOTN.length], look: botLook(i + S.seed), role: i % 2 ? 'ranged' : 'melee', col: '#9eeeff', hx: sl[0], hy: sl[1] }, i, 'bot'));
+    }
+    return A;
+  }
+  function refreshGhosts(list) {
+    if (!S.on || !list) return;
+    let k = 0;
+    S.allies.forEach(a => { if (a.kind === 'npc') return; const r = list[k++]; if (r && (a.kind === 'bot' || a.n !== r.n)) { a.kind = 'ghost'; a.n = String(r.n || 'Knight').slice(0, 14); a.look = r.look || a.look; a.col = '#c4b5fd'; a.id = 'gh' + k + a.n; } });
+  }
+
+  /* ---------- drop ---------- */
+  const G0 = () => 5 + 2.5 * (PROF.lv || 1);
+  function drop(x, y, kind, amt, r) {
+    if (S.drops.length >= 48) { const i = S.drops.findIndex(d => d.kind === 'gold'); S.drops.splice(i >= 0 ? i : 0, 1); }
+    const a = rnd(0, TAU), sp = rnd(26, 56);
+    S.drops.push({ kind, amt: amt || 1, r: r || 0, x: clamp(x, BMIN + 8, BMAX - 8), y: clamp(y, BMIN + 8, BMAX - 8), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, z: 6, vz: rnd(72, 115), life: kind === 'chest' ? 24 : 20, ph: rnd(0, TAU) });
+  }
+  function mobDrops(m) {
+    const T = S.theme, x = m.x, y = m.y;
+    if (m === S.boss) {
+      for (let i = 0; i < 7; i++) drop(x, y, 'gold', Math.round(G0() * rnd(1.2, 1.8)));
+      for (let i = 0; i < 3; i++) drop(x, y, 'kr', 1, pick(T.kr));
+      for (let i = 0; i < 2; i++) drop(x, y, 'chest', 1, pick(T.ch));
+      if (T.shard) for (let i = 0; i < 2; i++) drop(x, y, 'shard', rInt(5, 8));
+      return;
+    }
+    const e = m.kind === 'elite', b = m.kind === 'bomber';
+    drop(x, y, 'gold', Math.max(1, Math.round(G0() * (e ? rnd(.6, 1) : b ? rnd(.4, .7) : rnd(.18, .32)))));
+    if (Math.random() < (e ? .2 : .08)) drop(x, y, 'potion', 1);
+    if (Math.random() < (e ? .15 : .03)) drop(x, y, 'kr', 1, T.kr[0]);
+    if (Math.random() < (e ? .08 : b ? .1 : .012)) { drop(x, y, 'chest', 1, e ? pick([1, 2]) : 1); addPop(x, y - 16, '🎁 CHEST!', '#ffd23c', 9); }
+  }
+  function lootTxt(d) { return d.kind === 'gold' ? `+${d.amt} 🪙` : d.kind === 'kr' ? `+1 Kristal ${KRN[d.r]}` : d.kind === 'chest' ? `🎁 ${CHN[d.r]} Chest!` : d.kind === 'shard' ? `+${d.amt} 💎` : '🧪 +35 HP'; }
+  function collect(d) {
+    const P = S.pl, L = S.loot;
+    if (d.kind === 'gold') { L.gold += d.amt; P.pts += 4; sfx('coin'); }
+    else if (d.kind === 'kr') { L.kr[d.r] = (L.kr[d.r] || 0) + 1; P.pts += 15; sfx('ok'); addRing(d.x, d.y, '#5ae2ff', 18, .28, 2); }
+    else if (d.kind === 'chest') { L.ch.push(d.r); P.pts += 35; sfx('box'); addRing(d.x, d.y, '#ffd23c', 28, .4, 2.8); }
+    else if (d.kind === 'shard') { L.shard += d.amt; P.pts += 20; sfx('ok'); }
+    else { P.hp = Math.min(100, P.hp + 35); sfx('ok'); addRing(d.x, d.y, '#62ec88', 18, .28, 2); }
+    L.n++; addPop(d.x, d.y - 12, lootTxt(d), d.kind === 'chest' ? '#ffd23c' : d.kind === 'kr' ? '#7ce8ff' : d.kind === 'potion' ? '#62ec88' : '#ffe27a', d.kind === 'chest' ? 10 : 8.5);
+  }
+
+  /* ---------- suara (pakai mesin SFX game) ---------- */
+  function sfx(k) { try { const A = window.LUMI_AUD; if (!A) return; const map = { coin: 'ding', ok: 'ok', box: 'win', hit: 'hit', swing: 'swing', sp: 'crit', boom: 'boom', horn: 'bell', bad: 'bad', win: 'win', lose: 'ko' }; A.sfx(map[k] || k); } catch (e) {} }
+
+  /* ---------- musuh & bos ---------- */
+  function spawnMob(kind) {
+    if (S.mobs.length >= 24) return;
+    const g = pick(GATES); g.open = 1.2; const e = kind === 'elite', b = kind === 'bomber', hp = b ? 2.5 : e ? 8 : 3;
+    const m = { kind, x: g.x + rnd(-16, 16), y: g.y + rnd(-16, 16), dir: 0, walk: rnd(0, 4), hp, maxHp: hp, spd: b ? 56 : e ? 28 : 38, r: e ? 12 : 9, flash: 0, atkCd: .6, def: mobDef(e ? 'elite' : 'normal') };
+    S.mobs.push(m);
+  }
+  function spawnBoss() {
+    const T = S.theme; let name = T.boss.n, def = null, drg = T.boss.drg || null;
+    if (T.boss.zb) { const z = zoneRow(T.boss.zb); if (z) { name = z.boss[0]; def = { n: z.boss[0], wt: z.boss[1], cr: z.boss[2], k: 'b', lv: PROF.lv, z: z.id, sd: 3 }; } }
+    S.boss = { name, drg, def, x: CX, y: 120, dir: 0, walk: 0, r: 24, flash: 0, stunT: 0, shielded: false, shieldDone: false, atkCd: 2.6, moveT: 0, tx: CX, ty: CY - 70, hp: 1 };
+    S.mobs = S.mobs.slice(0, 5); sfx('horn'); S.shake = 5.5;
+    banner(`👹 BOSS: ${name.toUpperCase()}!`, 'Hindari zona merah & pecahkan perisainya di HP 50%!');
+    addChat(S.allies[0], '⚔️ Semua serang Bos!');
+  }
+  /* sisa HP bos global (0..1): damage server + damage lokal yang belum terkirim */
+  function bossFrac() { const mx = Math.max(1, S.gMax); return clamp(1 - (S.gDmg + (S.units - S.sent)) / mx, 0, 1); }
+
+  function spawnCrystal(shield, x, y) {
+    if (!shield && S.crystals.length >= 1) return;
+    const a = rnd(0, TAU), d = rnd(58, 108);
+    S.crystals.push({ x: x != null ? x : clamp(CX + Math.cos(a) * d, BMIN + 24, BMAX - 24), y: y != null ? y : clamp(CY + Math.sin(a) * d, BMIN + 24, BMAX - 24), shield, l: shield ? 999 : 25 });
+    if (!shield) hint('💠 Pecahan Core Crystal muncul! Dekati untuk Overdrive');
+  }
+  function nearest(x, y, mx) {
+    let best = null, bd = mx || 999;
+    if (S.boss && S.boss.hp > 0) { const d = dist(x, y, S.boss.x, S.boss.y) - S.boss.r; if (d < bd) { bd = d; best = S.boss; } }
+    for (const m of S.mobs) { if (m.hp <= 0) continue; const d = dist(x, y, m.x, m.y) - m.r; if (d < bd) { bd = d; best = m; } }
+    return best;
+  }
+  function hurt(t, raw, byPl, col, ally) {
+    if (!t || t.hp <= 0) return;
+    let d = raw * (S.odT > 0 && byPl ? 1.5 : 1);
+    if (t === S.boss) { if (t.shielded) d *= .2; if (t.stunT > 0) d *= 1.5; }
+    d *= rnd(.92, 1.08);
+    t.flash = .12;
+    if (byPl) {
+      S.pl.dmg += d; S.pl.pts += Math.max(1, Math.round(d * 2));
+      S.units += t === S.boss ? d : d * .2;
+      addPop(t.x + rnd(-8, 8), t.y - 14, Math.max(1, Math.round(d * 100)), S.odT > 0 ? '#ffd23c' : col, t === S.boss ? 10 : 8.5);
+    } else if (ally) ally.dmg += d;
+    for (let i = 0; i < 3; i++) { const a = rnd(0, TAU); addFx({ x: t.x, y: t.y - 6, vx: Math.cos(a) * rnd(24, 65), vy: Math.sin(a) * rnd(24, 65), l: .24, c: i % 2 ? col : '#fff' }); }
+    if (t === S.boss) return; // HP bos = global
+    t.hp -= d;
+    if (t.hp <= 0) {
+      t.hp = 0; addRing(t.x, t.y, col, 18, .32, 2.5); mobDrops(t);
+      if (byPl) { S.pl.kills++; S.pl.pts += t.kind === 'elite' ? 25 : 12; if (t.kind === 'bomber') { addPop(t.x, t.y - 22, '💣 CEGAT!', '#ff9f43', 10); drop(t.x, t.y, 'gold', Math.round(G0() * .6)); } }
+      else if (ally) ally.kills++;
+    }
+  }
+  function charge(n) {
+    const was = S.pl.hits >= 10; S.pl.hits = Math.min(10, S.pl.hits + n);
+    if (!was && S.pl.hits >= 10) { S.pl.autoSpT = 1.2; addRing(S.pl.x, S.pl.y - 10, '#ffd23c', 26, .34, 2.8); addPop(S.pl.x, S.pl.y - 24, '⚡ SPECIAL!', '#ffd23c', 10); }
+    atkUI();
+  }
+  function attack(manual) {
+    const P = S.pl; if (!S.live || S.quiz || P.stunT > 0) return;
+    if (P.hits >= 10) { special(); return; }
+    if (P.atkCd > 0) return;
+    const w = S.wpn, t = nearest(P.x, P.y, w.rng + (manual ? 22 : 6));
+    if (!manual && !t) return;
+    P.atkCd = w.cd * (S.odT > 0 ? .8 : 1);
+    const a = t ? Math.atan2(t.y - P.y, t.x - P.x) : P.aim; P.aim = a; P.dir = dirOf(a);
+    sfx('swing');
+    if (w.ranged) S.proj.push({ pl: 1, x: P.x, y: P.y - 10, vx: Math.cos(a) * 235, vy: Math.sin(a) * 235, d: w.d, col: S.wcol, r: 4, life: .72 });
+    else {
+      addSlash(P.x + Math.cos(a) * 14, P.y - 8 + Math.sin(a) * 14, a, w.rng * .65, S.odT > 0 ? '#ffd23c' : S.wcol, 5.5, .16);
+      let any = false; const L = S.boss && S.boss.hp > 0 ? [S.boss, ...S.mobs] : S.mobs;
+      for (const e of L) { if (e.hp > 0 && dist(P.x, P.y, e.x, e.y) - e.r <= w.rng) { hurt(e, w.d, true, S.wcol); any = true; } }
+      if (any) { sfx('hit'); charge(1); }
+    }
+  }
+  function special() {
+    const P = S.pl, w = S.wpn; P.hits = 0; P.atkCd = .45; sfx('sp'); S.shake = 4.5; S.flash = .14; S.flashC = '#d8f6ff';
+    addPop(P.x, P.y - 26, `⚡ ${S.spName.toUpperCase()}!`, '#ffd23c', 11); atkUI();
+    const L = S.boss && S.boss.hp > 0 ? [S.boss, ...S.mobs] : S.mobs, dm = w.d * 3.8;
+    const near = nearest(P.x, P.y, 175), tx = near ? near.x : P.x + Math.cos(P.aim) * 58, ty = near ? near.y : P.y + Math.sin(P.aim) * 58;
+    const hit = (cx, cy, rad, col) => { addRing(cx, cy, col, rad, .4, 3.2); for (const e of L) if (e.hp > 0 && dist(cx, cy, e.x, e.y) <= rad + e.r) hurt(e, dm, true, col); };
+    const sp = w.sp;
+    if (sp === 'dash') { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; addSlash(tx + Math.cos(a) * 16, ty + Math.sin(a) * 16, a, 28, i % 2 ? '#5ae2ff' : '#c084fc', 6, .26); } addBolt(P.x, P.y - 10, tx, ty - 10, '#5ae2ff', .24, 2.6); hit(tx, ty, 78, '#5ae2ff'); }
+    else if (sp === 'nova') { P.hp = Math.min(100, P.hp + 25); addPop(P.x, P.y - 14, '💚 +25', '#62ec88', 9); hit(P.x, P.y, 92, '#5ae2ff'); addRing(P.x, P.y, '#ffd23c', 64, .34, 2.2); }
+    else if (sp === 'wave') { addSlash(P.x + Math.cos(P.aim) * 28, P.y + Math.sin(P.aim) * 28, P.aim, 58, '#ffd23c', 9, .3); hit(tx, ty, 82, '#ffd23c'); }
+    else if (sp === 'spears') { for (let i = 0; i < 5; i++) { const px = tx + rnd(-34, 34), py = ty + rnd(-34, 34); addBolt(px, py - 46, px, py, '#7ce8ff', .22, 2.2); } hit(tx, ty, 84, '#7ce8ff'); }
+    else if (sp === 'arrows') { for (let i = 0; i < 6; i++) { const px = tx + rnd(-38, 38), py = ty + rnd(-38, 38); addBolt(px - 10, py - 50, px, py, '#ffe85c', .22, 2); } hit(tx, ty, 90, '#ffe85c'); }
+    else if (sp === 'stars') { for (let i = 0; i < 5; i++) addRing(tx + rnd(-36, 36), ty + rnd(-36, 36), i % 2 ? '#5ae2ff' : '#ffd23c', 26, .34, 2.4); hit(tx, ty, 92, '#5ae2ff'); }
+    else { P.hp = Math.min(100, P.hp + 20); for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; addBolt(P.x, P.y - 8, tx + Math.cos(a) * 24, ty + Math.sin(a) * 24, '#62ec88', .24, 2.2); } hit(tx, ty, 88, '#62ec88'); }
+  }
+  const dirOf = a => Math.abs(Math.cos(a)) > Math.abs(Math.sin(a)) ? (Math.cos(a) < 0 ? 'left' : 'right') : (Math.sin(a) < 0 ? 'up' : 'down');
+
+  /* ---------- kuis Kristal Orb (soal Ujian Orb sesuai level Orb) ---------- */
+  function quiz(cr) {
+    if (S.quiz || !S.live) return;
+    let q = null; try { q = window.__oxT.gen(orbLv()); } catch (e) {}
+    if (!q) { const a = rInt(4, 9), b = rInt(4, 9); q = { q: `${a} × ${b} = ?`, opts: [String(a * b), String(a * b + a), String(a * b - b)], ans: 0, why: `${a} × ${b} = ${a * b}` }; }
+    S.quiz = { cr, q };
+    $('ivQH').textContent = cr.shield ? '🛡️ PECAHKAN SEGEL BOS!' : `💠 PECAHAN CORE CRYSTAL · Orb Lv ${orbLv()}`;
+    $('ivQT').textContent = q.q; $('ivQF').textContent = '';
+    $('ivQO').innerHTML = q.opts.map((o, i) => `<button class="ivQB" data-i="${i}">${o}</button>`).join('');
+    $('ivQO').querySelectorAll('button').forEach(b => b.onclick = () => quizAns(+b.dataset.i));
+    $('ivQ').classList.add('on');
+  }
+  function quizAns(i) {
+    const Q = S.quiz; if (!Q || Q.done) return; Q.done = 1;
+    const ok = i === Q.q.ans;
+    $('ivQO').querySelectorAll('button').forEach((b, j) => { b.disabled = true; if (j === Q.q.ans) b.classList.add('ok'); else if (j === i) b.classList.add('bad'); });
+    $('ivQF').innerHTML = ok ? `✔ Tepat! ${Q.q.why}` : `✖ Jawaban: <b>${Q.q.opts[Q.q.ans]}</b> — ${Q.q.why}`;
+    try { orbRecord(orbLv(), ok); } catch (e) {}
+    setTimeout(() => {
+      $('ivQ').classList.remove('on'); S.quiz = null;
+      if (!ok) { sfx('bad'); return; }
+      sfx('ok'); S.crystals = S.crystals.filter(c => c !== Q.cr); S.pl.crys++; S.pl.pts += 60;
+      S.fort = Math.min(100, S.fort + 8); S.pl.hits = 10; S.odT = 10; atkUI();
+      addRing(S.pl.x, S.pl.y, '#ffd23c', 42, .45, 3);
+      banner('👑 ORB OVERDRIVE!', 'Core Crystal +8% · Special penuh · Damage +50% (10 dtk)');
+      if (S.boss && S.boss.shielded && !S.crystals.some(c => c.shield)) { S.boss.shielded = false; S.boss.stunT = 4.2; sfx('boom'); S.shake = 5.5; banner('💥 PERISAI BOS HANCUR!', `${S.boss.name} STUN 4 dtk (+50% damage)!`); }
+    }, ok ? 900 : 1900);
+  }
+
+  /* ---------- online: lapor & klaim ---------- */
+  async function report(final) {
+    if (S.mode !== 'ev' || S.repBusy) return; S.repBusy = 1; const t1 = Date.now(), u = Math.round(S.units);
+    try {
+      const r = await llRpc('ll_inv_report', Object.assign(who(), { p_name: PROF.name || 'Knight', p_lv: PROF.lv || 1, p_look: PROF.look || {}, p_units: u, p_kills: S.pl.kills, p_loot: S.loot.n }));
+      if (r && r.ok) { applySt(r, t1); if (r.mine != null && r.mine > S.units) S.units = r.mine; S.sent = Math.max(S.sent, Math.min(S.units, r.mine != null ? r.mine : u)); S.gDmg = r.boss_dmg; S.gMax = r.boss_max; S.gN = r.n; S.gWon = !!r.won; S.top = r.top || S.top; refreshGhosts(r.allies); S.netOk = 1; }
+      else S.netOk = 0;
+    } catch (e) { S.netOk = 0; }
+    S.repBusy = 0;
+  }
+  async function claim() {
+    try { return await llRpc('ll_inv_claim', who()); } catch (e) { return null; }
+  }
+
+  /* ---------- mulai / selesai ---------- */
+  function begin(mode) {
+    const T = themeOf(now());
+    let f = null; try { f = mkFighter(llMyCfg(), 0); } catch (e) {}
+    const wt = (f && f.w && WPN[f.w.type]) ? f.w.type : 'pedang';
+    let spn = 'Special'; try { const k = skCur(wt); const row = (SKL[wt] || []).find(x => x[0] === k); spn = row ? row[1] : (SPN[wt] || spn); } catch (e) {}
+    Object.assign(S, {
+      on: true, mode, theme: T, seed: rInt(0, 7), t: 0, live: false, over: false, quiz: null, odT: 0, shake: 0, flash: 0, flashC: '#fff',
+      fort: 100, units: 0, sent: 0, gDmg: 0, gMax: UNIT_PER_PLAYER, gN: 1, gWon: false, top: [], netOk: 1, repT: 0,
+      phase: 0, spawnCd: .5, crT: 15, boss: null, mobs: [], crystals: [], drops: [], proj: [], hz: [], fx: [], rings: [], slashes: [], bolts: [], pops: [], chats: [],
+      wpn: WPN[wt], wt, wcol: { ganda: '#5ae2ff', pedang: '#ffd23c', perisai: '#62e0ff', tombak: '#7ce8ff', busur: '#ffe85c', buku: '#5ae2ff', tongkat: '#62ec88' }[wt], spName: spn,
+      pl: { x: CX, y: CY + 48, dir: 'down', walk: 0, hp: 100, stunT: 0, invT: 0, atkCd: 0, hits: 0, autoSpT: 0, kills: 0, dmg: 0, pts: 0, crys: 0, aim: -Math.PI / 2 },
+      pet: { id: (PROF.pet && LG.M && LG.M[PROF.pet]) ? PROF.pet : 'fox', x: CX - 18, y: CY + 52, cd: 0 },
+      loot: { gold: 0, kr: {}, ch: [], shard: 0, n: 0 }, auto: S.auto !== false, held: false, camX: null, camY: null, wonH: 0, killRep: 0, sec: -9, start: mode === 'ev' ? t0() : Date.now() + 3000
+    });
+    S.allies = buildAllies(mode === 'ev' && SV.st ? SV.st.allies : null);
+    if (mode === 'ev' && SV.st) { S.gDmg = SV.st.boss_dmg || 0; S.gMax = SV.st.boss_max || UNIT_PER_PLAYER; S.gN = SV.st.n || 1; }
+    build(); BGk = ''; for (const k in SPR) delete SPR[k];
+    $('ivOv').classList.remove('hide'); $('ivRes').classList.remove('on'); $('ivQ').classList.remove('on');
+    $('ivTag').textContent = mode === 'ev' ? `${T.ic} ${T.n}` : `🎯 LATIHAN · ${T.n}`;
+    try { closeSheet(); } catch (e) {}
+    atkUI(); fit();
+    if (mode === 'ev') { PROF.invJoin = dayKey(now()); try { saveP(); } catch (e) {} report(); }
+    if (!S.raf) { S.last = performance.now(); S.raf = requestAnimationFrame(loop); }
+  }
+  function leave() {
+    S.on = false; S.quiz = null; const o = $('ivOv'); if (o) o.classList.add('hide');
+    if (S.mode === 'ev' && !S.over) { report(); if (S.loot.n) { grant(null); S.loot = { gold: 0, kr: {}, ch: [], shard: 0, n: 0 }; } hint('⚔️ Kamu keluar dari invasi. Loot sudah disimpan. Masih bisa masuk lagi sebelum fase Bos.'); }
+  }
+  function grant(r) {
+    const P = PROF, L = S.loot, log = [];
+    P.coin += L.gold; if (L.gold) log.push(`🪙 +${fmt(L.gold)} gold (dipungut)`);
+    P.kr = P.kr || [0, 0, 0, 0, 0, 0];
+    for (const t in L.kr) { P.kr[t] = (P.kr[t] || 0) + L.kr[t]; log.push(`💠 +${L.kr[t]} Kristal ${KRN[t]}`); }
+    L.ch.forEach(c => { try { chAdd(c, P.lv, 'inv'); } catch (e) {} });
+    if (L.ch.length) log.push(`🎁 ${L.ch.map(c => CHN[c]).join(', ')} Chest → Bag`);
+    if (L.shard) { if (!P.ab) P.ab = { maxFl: 1, shards: 0, cps: [1], run: null, clears: 0, vanquished: 0, metBastion: 0 }; P.ab.shards = (P.ab.shards || 0) + L.shard; log.push(`💎 +${L.shard} Abyss Shard`); }
+    if (r) {
+      const xp = Math.round(15 * (10 + 4 * P.lv)); llAddExp(xp, log); log.splice(0, 0, `✨ +${fmt(xp)} EXP (peserta)`);
+      const pc = r.n ? r.rank / r.n : 1, rr = r.rank <= Math.max(1, Math.min(10, Math.floor(r.n * .1))) ? 4 : pc <= .5 ? 3 : 2;
+      try { chAdd(rr, P.lv, 'invrank'); } catch (e) {}
+      log.push(`🏅 Peringkat #${r.rank} dari ${r.n} → 🎁 ${CHN[rr]} Chest`);
+      if (r.won) { P.invBuff = Date.now() + 24 * 3600e3; log.push('✨ <b>Buff +10% EXP & Drop · 24 jam</b> aktif!'); }
+      if (r.rank <= 3) { P.invTitle = { t: '🏅 Penjaga Benteng', exp: Date.now() + 24 * 3600e3 }; log.push('🏅 Gelar <b>Penjaga Benteng</b> (24 jam)!'); }
+    }
+    try { saveP(); lobbyHud(); chBadge(); } catch (e) {}
+    return log;
+  }
+  async function finish(win) {
+    if (S.over) return; S.over = true; S.live = false;
+    sfx(win ? 'win' : 'lose');
+    const R = $('ivRes'), T = S.theme;
+    const head = `<div class="ivBig">${win ? '🏆✨' : '🌫️'}</div><div class="ivT1 ${win ? '' : 'bad'}">${win ? 'CORE CRYSTAL SELAMAT!' : 'MUSUH BERTAHAN…'}</div>`;
+    if (S.mode !== 'ev') {
+      R.innerHTML = `${head}<div class="ivBox">🎯 <b>Mode Latihan</b> — loot tidak disimpan.<br>Damage ${fmt(S.pl.dmg * 100)} · Kill ${S.pl.kills} · Kristal ${S.pl.crys} · Loot dipungut ${S.loot.n}</div>
+        <div class="ivRow"><button class="ivGo" id="ivAg">🔄 Latihan Lagi</button><button class="ivGo gh" id="ivBk">◀ Kembali</button></div>`;
+      R.classList.add('on'); $('ivAg').onclick = () => begin('prac'); $('ivBk').onclick = leave; return;
+    }
+    R.innerHTML = `${head}<div class="ivBox">⏳ Menghitung hasil global…</div>`; R.classList.add('on');
+    await report(true);
+    let r = await claim(); if (!r || !r.ok) { await new Promise(z => setTimeout(z, 1500)); r = await claim(); }
+    const won = r && r.ok ? !!r.won : win;
+    if (r && r.ok) PROF.invClaimed = dayKey(now());
+    const log = (r && r.ok && r.claimed) ? ['Hadiah malam ini sudah pernah diklaim.'] : grant(r && r.ok ? r : null);
+    const tops = (S.top || []).slice(0, 5).map((x, i) => `<div>${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${hesc(x.n)} <small>${fmt(x.u * 100)} dmg · ${x.k} kill</small></div>`).join('');
+    R.innerHTML = `<div class="ivBig">${won ? '🏆✨' : '🌫️'}</div><div class="ivT1 ${won ? '' : 'bad'}">${won ? 'BOS GLOBAL KALAH!' : 'BOS LOLOS MALAM INI'}</div>
+      <div class="ivT2">${T.ic} ${T.n} · ${S.gN} Knight ikut</div>
+      <div class="ivBox">${won ? '✨ Semua peserta mendapat <b>+10% EXP & Drop selama 24 jam</b>!' : 'Tidak ada buff kali ini. Besok jam 19.30 coba lagi bersama!'}</div>
+      <div class="ivBox l">${log.map(l => `<div>${l}</div>`).join('')}${r && r.ok ? '' : '<div style="color:#fda4af">⚠️ Server tidak tersambung — hanya loot yang dipungut yang disimpan.</div>'}</div>
+      ${tops ? `<div class="ivBox l"><b style="color:#ffd23c">🏆 Top Damage Global</b>${tops}</div>` : ''}
+      <div class="ivRow"><button class="ivGo" id="ivBk">✔ Selesai</button></div>`;
+    $('ivBk').onclick = leave;
+  }
+
+  /* ---------- loop ---------- */
+  const JOY = { on: false, id: null, dx: 0, dy: 0 }, KEYS = {};
+  function phaseAt(sec) { return sec < 0 ? 0 : sec < DUR.p1 ? 1 : sec < DUR.p1 + DUR.p2 ? 2 : sec < TOT ? 3 : 4; }
+  function step(dt) {
+    S.t += dt;
+    const sec = ((S.mode === 'ev' ? now() : Date.now()) - S.start) / 1000, ph = phaseAt(sec);
+    S.sec = sec;
+    if (S.over) { fxStep(dt); return; }
+    if (ph !== S.phase) {
+      S.phase = ph;
+      if (ph === 1) { S.live = true; banner('⚔️ WAVE 1', `${S.theme.n} menyerbu 4 pintu aula kastil!`); sfx('horn'); for (let i = 0; i < 5; i++) spawnMob('normal'); }
+      else if (ph === 2) { S.live = true; banner('🔥 WAVE 2: ELITE & BOM!', 'Cegat 💣 Pembawa Bom sebelum menyentuh Core Crystal!'); sfx('horn'); spawnMob('bomber'); spawnMob('elite'); addChat(S.allies[2], '⚠️ Awas Pembawa Bom!'); }
+      else if (ph === 3) { S.live = true; spawnBoss(); }
+      else if (ph === 4) { finish(false); return; }
+    }
+    if (S.mode === 'ev') {
+      S.repT -= dt; if (S.repT <= 0 && S.live) { S.repT = 5; report(); }
+      if (S.gWon && !S.wonH) { S.wonH = 1; const B = S.boss; if (B && B.hp > 0) { B.hp = 0; addRing(B.x, B.y, '#ffd23c', 48, .5, 3); mobDrops(B); sfx('boom'); } banner('🏆 BOS GLOBAL KALAH!', 'Cepat pungut loot-nya!'); setTimeout(() => finish(true), 3500); }
+    }
+    if (!S.live || S.quiz) { fxStep(dt); camStep(dt); return; }
+    S.shake *= Math.pow(.002, dt); S.flash = Math.max(0, S.flash - dt); S.odT = Math.max(0, S.odT - dt);
+    const P = S.pl; P.atkCd = Math.max(0, P.atkCd - dt); P.invT = Math.max(0, P.invT - dt);
+    if (P.stunT > 0) {
+      const help = S.allies.find(a => dist(a.x, a.y, P.x, P.y) < 34);
+      P.stunT = Math.max(0, P.stunT - dt * (help ? 2.5 : 1));
+      if (!P.stunT) { P.hp = 100; P.invT = 2; addRing(P.x, P.y, '#62ec88', 24, .35, 2.5); addPop(P.x, P.y - 20, help ? '🤝 BANGKIT!' : '✨ BANGKIT!', '#62ec88', 9.5); }
+    } else {
+      let mx = JOY.dx, my = JOY.dy;
+      if (KEYS.KeyA || KEYS.ArrowLeft) mx -= 1; if (KEYS.KeyD || KEYS.ArrowRight) mx += 1; if (KEYS.KeyW || KEYS.ArrowUp) my -= 1; if (KEYS.KeyS || KEYS.ArrowDown) my += 1;
+      const ml = Math.hypot(mx, my);
+      if (ml > .08) { const nx = mx / Math.max(1, ml), ny = my / Math.max(1, ml), sp = 112 * (S.odT > 0 ? 1.15 : 1); P.x = clamp(P.x + nx * sp * dt, BMIN, BMAX); P.y = clamp(P.y + ny * sp * dt, BMIN, BMAX); P.walk += dt * 9; P.aim = Math.atan2(ny, nx); P.dir = dirOf(P.aim); }
+      else P.walk = 0;
+      if (P.hits >= 10 && S.auto) { P.autoSpT -= dt; if (P.autoSpT <= 0 && nearest(P.x, P.y, 165)) special(); }
+      else if (S.held || S.auto) attack(S.held);
+    }
+    // pet
+    const pt = S.pet; pt.x += (P.x - 18 - pt.x) * Math.min(1, dt * 6); pt.y += (P.y + 8 - pt.y) * Math.min(1, dt * 6); pt.cd = Math.max(0, pt.cd - dt);
+    if (pt.cd <= 0 && P.stunT <= 0) { const n = nearest(pt.x, pt.y, 95); if (n) { pt.cd = 1.25; const d = Math.max(1, dist(pt.x, pt.y, n.x, n.y)); S.proj.push({ pl: 1, pet: 1, x: pt.x, y: pt.y - 6, vx: (n.x - pt.x) / d * 180, vy: (n.y - pt.y) / d * 180, d: .5, col: '#ff7a2a', r: 3, life: .65 }); } }
+    allyStep(dt);
+    // spawn
+    if (S.phase < 3) {
+      S.spawnCd -= dt;
+      if (S.spawnCd <= 0) { S.spawnCd = S.phase === 1 ? 1.7 : 1.45; if (S.phase === 1) { spawnMob('normal'); if (Math.random() < .35) spawnMob('normal'); } else { const r = Math.random(); spawnMob(r < .24 ? 'bomber' : r < .52 ? 'elite' : 'normal'); } }
+      S.crT -= dt; if (S.crT <= 0) { S.crT = 24; spawnCrystal(false); }
+    }
+    // mobs
+    for (const m of S.mobs) {
+      if (m.hp <= 0) continue; m.flash = Math.max(0, m.flash - dt); m.atkCd = Math.max(0, m.atkCd - dt);
+      const dP = dist(m.x, m.y, P.x, P.y), chase = m.kind !== 'bomber' && P.stunT <= 0 && dP < 62;
+      const tx = chase ? P.x : CX, ty = chase ? P.y : CY, dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy) || 1;
+      m.x += dx / d * m.spd * dt; m.y += dy / d * m.spd * dt; m.walk += dt * (m.spd / 7.5); m.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 2 : 3) : (dy < 0 ? 1 : 0);
+      if (chase && d < m.r + 12 && m.atkCd <= 0 && P.invT <= 0) { m.atkCd = 1.05; const dm = m.kind === 'elite' ? 11 : 6; P.hp = Math.max(0, P.hp - dm); S.shake = Math.max(S.shake, 2.2); addPop(P.x, P.y - 18, `-${dm}`, '#ff6b6b', 9); if (P.hp <= 0) { P.stunT = 5; sfx('bad'); hint('💫 Pingsan 5 dtk — teman di dekatmu mempercepat bangkit!'); } }
+      if (dist(m.x, m.y, CX, CY) < 22) {
+        const fd = m.kind === 'bomber' ? 5 : m.kind === 'elite' ? 3 : 1.5; S.fort = Math.max(0, S.fort - fd); m.hp = 0; m.gone = 1;
+        sfx('boom'); S.shake = Math.max(S.shake, 4); addRing(CX, CY, '#ff5a5a', 32, .35, 3); addPop(CX, CY - 60, `-${fd}% CORE!`, '#ff6b6b', 10);
+        if (S.fort <= 0) { S.fort = 40; S.units *= .9; S.mobs.forEach(x => { x.hp = 0; x.gone = 1; }); banner('💔 CORE CRYSTAL RETAK!', 'Para Knight memulihkan Core (40%). Skormu −10%.'); }
+      }
+    }
+    S.mobs = S.mobs.filter(m => m.hp > 0);
+    // boss
+    const B = S.boss;
+    if (B && B.hp > 0) {
+      const fr = bossFrac(); B.hp = fr;
+      if (!B.shieldDone && fr <= .5 && fr > 0) { B.shieldDone = true; B.shielded = true; S.crystals = []; spawnCrystal(true, CX - 95, CY - 55); spawnCrystal(true, CX + 95, CY - 55); spawnCrystal(true, CX, CY + 98); drop(B.x, B.y, 'gold', Math.round(G0())); sfx('horn'); banner('🛡️ PERISAI BOS AKTIF!', 'Pecahkan 3 Segel (soal) agar Bos STUN!'); }
+      if (fr <= 0) {
+        if (S.mode === 'ev') { B.hp = .0001; if (!S.killRep) { S.killRep = 1; S.repT = 0; } }
+        else { B.hp = 0; addRing(B.x, B.y, '#ffd23c', 48, .5, 3); mobDrops(B); banner('🏆 BOS KALAH!', 'Pungut loot-nya!'); setTimeout(() => finish(true), 3500); }
+      }
+      B.flash = Math.max(0, B.flash - dt);
+      if (B.stunT > 0) B.stunT = Math.max(0, B.stunT - dt);
+      else {
+        B.moveT -= dt; if (B.moveT <= 0) { B.moveT = 3.2; const a = rnd(0, TAU); B.tx = clamp(CX + Math.cos(a) * 90, BMIN + 36, BMAX - 36); B.ty = clamp(CY + Math.sin(a) * 90, BMIN + 36, BMAX - 36); }
+        const db = dist(B.x, B.y, B.tx, B.ty); if (db > 4) { const bx = B.tx - B.x, by = B.ty - B.y; B.x += bx / db * 32 * dt; B.y += by / db * 32 * dt; B.walk += dt * 5; B.dir = Math.abs(bx) > Math.abs(by) ? (bx < 0 ? 2 : 3) : (by < 0 ? 1 : 0); } else B.walk = 0;
+        B.atkCd -= dt; if (B.atkCd <= 0) { B.atkCd = B.shielded ? 3.2 : 2.8; S.hz.push({ x: P.x, y: P.y, r: 34, t: 0, dur: 1.65 }); S.hz.push({ x: clamp(B.x + rnd(-75, 75), BMIN + 20, BMAX - 20), y: clamp(B.y + rnd(-75, 75), BMIN + 20, BMAX - 20), r: 36, t: 0, dur: 1.65 }); if (!B.shielded) S.hz.push({ x: CX + rnd(-55, 55), y: CY + rnd(-55, 55), r: 32, t: 0, dur: 1.65 }); }
+      }
+    }
+    for (const h of S.hz) { h.t += dt; if (h.t >= h.dur) { h.done = 1; sfx('boom'); S.shake = Math.max(S.shake, 3.8); addRing(h.x, h.y, '#ff4d4d', h.r + 6, .32, 3); if (P.stunT <= 0 && P.invT <= 0 && dist(P.x, P.y, h.x, h.y) <= h.r) { P.hp = Math.max(0, P.hp - 22); addPop(P.x, P.y - 20, '-22 AWAS!', '#ff6b6b', 10); if (P.hp <= 0) { P.stunT = 5; sfx('bad'); } } } }
+    S.hz = S.hz.filter(h => !h.done);
+    // projectiles
+    for (const p of S.proj) {
+      p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      const L = S.boss && S.boss.hp > 0 ? [S.boss, ...S.mobs] : S.mobs;
+      for (const e of L) if (e.hp > 0 && dist(p.x, p.y, e.x, e.y) <= e.r + p.r + 3) { p.dead = 1; hurt(e, p.d, !!p.pl, p.col, p.ally); if (p.pl && !p.pet) charge(1); break; }
+    }
+    S.proj = S.proj.filter(p => !p.dead && p.life > 0);
+    // crystals
+    let nearCr = null; for (const c of S.crystals) { c.l -= dt; if (dist(P.x, P.y, c.x, c.y) < 38) nearCr = c; } S.crystals = S.crystals.filter(c => c.l > 0);
+    const bc = $('ivCr'); if (nearCr && P.stunT <= 0) { bc.classList.add('on'); bc.onclick = () => quiz(nearCr); } else bc.classList.remove('on');
+    // drops (pemain & teman bayangan berebut)
+    for (const d of S.drops) {
+      d.life -= dt;
+      if (d.z > 0 || d.vz !== 0) { d.x = clamp(d.x + d.vx * dt, BMIN + 8, BMAX - 8); d.y = clamp(d.y + d.vy * dt, BMIN + 8, BMAX - 8); d.z += d.vz * dt; d.vz -= 290 * dt; if (d.z <= 0) { d.z = 0; if (Math.abs(d.vz) > 30) { d.vz = -d.vz * .35; d.vx *= .45; d.vy *= .45; } else { d.vz = 0; d.vx = 0; d.vy = 0; } } }
+      if (!d.got && P.stunT <= 0 && d.z < 7 && dist(P.x, P.y, d.x, d.y) < 22) { d.got = 1; collect(d); }
+    }
+    S.drops = S.drops.filter(d => !d.got && d.life > 0);
+    GATES.forEach(gt => { if (gt.open > 0) gt.open -= dt; });
+    fxStep(dt); camStep(dt);
+  }
+  function camStep(dt) { const P = S.pl; S.camX = S.camX == null ? P.x : S.camX + (clamp(P.x, VW / 2 - 10, W - VW / 2 + 10) - S.camX) * Math.min(1, dt * 7); S.camY = S.camY == null ? P.y : S.camY + (clamp(P.y, VH / 2 - 112, H - VH / 2 + 150) - S.camY) * Math.min(1, dt * 7); }
+  function fxStep(dt) {
+    for (const k of ['slashes', 'rings', 'bolts']) { S[k].forEach(o => o.l -= dt); S[k] = S[k].filter(o => o.l > 0); }
+    S.fx.forEach(p => { p.l -= dt; p.x += p.vx * dt; p.y += p.vy * dt; }); S.fx = S.fx.filter(p => p.l > 0);
+    S.pops.forEach(p => { p.l -= dt; p.y -= 18 * dt; }); S.pops = S.pops.filter(p => p.l > 0);
+    S.chats.forEach(c => c.l -= dt); S.chats = S.chats.filter(c => c.l > 0);
+  }
+  function allyStep(dt) {
+    const P = S.pl;
+    for (const a of S.allies) {
+      a.atkCd = Math.max(0, a.atkCd - dt); a.spCd = Math.max(0, a.spCd - dt); a.pickT -= dt;
+      let dx = 0, dy = 0;
+      for (const h of S.hz) { const d = dist(a.x, a.y, h.x, h.y); if (d < h.r + 18) { const an = Math.atan2(a.y - h.y, a.x - h.x); dx += Math.cos(an); dy += Math.sin(an); } }
+      if (dx || dy) { const l = Math.hypot(dx, dy) || 1; a.x = clamp(a.x + dx / l * 86 * dt, BMIN, BMAX); a.y = clamp(a.y + dy / l * 86 * dt, BMIN, BMAX); a.walk += dt * 8; continue; }
+      // teman bayangan & bot ikut berebut drop
+      if (a.kind !== 'npc') {
+        if (!a.goD && a.pickT <= 0) {
+          a.pickT = rnd(.6, 1.6); const foe = nearest(a.x, a.y, 70);
+          if (!foe || Math.random() < .45) { let best = null, bd = 160; for (const d of S.drops) { if (d.z > 6 || d.claim) continue; const dd = dist(a.x, a.y, d.x, d.y); if (dd < bd) { bd = dd; best = d; } } if (best) { a.goD = best; best.claim = a; } }
+        }
+        const d = a.goD;
+        if (d) {
+          if (d.got || d.life <= 0) { a.goD = null; }
+          else {
+            const dd = dist(a.x, a.y, d.x, d.y), sp = a.spd * (d.kind === 'chest' ? .72 : 1);
+            if (dd < 12) { d.got = 1; a.goD = null; addPop(d.x, d.y - 12, `${a.n.replace('🤖 ', '')} ${lootTxt(d)}`, '#c4b5fd', 8); }
+            else { const an = Math.atan2(d.y - a.y, d.x - a.x); a.x += Math.cos(an) * sp * dt; a.y += Math.sin(an) * sp * dt; a.walk += dt * 9; a.dir = dirOf(an); }
+            continue;
+          }
+        }
+      }
+      const bomber = S.mobs.find(m => m.hp > 0 && m.kind === 'bomber');
+      const t = (bomber && dist(a.x, a.y, bomber.x, bomber.y) < 160) ? bomber : nearest(a.x, a.y, 210);
+      if (t) {
+        const d = dist(a.x, a.y, t.x, t.y) - t.r, want = a.role === 'ranged' ? 92 : 24, an = Math.atan2(t.y - a.y, t.x - a.x); a.dir = dirOf(an);
+        if (d > want) { a.x = clamp(a.x + Math.cos(an) * 78 * dt, BMIN, BMAX); a.y = clamp(a.y + Math.sin(an) * 78 * dt, BMIN, BMAX); a.walk += dt * 8; }
+        else {
+          a.walk = 0;
+          if (a.spCd <= 0) { a.spCd = rnd(9, 13); addRing(t.x, t.y, a.col, 42, .36, 2.5); addSlash(t.x, t.y - 6, an, 30, a.col, 5.5, .22); hurt(t, 1.4, false, a.col, a); if (Math.random() < .5) addChat(a, a.kind === 'npc' ? pick(['⚔️ Demi Orb!', '🛡️ Jaga Benteng!']) : pick(['⚡ Special!', '🔥 Gas!', '💪 Tahan!'])); }
+          else if (a.atkCd <= 0) { a.atkCd = a.role === 'ranged' ? .68 : .56; if (a.role === 'ranged') S.proj.push({ ally: a, x: a.x, y: a.y - 10, vx: Math.cos(an) * 205, vy: Math.sin(an) * 205, d: .5, col: a.col, r: 3.5, life: .72 }); else { addSlash(a.x + Math.cos(an) * 14, a.y - 8 + Math.sin(an) * 14, an, 22, a.col, 4, .14); hurt(t, .55, false, a.col, a); } }
+        }
+      } else { const dh = dist(a.x, a.y, a.hx, a.hy); if (dh > 6) { a.x += (a.hx - a.x) / dh * 62 * dt; a.y += (a.hy - a.y) / dh * 62 * dt; a.walk += dt * 6; } else a.walk = 0; }
+    }
+  }
+
+  /* ---------- gambar ---------- */
+  /* ---------- Aula dalam Orb Knight Castle ---------- */
+  const PILLARS = [[150, 150], [410, 150], [150, 410], [410, 410], [196, 280], [364, 280], [280, 196], [280, 364]].slice(0, 4);
+  const TORCH = [[118, 40], [218, 40], [342, 40], [442, 40], [40, 150], [40, 410], [520, 150], [520, 410], [118, 520], [442, 520]];
+  function bg() {
+    const k = S.theme.n; if (BG && BGk === k) return BG; BGk = k;
+    const c = BG || document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); BG = c;
+    const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+    let sd = 11; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    // lantai marmer
+    R(0, 0, W, H, '#2a2440');
+    for (let y = 40; y < H - 40; y += 20) for (let x = 40; x < W - 40; x += 20) {
+      const v = ((x + y) / 20) % 2; R(x, y, 20, 20, v ? '#b8b0cc' : '#a69ebd'); R(x, y, 20, 1, 'rgba(255,255,255,.18)'); R(x, y, 1, 20, 'rgba(255,255,255,.12)');
+      if (r() < .25) { g.strokeStyle = 'rgba(120,110,150,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + r() * 20, y); g.lineTo(x + r() * 20, y + 20); g.stroke(); }
+    }
+    // karpet merah dari 4 pintu ke dais
+    const carpet = (x, y, w, h) => { R(x - 2, y - 2, w + 4, h + 4, '#d9a62a'); R(x, y, w, h, '#a8222e'); R(x + 3, y + 3, w - 6, h - 6, '#c22f3a'); for (let i = 0; i < (w > h ? w : h); i += 18) { if (w > h) R(x + i + 6, y + h / 2 - 2, 6, 4, '#e8c05a'); else R(x + w / 2 - 2, y + i + 6, 4, 6, '#e8c05a'); } };
+    carpet(CX - 22, 40, 44, CY - 40 - 40); carpet(CX - 22, CY + 40, 44, H - 40 - CY - 40); carpet(40, CY - 22, CX - 40 - 40, 44); carpet(CX + 40, CY - 22, W - 40 - CX - 40, 44);
+    // dais pusat
+    g.fillStyle = '#5a5276'; g.beginPath(); g.arc(CX, CY, 50, 0, TAU); g.fill();
+    g.fillStyle = '#7a7298'; g.beginPath(); g.arc(CX, CY, 44, 0, TAU); g.fill();
+    g.strokeStyle = '#ffd23c'; g.lineWidth = 2; g.beginPath(); g.arc(CX, CY, 40, 0, TAU); g.stroke();
+    g.strokeStyle = 'rgba(255,210,60,.55)'; g.lineWidth = 1; g.beginPath(); g.arc(CX, CY, 33, 0, TAU); g.stroke();
+    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; R(CX + Math.cos(a) * 36.5 - 1.5, CY + Math.sin(a) * 36.5 - 1.5, 3, 3, i % 3 ? '#9fd4ff' : '#ffd23c'); }
+    // dinding (atas lebih tinggi: tampak muka tembok)
+    const brick = (x, y, w, h, top) => { R(x, y, w, h, '#3a3456'); for (let yy = y; yy < y + h; yy += 8) for (let xx = x + ((yy / 8) % 2 ? 0 : 6); xx < x + w; xx += 12) R(xx, yy, 11, 7, top ? '#4e4772' : '#463f68'); };
+    brick(0, 0, W, 40, 1); brick(0, H - 40, W, 40); brick(0, 40, 40, H - 80); brick(W - 40, 40, 40, H - 80);
+    R(0, 38, W, 3, '#1c1830'); R(0, H - 41, W, 3, '#1c1830'); R(38, 40, 3, H - 80, '#1c1830'); R(W - 41, 40, 3, H - 80, '#1c1830');
+    // jendela kaca patri di dinding atas
+    [[64], [168], [392], [496]].forEach(([x]) => { R(x - 11, 4, 22, 30, '#1c1830'); g.fillStyle = '#1c1830'; g.beginPath(); g.arc(x, 8, 11, Math.PI, 0); g.fill();
+      const cols = ['#5ae2ff', '#ffd23c', '#b46cff', '#62ec88'];
+      for (let yy = 0; yy < 3; yy++) for (let xx = 0; xx < 2; xx++) R(x - 8 + xx * 8, 8 + yy * 8, 7, 7, cols[(xx + yy + x) % 4]);
+      g.fillStyle = cols[x % 4]; g.beginPath(); g.arc(x, 8, 8, Math.PI, 0); g.fill(); R(x - 1, 2, 2, 30, '#1c1830'); });
+    // spanduk Orb Knight (warna tema)
+    const tc = S.theme.tint;
+    [[236], [324]].forEach(([x]) => { R(x - 9, 2, 18, 30, tc); R(x - 9, 2, 18, 3, '#ffd23c'); g.fillStyle = tc; g.beginPath(); g.moveTo(x - 9, 32); g.lineTo(x, 38); g.lineTo(x + 9, 32); g.fill(); g.fillStyle = '#ffd23c'; g.beginPath(); g.arc(x, 16, 4.5, 0, TAU); g.fill(); g.fillStyle = '#9fd4ff'; g.beginPath(); g.arc(x, 16, 2.5, 0, TAU); g.fill(); });
+    // 4 pintu kayu besar
+    const door = (x, y, w, h) => { R(x - 3, y - 3, w + 6, h + 6, '#8a84ac'); R(x, y, w, h, '#5a3a20'); R(x + w / 2 - 1, y, 2, h, '#2a1a10'); for (let i = 4; i < (w > h ? h : w) - 2; i += 6) { if (w > h) { R(x + 2, y + i, w - 4, 1, '#3e2614'); } else { R(x + i, y + 2, 1, h - 4, '#3e2614'); } } R(x + w / 2 - 5, y + h / 2 - 1, 3, 3, '#ffd23c'); R(x + w / 2 + 2, y + h / 2 - 1, 3, 3, '#ffd23c'); };
+    door(CX - 24, 6, 48, 32); door(CX - 24, H - 38, 48, 32); door(6, CY - 24, 32, 48); door(W - 38, CY - 24, 32, 48);
+    // dudukan obor
+    TORCH.forEach(([x, y]) => { R(x - 2, y - 6, 4, 8, '#3a2a18'); R(x - 3, y - 7, 6, 2, '#8a84ac'); });
+    // alas pilar
+    PILLARS.forEach(([x, y]) => { g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x, y + 4, 16, 6, 0, 0, TAU); g.fill(); R(x - 13, y - 4, 26, 8, '#6a6290'); R(x - 13, y - 4, 26, 2, '#8e86b4'); });
+    return c;
+  }
+  function drawPillar(x, y) { const g = ctx, R = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(a, b, w, h); }; R(x - 10, y - 56, 20, 54, '#8e86b4'); R(x - 10, y - 56, 5, 54, '#a9a2cc'); R(x + 5, y - 56, 5, 54, '#6e6696'); for (let i = 0; i < 4; i++) R(x - 10, y - 50 + i * 13, 20, 1, '#5e5784'); R(x - 13, y - 62, 26, 7, '#a9a2cc'); R(x - 13, y - 56, 26, 2, '#5e5784'); R(x - 6, y - 60, 12, 2, '#ffd23c'); }
+  function drawTorches() { const g = ctx, t = S.t; TORCH.forEach(([x, y], i) => { const f = Math.sin(t * 12 + i) * 1.5, gr = g.createRadialGradient(x, y - 9, 1, x, y - 9, 26); gr.addColorStop(0, 'rgba(255,190,90,.55)'); gr.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y - 9, 26, 0, TAU); g.fill(); g.fillStyle = '#ff8a2a'; g.fillRect(x - 2.5, y - 12 + f * .3, 5, 6); g.fillStyle = '#ffe27a'; g.fillRect(x - 1.5, y - 10 + f * .3, 3, 3); }); }
+  /* Core Crystal = Knowledge Orb asli (gaya Orb di kota, ×2) */
+  function drawCore() {
+    const g = ctx, t = S.t, x = CX, y = CY + 6, s = 2, hp = S.fort / 100, hurt = hp < .35, f = Math.round(Math.sin(t * 2) * 2), cy = y - 32 * s + f * s;
+    const R = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(x + a * s, y + b * s, w * s, h * s); };
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y + 2, 12 * s, 3 * s, 0, 0, TAU); g.fill();
+    R(-13, -4, 26, 5, '#4a4e60'); R(-9, -16, 18, 13, '#6a6f84'); R(-11, -18, 22, 3, '#9aa0b8'); R(-9, -13, 2, 10, '#565a70');
+    g.fillStyle = `rgba(${hurt ? '255,110,110' : '180,140,255'},${.6 + .4 * Math.sin(t * 3)})`; g.fillRect(x - 1 * s, y - 12 * s, 2 * s, 6 * s); g.fillRect(x - 4 * s, y - 9 * s, 8 * s, 1 * s);
+    const c0 = hurt ? '255,150,150' : '210,245,255', c1 = hurt ? '255,90,90' : (S.odT > 0 ? '255,210,60' : '120,180,255');
+    const gr = g.createRadialGradient(x, cy, 1, x, cy, 24 * s); gr.addColorStop(0, `rgba(${c0},.95)`); gr.addColorStop(.45, `rgba(${c1},.38)`); gr.addColorStop(1, `rgba(${c1},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, cy, 24 * s, 0, TAU); g.fill();
+    const b0 = hurt ? '#a82a3a' : '#2a4aa8', b1 = hurt ? '#e84a5a' : '#4a8ae8', b2 = hurt ? '#ffb4b4' : '#9fd4ff';
+    g.fillStyle = b0; g.beginPath(); g.arc(x, cy, 10 * s, 0, TAU); g.fill(); g.fillStyle = b1; g.beginPath(); g.arc(x - .5 * s, cy - .5 * s, 8.5 * s, 0, TAU); g.fill(); g.fillStyle = b2; g.beginPath(); g.arc(x - 3 * s, cy - 3 * s, 4 * s, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.fillRect(x - 6 * s, cy - 7 * s, 3 * s, 3 * s);
+    if (hp < .7) { g.strokeStyle = 'rgba(30,10,30,.85)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x - 2, cy - 18); g.lineTo(x + 3, cy - 8); g.lineTo(x - 2, cy); g.lineTo(x + 5, cy + 10); if (hp < .4) { g.moveTo(x + 3, cy - 8); g.lineTo(x + 12, cy - 4); g.moveTo(x - 2, cy); g.lineTo(x - 12, cy + 5); } g.stroke(); }
+    g.strokeStyle = 'rgba(255,226,122,.85)'; g.lineWidth = 1.4; g.beginPath(); g.ellipse(x, cy, 16 * s, 4.5 * s, Math.sin(t * .8) * .35, 0, TAU); g.stroke();
+    for (let k = 0; k < 7; k++) { const a = t * 1.4 + k * .9; g.fillStyle = k % 2 ? '#fff6b0' : '#c8e8ff'; g.fillRect(Math.round(x + Math.cos(a) * 18 * s), Math.round(cy + Math.sin(a) * 9 * s - 3), 3, 3); }
+    g.font = "700 8px 'Pixelify Sans',sans-serif"; g.textAlign = 'center'; g.strokeStyle = '#24123a'; g.lineWidth = 2.4; g.strokeText('💠 Core Crystal', x, cy - 26 * s); g.fillStyle = hurt ? '#ffb4b4' : '#c8e8ff'; g.fillText('💠 Core Crystal', x, cy - 26 * s);
+  }
+  function drawChar(key, look, x, y, dir, walk, sc, label, lc, me) {
+    const g = ctx, sp = sprKid(key, look, dir, Math.floor(walk));
+    g.fillStyle = 'rgba(0,0,0,.42)'; g.beginPath(); g.ellipse(x, y + 1, 7 * sc, 2.5 * sc, 0, 0, TAU); g.fill();
+    if (me && S.odT > 0) { g.strokeStyle = '#ffd23c'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(x, y + 1, 13, 5, 0, 0, TAU); g.stroke(); }
+    if (sp) g.drawImage(sp, Math.round(x - 8 * sc), Math.round(y - 25 * sc), Math.round(16 * sc), Math.round(28 * sc));
+    else { g.fillStyle = lc; g.fillRect(x - 5 * sc, y - 22 * sc, 10 * sc, 20 * sc); }
+    if (label) { g.font = '800 7.5px system-ui,sans-serif'; g.textAlign = 'center'; g.lineWidth = 2.4; g.strokeStyle = '#0a0618'; g.strokeText(label, x, y - 28 * sc); g.fillStyle = lc; g.fillText(label, x, y - 28 * sc); }
+  }
+  function draw() {
+    const g = ctx; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingEnabled = false; g.clearRect(0, 0, VW, VH);
+    const sh = S.shake > .1 ? S.shake : 0, ox = Math.round(S.camX - VW / 2 + (sh ? rnd(-sh, sh) : 0)), oy = Math.round(S.camY - VH / 2 + (sh ? rnd(-sh, sh) : 0));
+    g.fillStyle = '#14101f'; g.fillRect(0, 0, VW, VH);
+    g.save(); g.translate(-ox, -oy); g.drawImage(bg(), 0, 0);
+    if (S.phase === 3) { g.fillStyle = 'rgba(14,10,38,.32)'; g.fillRect(0, 0, W, H); }
+    if (S.phase === 3) for (const gt of GATES) { const v = gt.y < 100 || gt.y > 460, w = v ? 56 : 40, h = v ? 40 : 56; g.fillStyle = 'rgba(255,60,80,.35)'; g.fillRect(gt.x - w / 2, (gt.y < 100 ? 2 : gt.y > 460 ? H - 42 : gt.y - h / 2), w, h); g.strokeStyle = '#ff6b6b'; g.lineWidth = 2; g.strokeRect(gt.x - w / 2, (gt.y < 100 ? 2 : gt.y > 460 ? H - 42 : gt.y - h / 2), w, h); }
+    for (const gt of GATES) if (gt.open > 0 && S.phase !== 3) { const v = gt.y < 100 || gt.y > 460, x0 = v ? gt.x - 22 : (gt.x < 100 ? 8 : W - 36), y0 = v ? (gt.y < 100 ? 8 : H - 36) : gt.y - 22; g.fillStyle = `rgba(8,4,16,${Math.min(.85, gt.open)})`; g.fillRect(x0, y0, v ? 44 : 28, v ? 28 : 44); }
+    drawTorches();
+    for (const h of S.hz) { const p = clamp(h.t / h.dur, 0, 1); g.fillStyle = 'rgba(255,48,64,.22)'; g.beginPath(); g.arc(h.x, h.y, h.r, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,80,64,.38)'; g.beginPath(); g.arc(h.x, h.y, h.r * p, 0, TAU); g.fill(); g.strokeStyle = '#ff6b6b'; g.lineWidth = 1.8; g.stroke(); }
+    for (const c of S.crystals) { const b = Math.sin(S.t * 5 + c.x) * 3, gl = .45 + .25 * Math.sin(S.t * 6 + c.x); g.save(); g.translate(c.x, c.y - 10 + b);
+      const gr = g.createRadialGradient(0, 0, 1, 0, 0, 22); gr.addColorStop(0, `rgba(160,220,255,${gl})`); gr.addColorStop(1, 'rgba(120,180,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 22, 0, TAU); g.fill();
+      g.fillStyle = '#2a4aa8'; g.beginPath(); g.moveTo(-2, -14); g.lineTo(8, -4); g.lineTo(5, 11); g.lineTo(-6, 9); g.lineTo(-9, -3); g.closePath(); g.fill();
+      g.fillStyle = '#4a8ae8'; g.beginPath(); g.moveTo(-2, -11); g.lineTo(5, -4); g.lineTo(3, 8); g.lineTo(-5, 6); g.lineTo(-7, -3); g.closePath(); g.fill();
+      g.fillStyle = '#9fd4ff'; g.fillRect(-4, -6, 3, 6); g.fillStyle = '#fff'; g.fillRect(-3, -8, 2, 2); g.strokeStyle = c.shield ? '#ffd23c' : 'rgba(255,226,122,.8)'; g.lineWidth = 1; g.beginPath(); g.ellipse(0, 0, 13, 3.5, S.t, 0, TAU); g.stroke();
+      g.font = "700 7.5px 'Pixelify Sans',sans-serif"; g.textAlign = 'center'; g.lineWidth = 2.2; g.strokeStyle = '#24123a'; const lb = c.shield ? '🛡️ Segel Bos' : '💠 Pecahan Core'; g.strokeText(lb, 0, -19); g.fillStyle = '#c8e8ff'; g.fillText(lb, 0, -19); g.restore(); }
+    for (const d of S.drops) drawDrop(d);
+    const L = [];
+    L.push([CY + 6, drawCore]);
+    PILLARS.forEach(([x, y]) => L.push([y, () => drawPillar(x, y)]));
+    L.push([S.pet.y, () => { const im = sprLumi(S.pet.id, Math.floor(S.t * 5), S.pl.dir === 'left'), hop = Math.abs(Math.sin(S.t * 7)) * 2.5; if (im) g.drawImage(im, Math.round(S.pet.x - im.width * .45), Math.round(S.pet.y - im.height * .9 - hop + 2), Math.round(im.width * .9), Math.round(im.height * .9)); }]);
+    L.push([S.pl.y, () => { g.save(); if (S.pl.invT > 0 && Math.floor(S.t * 20) % 2) g.globalAlpha = .55; drawChar('me', PROF.look, S.pl.x, S.pl.y, S.pl.dir, S.pl.walk, 1.32, PROF.name || 'Kamu', '#ffd23c', true); if (S.pl.stunT > 0) { g.font = "700 8.5px 'Pixelify Sans',sans-serif"; g.textAlign = 'center'; g.fillStyle = '#ff8a8a'; g.fillText(`💫 ${Math.ceil(S.pl.stunT)}s`, S.pl.x, S.pl.y - 44); } g.restore(); }]);
+    for (const a of S.allies) L.push([a.y, () => drawChar(a.id, a.look, a.x, a.y, a.dir, a.walk, 1.22, a.n, a.kind === 'npc' ? '#ffe680' : a.kind === 'ghost' ? '#d8c8ff' : '#9eeeff', false)]);
+    for (const m of S.mobs) L.push([m.y, () => drawMob(m)]);
+    if (S.boss && S.boss.hp > 0) L.push([S.boss.y, drawBoss]);
+    L.sort((a, b) => a[0] - b[0]); L.forEach(o => o[1]());
+    for (const p of S.proj) { g.fillStyle = p.col; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x, p.y, p.r * .45, 0, TAU); g.fill(); }
+    for (const s of S.slashes) { const a = clamp(s.l / s.m, 0, 1); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a; g.lineCap = 'round'; g.strokeStyle = s.c; g.lineWidth = s.w * a; g.beginPath(); g.arc(s.x, s.y, s.r, s.a - 1.1, s.a + 1.1); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = Math.max(1.2, s.w * .35 * a); g.stroke(); g.restore(); }
+    for (const r of S.rings) { const p = 1 - r.l / r.m; g.save(); g.globalAlpha = 1 - p; g.strokeStyle = r.c; g.lineWidth = r.w * (1 - p); g.beginPath(); g.arc(r.x, r.y, 4 + r.r * p, 0, TAU); g.stroke(); g.restore(); }
+    for (const b of S.bolts) { g.save(); g.globalAlpha = clamp(b.l / b.m, 0, 1); g.strokeStyle = b.c; g.lineWidth = b.w; g.beginPath(); b.p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = b.w * .45; g.stroke(); g.restore(); }
+    for (const p of S.fx) { g.globalAlpha = clamp(p.l / p.m, 0, 1); g.fillStyle = p.c; g.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); } g.globalAlpha = 1;
+    for (const p of S.pops) { g.save(); g.globalAlpha = Math.min(1, p.l / p.m * 2); g.font = `800 ${p.sz}px system-ui,sans-serif`; g.textAlign = 'center'; g.lineWidth = 2.6; g.strokeStyle = '#0a0618'; g.strokeText(p.t, p.x, p.y); g.fillStyle = p.c; g.fillText(p.t, p.x, p.y); g.restore(); }
+    for (const c of S.chats) { const e = c.e; g.font = '700 8px system-ui'; const tw = g.measureText(c.t).width + 10; g.fillStyle = 'rgba(14,10,34,.9)'; g.fillRect(e.x - tw / 2, e.y - 50, tw, 13); g.strokeStyle = '#ffd23c'; g.lineWidth = 1; g.strokeRect(e.x - tw / 2, e.y - 50, tw, 13); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(c.t, e.x, e.y - 41); }
+    g.restore();
+    const bm = S.mobs.find(m => m.kind === 'bomber');
+    if (bm) { const sx = bm.x - ox, sy = bm.y - oy; if (sx < 10 || sx > VW - 10 || sy < 70 || sy > VH - 10) { const ax = clamp(sx, 22, VW - 22), ay = clamp(sy, 120, VH - 130); g.fillStyle = '#ff5a1f'; g.beginPath(); g.arc(ax, ay, 11, 0, TAU); g.fill(); g.strokeStyle = '#ffd23c'; g.lineWidth = 1.6; g.stroke(); g.font = '800 10px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('💣', ax, ay + 1); g.textBaseline = 'alphabetic'; } }
+    radar(g);
+    if (S.flash > 0) { g.globalAlpha = clamp(S.flash * 2, 0, .48); g.fillStyle = S.flashC; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
+    if (S.phase === 0 && !S.over) { const s = Math.max(0, Math.ceil(-S.sec)); g.fillStyle = 'rgba(8,6,20,.55)'; g.fillRect(0, VH / 2 - 34, VW, 62); g.textAlign = 'center'; g.font = "700 15px 'Pixelify Sans',sans-serif"; g.fillStyle = '#ffd23c'; g.fillText(S.mode === 'ev' ? '⚔️ INVASI DIMULAI DALAM' : '🎯 LATIHAN DIMULAI', VW / 2, VH / 2 - 10); g.font = "700 22px 'Pixelify Sans',sans-serif"; g.fillStyle = '#fff'; g.fillText(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, VW / 2, VH / 2 + 18); }
+  }
+  function drawDrop(d) {
+    const g = ctx; if (d.life < 4 && Math.floor(S.t * 14) % 2 === 0) return;
+    const b = d.z > 0 ? d.z : Math.sin(S.t * 5.5 + d.ph) * 1.6, x = d.x, y = d.y;
+    g.fillStyle = 'rgba(0,0,0,.42)'; g.beginPath(); g.ellipse(x, y + 1, d.kind === 'chest' ? 7 : 4.5, 2, 0, 0, TAU); g.fill();
+    if (d.kind === 'chest') {
+      const rc = ['', '#cbd5e1', '#5aa8ff', '#b46cff', '#ffd23c', '#ff5a5a'][d.r] || '#ffd23c';
+      const gr = g.createLinearGradient(x, y - 34, x, y); gr.addColorStop(0, 'rgba(255,210,60,0)'); gr.addColorStop(1, rc + '88'); g.fillStyle = gr; g.fillRect(x - 6, y - 34, 12, 34);
+      const by = y - 10 - b; g.fillStyle = '#0a0618'; g.fillRect(x - 7, by - 1, 14, 12); g.fillStyle = '#9c5218'; g.fillRect(x - 6, by, 12, 10); g.fillStyle = '#c97626'; g.fillRect(x - 6, by, 12, 4); g.fillStyle = rc; g.fillRect(x - 1.5, by, 3, 10); g.fillRect(x - 6, by + 3.5, 12, 2);
+    } else if (d.kind === 'kr' || d.kind === 'shard') {
+      const cy = y - 7 - b, col = d.kind === 'shard' ? '#c084fc' : ['', '#e2e8f0', '#5aa8ff', '#b46cff', '#ffd23c', '#ff5a5a'][d.r];
+      g.fillStyle = 'rgba(90,226,255,.3)'; g.fillRect(x - 3, y - 20, 6, 20); g.fillStyle = col; g.beginPath(); g.moveTo(x, cy - 5.5); g.lineTo(x + 4.5, cy); g.lineTo(x, cy + 5.5); g.lineTo(x - 4.5, cy); g.closePath(); g.fill(); g.strokeStyle = '#0a0618'; g.lineWidth = 1; g.stroke(); g.fillStyle = '#fff'; g.fillRect(x - 1.5, cy - 2, 2, 2);
+    } else if (d.kind === 'potion') { const py = y - 6 - b; g.fillStyle = '#0a0618'; g.fillRect(x - 4, py - 4, 8, 9); g.fillStyle = '#38c96c'; g.fillRect(x - 3, py - 2, 6, 6); g.fillStyle = '#c8ffe0'; g.fillRect(x - 2, py - 5, 4, 3); }
+    else { const gy = y - 5 - b; g.fillStyle = '#0a0618'; g.beginPath(); g.arc(x, gy, 4.2, 0, TAU); g.fill(); g.fillStyle = '#ffd23c'; g.beginPath(); g.arc(x, gy, 3.2, 0, TAU); g.fill(); g.fillStyle = '#fff7c2'; g.fillRect(x - 1, gy - 1.5, 1.5, 3); }
+  }
+  function drawMob(m) {
+    const g = ctx, sc = m.kind === 'elite' ? 1.55 : m.kind === 'bomber' ? 1.28 : 1.22, ms = m.def ? sprMob(m.def) : null;
+    g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(m.x, m.y + 1, 7.5 * sc, 2.6 * sc, 0, 0, TAU); g.fill();
+    if (m.kind === 'elite') { g.strokeStyle = '#ffd23c'; g.lineWidth = 1.3; g.beginPath(); g.ellipse(m.x, m.y + 1, 10 * sc, 3.6 * sc, 0, 0, TAU); g.stroke(); }
+    const dw = Math.round(16 * sc), dh = Math.round(32 * sc);
+    if (ms) { if (m.flash > 0 && Math.floor(S.t * 36) % 2) g.globalAlpha = .55; g.drawImage(ms, (Math.floor(m.walk) % 4) * 16, clamp(m.dir, 0, 3) * 32, 16, 32, Math.round(m.x - dw / 2), Math.round(m.y - dh + 3), dw, dh); g.globalAlpha = 1; }
+    else { g.fillStyle = m.flash > 0 ? '#fff' : S.theme.tint; g.beginPath(); g.arc(m.x, m.y - m.r, m.r, 0, TAU); g.fill(); }
+    const top = m.y - dh;
+    if (m.kind === 'bomber') { g.font = '800 10px sans-serif'; g.textAlign = 'center'; g.fillText('💣', m.x, top - 2 + Math.sin(S.t * 14) * 1.5); }
+    if (m.hp < m.maxHp) { g.fillStyle = '#0a0618'; g.fillRect(m.x - 10, top - 4, 20, 3.5); g.fillStyle = m.kind === 'elite' ? '#ffd23c' : '#ff5a5a'; g.fillRect(m.x - 9.5, top - 3.5, 19 * (m.hp / m.maxHp), 2.5); }
+  }
+  function drawBoss() {
+    const g = ctx, B = S.boss;
+    g.save(); if (B.flash > 0 && Math.floor(S.t * 30) % 2) g.globalAlpha = .7;
+    g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(B.x, B.y + 2, 26, 7.5, 0, 0, TAU); g.fill();
+    g.strokeStyle = '#ff5a5a'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(B.x, B.y + 2, 30 + Math.sin(S.t * 6) * 2, 9, 0, 0, TAU); g.stroke();
+    let im = null; if (B.drg) { try { im = dragonImg(B.drg, { by: Math.sin(S.t * 4), wing: Math.sin(S.t * 6), fl: .2, jaw: B.stunT > 0 ? .9 : .5, nk: 0, st: 0, tail: S.t * 3 }, false); } catch (e) {} }
+    if (im) g.drawImage(im, Math.round(B.x - im.width * .55), Math.round(B.y - im.height * .92), Math.round(im.width * 1.1), Math.round(im.height * 1.1));
+    else { const ms = B.def ? sprMob(B.def) : null; if (ms) { const sc = 2.35, dw = Math.round(16 * sc), dh = Math.round(32 * sc); g.drawImage(ms, (Math.floor(B.walk) % 4) * 16, clamp(B.dir, 0, 3) * 32, 16, 32, Math.round(B.x - dw / 2), Math.round(B.y - dh + 5), dw, dh); } else { g.fillStyle = '#c0264a'; g.beginPath(); g.arc(B.x, B.y - 24, 24, 0, TAU); g.fill(); } }
+    if (B.shielded) { g.strokeStyle = '#b86eff'; g.lineWidth = 2.5; g.fillStyle = 'rgba(155,80,255,.22)'; g.beginPath(); g.arc(B.x, B.y - 26, 36, 0, TAU); g.fill(); g.stroke(); }
+    if (B.stunT > 0) { g.font = "700 9px 'Pixelify Sans',sans-serif"; g.textAlign = 'center'; g.fillStyle = '#5ae2ff'; g.fillText('💫 STUN!', B.x, B.y - 68); }
+    g.restore();
+  }
+  function radar(g) {
+    const sz = 52, rx = VW - sz - 8, ry = VH - sz - 128;
+    g.fillStyle = 'rgba(10,8,28,.82)'; g.fillRect(rx, ry, sz, sz); g.strokeStyle = '#ffd23c'; g.lineWidth = 1.5; g.strokeRect(rx, ry, sz, sz);
+    const mp = (x, y) => [rx + x / W * sz, ry + y / H * sz];
+    let [a, b] = mp(CX, CY); g.fillStyle = '#5ae2ff'; g.fillRect(a - 2, b - 2, 4, 4);
+    g.fillStyle = '#62ec88'; for (const o of S.allies) { [a, b] = mp(o.x, o.y); g.fillRect(a - 1, b - 1, 2.2, 2.2); }
+    for (const m of S.mobs) { [a, b] = mp(m.x, m.y); g.fillStyle = m.kind === 'bomber' ? '#ff9f43' : '#ff4d6d'; g.fillRect(a - 1.2, b - 1.2, 2.5, 2.5); }
+    if (S.boss && S.boss.hp > 0) { [a, b] = mp(S.boss.x, S.boss.y); g.fillStyle = '#ff3850'; g.beginPath(); g.arc(a, b, 3.5, 0, TAU); g.fill(); }
+    for (const d of S.drops) if (d.kind === 'chest') { [a, b] = mp(d.x, d.y); g.fillStyle = Math.floor(S.t * 8) % 2 ? '#ffd23c' : '#fff'; g.fillRect(a - 1.6, b - 1.6, 3.2, 3.2); }
+    [a, b] = mp(S.pl.x, S.pl.y); g.fillStyle = '#fff'; g.fillRect(a - 1.8, b - 1.8, 3.6, 3.6);
+  }
+
+  /* ---------- HUD ---------- */
+  let hudT = 0;
+  function hud() {
+    const sec = S.sec || 0, left = Math.max(0, S.phase === 0 ? -sec : TOT - sec), mm = Math.floor(left / 60), ss = Math.floor(left % 60);
+    $('ivPh').textContent = S.phase === 0 ? 'LOBBY' : S.phase === 1 ? 'WAVE 1' : S.phase === 2 ? '🔥 WAVE 2' : S.phase === 3 ? '👹 BOSS' : 'SELESAI';
+    $('ivClk').textContent = `${mm}:${String(ss).padStart(2, '0')}`;
+    $('ivOd').style.display = S.odT > 0 ? '' : 'none';
+    const fp = Math.round(S.fort); $('ivFt').textContent = fp + '%'; const fb = $('ivFb'); fb.style.width = fp + '%'; fb.className = 'ivFill ' + (fp < 35 ? 'low' : fp < 65 ? 'mid' : 'orb');
+    $('ivHp').style.width = S.pl.hp + '%';
+    const fr = bossFrac(), bn = S.boss ? S.boss.name : (S.theme.boss.n || (zoneRow(S.theme.boss.zb) || { boss: ['Boss'] }).boss[0]);
+    $('ivBN').textContent = `👹 ${bn}${S.boss && S.boss.shielded ? ' 🛡️' : ''}`;
+    $('ivBT').textContent = `${Math.ceil(fr * 100)}%${S.mode === 'ev' ? ` · ${S.gN} Knight${S.netOk ? '' : ' · ⚠️ offline'}` : ''}`;
+    $('ivBb').style.width = (fr * 100) + '%';
+    $('ivSt').textContent = `⚔️ ${S.pl.kills} · ⭐ ${S.pl.pts} · 🎒 ${S.loot.n}`;
+  }
+  function atkUI() {
+    const P = S.pl; if (!P || !$('ivAtk')) return; const rdy = P.hits >= 10;
+    $('ivAtk').classList.toggle('rdy', rdy); $('ivAI').textContent = rdy ? '⚡' : (KIC && KIC[S.wt]) || '⚔️';
+    $('ivAL').textContent = rdy ? 'SPECIAL' : 'ATTACK'; $('ivAC').textContent = rdy ? 'MAX!' : `${P.hits}/10`;
+    const arc = $('ivArc'); arc.style.strokeDashoffset = String(232.48 * (1 - P.hits / 10)); arc.style.stroke = rdy ? '#5ae2ff' : '#ffd23c';
+  }
+
+  function loop(now2) {
+    if (!S.on) { S.raf = 0; return; }
+    S.raf = requestAnimationFrame(loop);
+    if (window.__fpsOk && !__fpsOk('v', now2)) return;
+    const dt = Math.min(.05, (now2 - S.last) / 1000 || .016); S.last = now2;
+    try { step(dt); draw(); hudT -= dt; if (hudT <= 0) { hudT = .12; hud(); } } catch (e) { console.error(e); }
+  }
+
+  /* ---------- DOM ---------- */
+  const CSS = `
+#ivOv{position:fixed;inset:0;z-index:9000;background:#070514;color:#eef0ff;font-family:system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#ivOv.hide{display:none}#ivOv *{box-sizing:border-box}
+#ivCv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#ivHud{position:absolute;left:0;right:0;top:0;z-index:3;padding:max(6px,env(safe-area-inset-top)) 8px 14px;background:linear-gradient(#0a0618f0,#0a061870 78%,transparent);pointer-events:none;font-weight:800;text-shadow:0 1px 0 #000}
+#ivHud .r{display:flex;align-items:center;gap:6px;font-size:11px}
+#ivPh{font-family:'Pixelify Sans',system-ui;padding:2px 8px;border-radius:6px;background:#271d56;border:1px solid #ffd23cb0;color:#ffd23c}
+#ivClk{font-size:13px;font-variant-numeric:tabular-nums}#ivOd{padding:1px 6px;border-radius:5px;background:#fbbf24;color:#241304;font-size:10px}
+#ivTag{margin-left:auto;font-size:10.5px;color:#c4b5fd;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ivOv #ivX{pointer-events:auto;width:30px!important;height:30px!important;border-radius:9px!important;border:2px solid #0a0618!important;background:#441d3c!important;color:#fecdd3!important;font-weight:900;box-shadow:0 3px 0 #0a0618!important}
+.ivLb{display:flex;justify-content:space-between;font-size:9.5px;margin:4px 0 2px}.ivBar{height:9px;background:#211022;border:1.5px solid #0a0618;border-radius:4px;overflow:hidden}
+.ivFill{height:100%;transition:width .15s}.ivFill.orb{background:linear-gradient(90deg,#2588e8,#68f0ff)}.ivFill.mid{background:linear-gradient(90deg,#e09814,#ffe25a)}.ivFill.low{background:linear-gradient(90deg,#c92a2a,#ff6b6b)}
+#ivBb{background:linear-gradient(90deg,#c92238,#ff6b52)}#ivHp{background:linear-gradient(90deg,#1d9a48,#62ec88)}
+#ivSt{font-size:10px;color:#bae6fd;margin-top:3px}
+#ivBn{position:absolute;left:10px;right:10px;top:30%;z-index:6;text-align:center;pointer-events:none;opacity:0;transform:scale(.92);transition:.22s}
+#ivBn.on{opacity:1;transform:scale(1)}#ivBn>div{display:inline-block;padding:6px 14px;border-radius:10px;background:#0e0a22f0;border:2px solid #ffd23c}
+#ivBnT{font-family:'Pixelify Sans',system-ui;font-size:15px;color:#ffd23c}#ivBnS{font-size:11px;color:#e2e8f0;font-weight:600}
+#ivJoy{position:absolute;left:14px;bottom:max(16px,env(safe-area-inset-bottom));width:110px;height:110px;border-radius:50%;background:#100c26a0;border:2px solid #7ce8ff70;z-index:4;display:flex;align-items:center;justify-content:center}
+#ivKnob{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#5ae2ff 45%,#1d58b0);border:2px solid #0a0618;pointer-events:none}
+#ivAct{position:absolute;right:14px;bottom:max(16px,env(safe-area-inset-bottom));z-index:4;display:flex;flex-direction:column;align-items:center;gap:8px}
+#ivOv #ivAuto{min-width:80px!important;padding:5px 10px!important;border-radius:99px!important;border:2px solid #0a0618!important;background:#322866!important;color:#cbd5e1!important;font-size:11px!important;font-weight:800;box-shadow:0 3px 0 #0a0618!important}
+#ivOv #ivAuto.on{background:linear-gradient(#38c96c,#188240)!important;color:#fff!important;border-color:#d8ffe6!important}
+#ivAW{position:relative;width:84px;height:84px;display:flex;align-items:center;justify-content:center}#ivAW svg{position:absolute;inset:0;transform:rotate(-90deg);pointer-events:none}
+#ivOv #ivAtk{width:70px!important;height:70px!important;border-radius:50%!important;border:2.5px solid #0a0618!important;background:linear-gradient(#3a2d7c,#211852)!important;color:#fff!important;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 #0a0618!important;touch-action:none;font-weight:800}
+#ivOv #ivAtk.rdy{background:linear-gradient(#ffe875,#e69210)!important;color:#241304!important;animation:ivP .45s infinite alternate}@keyframes ivP{to{transform:scale(1.06)}}
+#ivAI{font-size:20px;line-height:1}#ivAL{font-size:9.5px;font-family:'Pixelify Sans',system-ui}#ivAC{font-size:9px;color:#ffd23c}#ivAtk.rdy #ivAC{color:#241304}
+#ivOv #ivCr{position:absolute;left:50%;bottom:max(140px,calc(env(safe-area-inset-bottom) + 130px));transform:translateX(-50%);z-index:5;display:none;padding:8px 14px!important;border-radius:99px!important;border:2px solid #0a0618!important;background:linear-gradient(#8af0ff,#2682de)!important;color:#08152e!important;font-weight:900;font-size:12px!important;box-shadow:0 4px 0 #0a0618,0 0 16px #5ae2ffcc!important}
+#ivCr.on{display:block}
+#ivQ,#ivRes{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;padding:14px;background:#080614c8}
+#ivQ.on,#ivRes.on{display:flex}#ivRes{flex-direction:column;text-align:center;overflow-y:auto;background:radial-gradient(circle at 50% 35%,#22184ef5,#080514fa 78%)}
+.ivSign{width:100%;max-width:340px;background:repeating-linear-gradient(#f6e9c8 0 18px,#efdfb8 18px 19px);color:#362112;border-radius:12px;padding:12px;border:3px solid #6a4424;box-shadow:0 8px 28px #000c}
+#ivQH{font-size:11px;font-weight:800;color:#7a5836}#ivQT{font-size:18px;font-weight:900;text-align:center;color:#241304;padding:8px 0;line-height:1.3}
+#ivQO{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#ivOv .ivQB{min-height:50px!important;border-radius:11px!important;border:2px solid #0a0618!important;background:linear-gradient(#31256b,#21184d)!important;color:#fff!important;font-weight:900;font-size:15px!important;box-shadow:0 3px 0 #0a0618!important}
+#ivOv .ivQB.ok{background:linear-gradient(#35be68,#1c8542)!important}#ivOv .ivQB.bad{background:linear-gradient(#e04c42,#9b2220)!important}#ivQF{font-size:11.5px;font-weight:700;text-align:center;margin-top:8px;min-height:15px}
+.ivBig{font-size:32px}.ivT1{font-family:'Pixelify Sans',system-ui;font-size:21px;color:#ffd23c;font-weight:700}.ivT1.bad{color:#fda4af}.ivT2{font-size:12px;color:#7ce8ff;font-weight:800}
+.ivBox{margin-top:8px;width:100%;max-width:320px;font-size:11.5px;background:#120b28e0;border:1px solid #5ae2ff66;border-radius:8px;padding:7px 10px;line-height:1.55}.ivBox.l{text-align:left}.ivBox small{color:#c4b5fd}
+.ivRow{display:flex;gap:8px;margin-top:12px;width:100%;max-width:300px}
+#ivOv .ivGo{flex:1;padding:10px 6px!important;border-radius:11px!important;border:2px solid #0a0618!important;background:linear-gradient(#ffe46b,#e09214)!important;color:#241304!important;font-weight:900;font-size:13px!important;box-shadow:0 3px 0 #0a0618!important;font-family:'Pixelify Sans',system-ui}#ivOv .ivGo.gh{background:linear-gradient(#86eeff,#2682de)!important;color:#08152e!important}
+#ivPill{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 108px);max-width:62vw;overflow:hidden;text-overflow:ellipsis;z-index:60;padding:6px 12px;border-radius:99px;border:2px solid #0a0618;background:linear-gradient(#3b1d5e,#1d1240);color:#ffe680;font-weight:900;font-size:12px;box-shadow:0 3px 0 #0a0618,0 0 14px #c084fc88;display:none;white-space:nowrap;cursor:pointer;font-family:system-ui}
+#ivPill.on{display:block}#ivPill.live{background:linear-gradient(#ffe46b,#e09214);color:#241304;animation:ivP .6s infinite alternate}
+`;
+  let BUILT = false;
+  function build() {
+    if (BUILT) return; BUILT = true;
+    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    const d = document.createElement('div'); d.id = 'ivOv'; d.className = 'hide';
+    d.innerHTML = `<canvas id="ivCv"></canvas>
+      <div id="ivHud"><div class="r"><span id="ivPh">LOBBY</span><span id="ivClk">0:00</span><span id="ivOd">👑 OVERDRIVE</span><span id="ivTag"></span><button id="ivX">✖</button></div>
+        <div class="ivLb"><span id="ivBN">👹 Boss</span><span id="ivBT"></span></div><div class="ivBar"><div id="ivBb" class="ivFill" style="width:100%"></div></div>
+        <div class="ivLb"><span style="color:#9eeeff">💠 Core Crystal</span><span id="ivFt">100%</span></div><div class="ivBar"><div id="ivFb" class="ivFill orb" style="width:100%"></div></div>
+        <div class="r" style="margin-top:4px"><span style="font-size:9px;color:#6ee7b7">❤️</span><div class="ivBar" style="flex:1;height:7px"><div id="ivHp" class="ivFill" style="width:100%"></div></div></div>
+        <div id="ivSt"></div></div>
+      <div id="ivBn"><div><div id="ivBnT"></div><div id="ivBnS"></div></div></div>
+      <div id="ivJoy"><div id="ivKnob"></div></div>
+      <button id="ivCr">💠 Aktifkan Pecahan Core!</button>
+      <div id="ivAct"><button id="ivAuto" class="on">🤖 AUTO: ON</button><div id="ivAW"><svg viewBox="0 0 84 84" width="84" height="84"><circle cx="42" cy="42" r="37" fill="none" stroke="#0a0618c0" stroke-width="6"/><circle id="ivArc" cx="42" cy="42" r="37" fill="none" stroke="#ffd23c" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="232.48" stroke-dashoffset="232.48"/></svg>
+        <button id="ivAtk"><span id="ivAI">⚔️</span><span id="ivAL">ATTACK</span><span id="ivAC">0/10</span></button></div></div>
+      <div id="ivQ"><div class="ivSign"><div id="ivQH"></div><div id="ivQT"></div><div id="ivQO"></div><div id="ivQF"></div></div></div>
+      <div id="ivRes"></div>`;
+    document.body.appendChild(d);
+    cv = $('ivCv'); ctx = cv.getContext('2d');
+    const joy = $('ivJoy'), knob = $('ivKnob');
+    const upd = (cx, cy) => { const r = joy.getBoundingClientRect(), ox = r.left + r.width / 2, oy = r.top + r.height / 2, M = 34; let dx = cx - ox, dy = cy - oy; const l = Math.hypot(dx, dy); if (l > M) { dx = dx / l * M; dy = dy / l * M; } knob.style.transform = `translate(${dx}px,${dy}px)`; JOY.dx = dx / M; JOY.dy = dy / M; };
+    joy.addEventListener('pointerdown', e => { JOY.on = true; JOY.id = e.pointerId; try { joy.setPointerCapture(e.pointerId); } catch (x) {} upd(e.clientX, e.clientY); });
+    joy.addEventListener('pointermove', e => { if (JOY.on && e.pointerId === JOY.id) upd(e.clientX, e.clientY); });
+    const end = e => { if (JOY.on && e.pointerId === JOY.id) { JOY.on = false; JOY.dx = JOY.dy = 0; knob.style.transform = ''; } };
+    joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
+    addEventListener('keydown', e => { if (!S.on) return; KEYS[e.code] = true; if (e.code === 'Space') { e.preventDefault(); attack(true); } });
+    addEventListener('keyup', e => { KEYS[e.code] = false; });
+    const ab = $('ivAtk');
+    ab.addEventListener('pointerdown', e => { e.preventDefault(); S.held = true; attack(true); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => ab.addEventListener(k, () => { S.held = false; }));
+    $('ivAuto').onclick = () => { S.auto = !S.auto; $('ivAuto').classList.toggle('on', S.auto); $('ivAuto').textContent = S.auto ? '🤖 AUTO: ON' : '🤖 AUTO: OFF'; };
+    $('ivX').onclick = () => { if (S.over || confirmLeave()) leave(); };
+    addEventListener('resize', () => { if (S.on) fit(); });
+  }
+  function confirmLeave() {
+    if (S.mode !== 'ev') return true;
+    const R = $('ivRes'); R.innerHTML = `<div class="ivBig">🚪</div><div class="ivT1">Keluar dari invasi?</div><div class="ivBox">Damage & loot yang sudah terkirim tetap dihitung. Kamu bisa masuk lagi sebelum fase Bos.</div><div class="ivRow"><button class="ivGo" id="ivLy">Keluar</button><button class="ivGo gh" id="ivLn">Lanjut</button></div>`;
+    R.classList.add('on'); $('ivLy').onclick = () => { R.classList.remove('on'); leave(); }; $('ivLn').onclick = () => R.classList.remove('on'); return false;
+  }
+  function fit() {
+    const w = innerWidth, h = innerHeight; DPR = Math.min(2, devicePixelRatio || 1);
+    VW = 330; VH = Math.round(clamp(VW * h / w, 420, 720));
+    cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
+  }
+
+  /* ---------- lobi (sheet) + pill di kota ---------- */
+  function cdTxt(ms) { const s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h}j ${m}m` : `${m}:${String(x).padStart(2, '0')}`; }
+  async function lobby() {
+    await fetchSt();
+    const n = now(), T = themeOf(n), ph = evPhase(), st = SV.st && SV.st.day === dayKey(n) ? SV.st : null, d = (n - t0()) / 1000;
+    const bn = T.boss.n || (zoneRow(T.boss.zb) || { boss: ['Boss'] }).boss[0];
+    const status = ph === 'wait' ? `⏳ Mulai dalam <b>${cdTxt(t0() - n)}</b> (lobi buka 5 menit sebelumnya)` : ph === 'lobby' ? `🔔 Lobi dibuka! Mulai dalam <b>${cdTxt(t0() - n)}</b>` : ph === 'live' ? (d < LATE ? `⚔️ <b>BERLANGSUNG</b> · ${st ? st.n : '?'} Knight · masih bisa ikut ${cdTxt((LATE - d) * 1000)} lagi` : '👹 Sudah fase Bos — pendaftaran ditutup') : (st && st.won ? '🏆 Malam ini MENANG!' : st && st.n ? '🌫️ Bos lolos malam ini.' : '✔ Selesai untuk hari ini.');
+    const can = ph === 'lobby' || (ph === 'live' && d < LATE), canClaim = (ph === 'done' || (st && st.won)) && PROF.invJoin === dayKey(n) && PROF.invClaimed !== dayKey(n) && !S.on;
+    const buff = buffOn() ? `<div class="note">✨ Buff aktif: <b>+10% EXP & Drop</b> · sisa ${cdTxt(PROF.invBuff - Date.now())}</div>` : '';
+    sheet('⚔️ Daily Invasion', `<div style="text-align:center;font-size:40px">${T.ic}</div>
+      <div class="note" style="text-align:center"><b style="color:#ffd23c">${DAYN[wib(n).getUTCDay()]} · ${T.n}</b><br>Bos: <b>${bn}</b></div>
+      <div class="note">${status}</div>${buff}
+      <div class="note"><small>🕢 Setiap hari <b>19.30 WIB</b> · ±7 menit (Wave 1 → Wave 2 → Bos)<br>👹 Damage semua pemain digabung melawan <b>1 Bos global</b><br>🎒 Pungut drop sendiri — teman ikut berebut!<br>💠 Pecahan Core Crystal = soal sesuai level Orb → Overdrive<br>🏰 Pertempuran di aula Orb Knight Castle — lindungi 💠 Core Crystal<br>🏆 Bos kalah = semua peserta dapat <b>+10% EXP & Drop 24 jam</b></small></div>
+      ${canClaim ? '<button class="go px" id="ivCl">🎁 Ambil Hadiah Invasi</button>' : ''}${can ? '<button class="go px" id="ivGoEv">⚔️ Masuk Invasi</button>' : ''}<button class="${can ? 'ghost' : 'go px'}" id="ivGoPr">🎯 Mode Latihan</button>`);
+    if ($('ivGoEv')) $('ivGoEv').onclick = () => begin('ev');
+    if ($('ivCl')) $('ivCl').onclick = async () => {
+      $('ivCl').disabled = true; const r = await claim();
+      if (!r || !r.ok) { hint(r && r.why === 'tidak_ikut' ? 'Kamu belum tercatat ikut invasi hari ini.' : 'Server tidak tersambung, coba lagi.'); $('ivCl').disabled = false; return; }
+      PROF.invClaimed = dayKey(now());
+      if (r.claimed) { sheet('🎁 Hadiah Invasi', '<div class="note">Hadiah hari ini sudah diambil.</div>'); return; }
+      S.loot = { gold: 0, kr: {}, ch: [], shard: 0, n: 0 }; const log = grant(r);
+      sheet('🎁 Hadiah Invasi', `<div class="rew">${log.map(l => `<div>${l}</div>`).join('')}</div>`);
+    };
+    $('ivGoPr').onclick = () => begin('prac');
+  }
+  window.llInvasion = lobby;
+  let pill = null, pillT = 0;
+  function pillTick() {
+    try {
+      if (!PROF || !PROF.made) return;
+      if (!pill) { build(); pill = document.createElement('div'); pill.id = 'ivPill'; document.body.appendChild(pill); pill.onclick = () => { try { lobby(); } catch (e) {} }; }
+      const n = now(), d = (n - t0()) / 1000, inWin = d > -1800 && d < TOT + 300;
+      if (inWin && Date.now() - SV.lastSt > (d > -360 && d < TOT ? 15000 : 60000)) fetchSt();
+      const K = document.getElementById('K'), busy = S.on || (K && !K.classList.contains('hide'));
+      let txt = '', live = false;
+      if (inWin) {
+        if (d < -LOBBY) txt = `⚔️ Invasi ${cdTxt(-d * 1000)}`;
+        else if (d < 0) { txt = `🔔 Lobi Invasi buka · ${cdTxt(-d * 1000)}`; live = true; }
+        else if (d < LATE) { txt = '⚔️ INVASI! Masuk sekarang'; live = true; }
+        else if (d < TOT) txt = '👹 Invasi: fase Bos';
+        else txt = SV.st && SV.st.won ? '🏆 Invasi menang!' : '⚔️ Invasi selesai';
+      } else if (buffOn()) txt = `${titleOn() ? '🏅 ' : ''}✨ +10% · ${cdTxt(PROF.invBuff - Date.now())}`;
+      else if (titleOn()) txt = PROF.invTitle.t;
+      pill.textContent = txt; pill.classList.toggle('on', !!txt && !busy); pill.classList.toggle('live', live);
+    } catch (e) {}
+  }
+  setInterval(pillTick, 1000);
+  setTimeout(fetchSt, 4000);
+
+  window.__ivT = { S: () => S, begin, finish, lobby, setOff: ms => { SV.off = ms; }, st: () => SV.st, units: u => { S.units = u; } };
+})();
+
+/* v65: buff Invasi (+10% EXP & Drop), menu Quests, alat GM */
+{const a0=llAddExp;llAddExp=function(n,log){return a0(window.llInvBuffOn&&llInvBuffOn()?Math.round(n*1.1):n,log)}}
+{const l0=lootMul;lootMul=function(){return l0()*(window.llInvBuffOn&&llInvBuffOn()?1.1:1)}}
+{const q0=llQuests;llQuests=function(){const r=q0.apply(this,arguments);try{const B=$('shB');if(B&&!$('qInv')){const d=document.createElement('div');d.className='lst';d.style.marginBottom='8px';d.innerHTML='<div class="it" id="qInv"><span class="ic">⚔️</span><span><b>Daily Invasion</b><small>Setiap hari 19.30 WIB · Mode Latihan kapan saja</small></span><i>Buka</i></div>';B.insertBefore(d,B.firstChild);$('qInv').onclick=()=>window.llInvasion&&llInvasion()}}catch(e){}return r}}
+{const d1=openDev;openDev=function(){d1.apply(this,arguments);try{const n=$('ksheet').querySelector('.note');if(!n||$('dvInv'))return;const w=document.createElement('div');w.id='dvInv';w.className='tqb';w.innerHTML='<button class="go px" id="dvInvP">🎯 Latihan Invasi</button><button class="go px" id="dvInvG">⚔️ Invasi global 2 mnt lagi (GM)</button>';n.after(w);
+  $('dvInvP').onclick=()=>window.__ivT&&__ivT.begin('prac');
+  $('dvInvG').onclick=async()=>{if(!GMPW){devMsg?devMsg('Masuk 👑 GM Menu dulu (password).'):0;LLW_hint('Masuk 👑 GM Menu dulu (password)');return}const r=await gmRpc('ll_inv_gm',{p_min:2});LLW_hint(r&&r.ok?'⚔️ Invasi global dimulai 2 menit lagi':'Gagal: '+((r&&r.why)||'server'))}}catch(e){}}}
+
 /* v50 internal bridge */
 LLK.closeSheet=()=>{try{closeSheet()}catch(e){}};
 window.__V50_K={
@@ -13637,7 +14482,7 @@ const FX={snow:0,fog:0,ember:0,heat:0,leaf:0,bfly:0,ffly:0,rain:0};const PT=[];c
 let lastZ=undefined,saveT=0,mmT=0,clockT=0,acc=0,frames=0,fpsV=0,worst=0,last=performance.now();
 const CAM={x:PL.x,y:PL.y};
 function zoneNow(){const z=ZON[Math.floor(PL.y/TS)*N+Math.floor(PL.x/TS)];return z===255?null:D.zones[z]}
-function frame(now){if(window.__fpsOk&&!__fpsOk('w',now)){requestAnimationFrame(frame);return}if(now-(frame.l||0)<500){const KC=document.getElementById('K'),OX=document.getElementById('oxOv');if((KC&&KC.classList.contains('fight')&&!KC.classList.contains('hide'))||(OX&&!OX.classList.contains('hide'))){requestAnimationFrame(frame);return}}if(window.__gqLo&&__gqLo()&&now-(frame.l||0)<31){requestAnimationFrame(frame);return}frame.l=now;TQ.length=0;try{frameInner()}catch(e){console.error(e);const el=$('dbg');el.style.display='block';el.textContent='Galat: '+e.message}try{txFlush()}catch(e){}requestAnimationFrame(frame)}
+function frame(now){if(window.__fpsOk&&!__fpsOk('w',now)){requestAnimationFrame(frame);return}if(now-(frame.l||0)<500){const KC=document.getElementById('K'),OX=document.getElementById('oxOv'),IV=document.getElementById('ivOv');if((KC&&KC.classList.contains('fight')&&!KC.classList.contains('hide'))||(OX&&!OX.classList.contains('hide'))||(IV&&!IV.classList.contains('hide'))){requestAnimationFrame(frame);return}}if(window.__gqLo&&__gqLo()&&now-(frame.l||0)<31){requestAnimationFrame(frame);return}frame.l=now;TQ.length=0;try{frameInner()}catch(e){console.error(e);const el=$('dbg');el.style.display='block';el.textContent='Galat: '+e.message}try{txFlush()}catch(e){}requestAnimationFrame(frame)}
 function frameInner(){
   const now=performance.now();const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;acc+=dt;frames++;worst=Math.max(worst,dt);
   if(acc>=1){fpsV=Math.round(frames/acc);if(DEBUG){$('dbg').style.display='block';$('dbg').textContent=`FPS ${fpsV} · terlambat ${Math.round(worst*1000)} ms · chunk ${CHK.size} · ${WK?'worker':'langsung'}`}acc=0;frames=0;worst=0}
@@ -13947,6 +14792,7 @@ LLW.initTown=function(){if(TDONE)return;TDONE=true;initArena();const [kx,ky]=D.p
     g.font='bold 6px sans-serif';g.textAlign='center';g.strokeStyle='#1a1020';g.lineWidth=1.6;g.strokeText('🎁 Chest Shop',x,y-24);g.fillStyle='#e8d0ff';g.fillText('🎁 Chest Shop',x,y-24)},[],[0,-10,26]);
   ACTS.push({x:wx,y:wy+8,r:22,ic:'🎁',lb:'Chest Shop',fn:()=>{if(mode==='play')LLK.mbox()}});
   /* Commander Valen (Main Quest) & Vice-Commander Lyra (Orb Knight Armory) interactive triggers */
+  ACTS.push({x:OX*TS+8,y:(OY-1)*TS+4,r:20,ic:'🏰',lb:'Masuk Kastil',fn:()=>{if(mode==='play'&&window.llInvasion)llInvasion()}});window.__wTp=(x,y)=>{PL.x=x;PL.y=y};window.__wCastle=()=>({x:OX*TS+8,y:(OY-1)*TS+6});
   ACTS.push({x:OX*TS+8,y:(OY+2)*TS+14,r:26,ic:'📜',lb:'Commander Valen',fn:()=>{if(mode==='play'){if(window.LLV48)LLV48.onEvent('valen');LLW.quest()}}});
   ACTS.push({x:(OX+5)*TS+8,y:(OY+6)*TS+14,r:26,ic:'🛡️',lb:'Knight Armory',fn:()=>{if(mode==='play')LLW.shop('ok')}});};
 /* ---------- tombol aksi (dulu di home.js World) ---------- */
