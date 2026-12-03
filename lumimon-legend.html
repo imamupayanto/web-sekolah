@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1a2a">
 <meta name="lumimon-baru" content="abyss-50f-endgame-v51">
-<title>Lumimon Legends v66</title>
-<script>var GAMEV='v66';</script>
+<title>Lumimon Legends v68</title>
+<script>var GAMEV='v68';</script>
 <script>
 /* Bingkai tegak (seperti game lama): di layar lebar game tampil sebagai kolom tegak di tengah.
    Tinggi memakai innerHeight (bukan 100vh) supaya tidak terpotong bilah alamat browser HP. */
@@ -11886,6 +11886,7 @@ window.__skT={cur:t=>skCur(t),unl:i=>skUnl(i),equip:t=>{const J={pedang:'warrior
     if (!S.raf) { S.last = performance.now(); S.raf = requestAnimationFrame(loop); }
   }
   function leave() {
+    if (S.mode === 'ev' && !S.over) AJ.left = AJ.key;
     S.on = false; S.quiz = null; const o = $('ivOv'); if (o) o.classList.add('hide');
     if (S.mode === 'ev' && !S.over) { report(); if (S.loot.n) { grant(null); S.loot = { gold: 0, kr: {}, ch: [], shard: 0, n: 0 }; } hint('⚔️ Kamu keluar dari invasi. Loot sudah disimpan. Masih bisa masuk lagi sebelum fase Bos.'); }
   }
@@ -12307,7 +12308,9 @@ window.__skT={cur:t=>skCur(t),unl:i=>skUnl(i),equip:t=>{const J={pedang:'warrior
 .ivRow{display:flex;gap:8px;margin-top:12px;width:100%;max-width:300px}
 #ivOv .ivGo{flex:1;padding:10px 6px!important;border-radius:11px!important;border:2px solid #0a0618!important;background:linear-gradient(#ffe46b,#e09214)!important;color:#241304!important;font-weight:900;font-size:13px!important;box-shadow:0 3px 0 #0a0618!important;font-family:'Pixelify Sans',system-ui}#ivOv .ivGo.gh{background:linear-gradient(#86eeff,#2682de)!important;color:#08152e!important}
 #ivPill{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 108px);max-width:62vw;overflow:hidden;text-overflow:ellipsis;z-index:60;padding:6px 12px;border-radius:99px;border:2px solid #0a0618;background:linear-gradient(#3b1d5e,#1d1240);color:#ffe680;font-weight:900;font-size:12px;box-shadow:0 3px 0 #0a0618,0 0 14px #c084fc88;display:none;white-space:nowrap;cursor:pointer;font-family:system-ui}
-#ivPill.on{display:block}#ivPill.live{background:linear-gradient(#ffe46b,#e09214);color:#241304;animation:ivP .6s infinite alternate}
+#ivPill.on{display:block}
+#ivPop{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:9500;display:none;flex-direction:column;align-items:center;padding:10px 34px 10px 18px;border-radius:14px;border:2px solid #0a0618;background:linear-gradient(#ffe46b,#e09214);color:#241304;box-shadow:0 4px 0 #0a0618,0 0 22px #ffd23ccc;cursor:pointer;animation:ivP .6s infinite alternate;font-family:system-ui;white-space:nowrap}
+#ivPop.on{display:flex}#ivPop b{font-family:'Pixelify Sans',system-ui;font-size:16px}#ivPop span{font-size:11.5px;font-weight:800}#ivPop i{position:absolute;right:8px;top:6px;font-style:normal;font-weight:900;font-size:13px;padding:2px 4px}#ivPill.live{background:linear-gradient(#ffe46b,#e09214);color:#241304;animation:ivP .6s infinite alternate}
 `;
   let BUILT = false;
   function build() {
@@ -12381,13 +12384,43 @@ window.__skT={cur:t=>skCur(t),unl:i=>skUnl(i),equip:t=>{const J={pedang:'warrior
     $('ivGoPr').onclick = () => begin('prac');
   }
   window.llInvasion = lobby;
+  /* ---------- v68: semua pemain otomatis dipanggil ke invasi ---------- */
+  const AJ = { done: '', left: '', key: '', pop: null, test: null };
+  function inDungeon() {
+    if (AJ.test != null) return AJ.test;
+    try { if (G.scr === 'exp' || G.scr === 'cave' || G.scr === 'abyss') return true; if (LLK.dgActive && LLK.dgActive()) return true; } catch (e) {}
+    return false;
+  }
+  function waitBusy() {
+    try { if (G.scr === 'fight' || G.scr === 'make') return true; } catch (e) {}
+    const ox = $('oxOv'), st = $('start'), cut = $('v48Cut'), mt = $('meet'), fl = $('fly');
+    return !!((ox && !ox.classList.contains('hide')) || (st && !st.classList.contains('hide') && st.offsetParent) || cut || (mt && !mt.classList.contains('hide')) || (fl && fl.classList.contains('on')));
+  }
+  function popShow(on) {
+    if (!AJ.pop) { AJ.pop = document.createElement('div'); AJ.pop.id = 'ivPop'; AJ.pop.innerHTML = '<b>⚔️ INVASI DIMULAI!</b><span>Ketuk untuk ke Aula Kastil</span><i id="ivPopX">✖</i>'; document.body.appendChild(AJ.pop);
+      AJ.pop.onclick = e => { if (e.target.id === 'ivPopX') { AJ.left = AJ.key; popShow(false); return; } popShow(false); AJ.done = AJ.key; begin('ev'); setTimeout(() => banner('⚔️ INVASI!', 'Lindungi 💠 Core Crystal bersama Knight lain!'), 300); }; }
+    AJ.pop.classList.toggle('on', !!on);
+  }
+  function autoJoin() {
+    if (!PROF || !PROF.made || S.on) { popShow(false); return; }
+    const n = now(), d = (n - t0()) / 1000;
+    if (d < -60 || d >= LATE) { popShow(false); return; }
+    AJ.key = dayKey(n) + '_' + t0();
+    if (AJ.done === AJ.key || AJ.left === AJ.key) { popShow(false); return; }
+    if (waitBusy()) return;
+    if (inDungeon()) { popShow(true); return; }
+    popShow(false); AJ.done = AJ.key;
+    try { closeSheet(); } catch (e) {}
+    begin('ev'); sfx('horn');
+    setTimeout(() => banner('🏰 DIPANGGIL KE AULA KASTIL!', 'Invasi dimulai — lindungi 💠 Core Crystal!'), 300);
+  }
   let pill = null, pillT = 0;
   function pillTick() {
     try {
       if (!PROF || !PROF.made) return;
       if (!pill) { build(); pill = document.createElement('div'); pill.id = 'ivPill'; document.body.appendChild(pill); pill.onclick = () => { try { lobby(); } catch (e) {} }; }
       const n = now(), d = (n - t0()) / 1000, inWin = d > -1800 && d < TOT + 300;
-      if (inWin && Date.now() - SV.lastSt > (d > -360 && d < TOT ? 15000 : 60000)) fetchSt();
+      if (Date.now() - SV.lastSt > (inWin && d > -360 && d < TOT ? 15000 : 60000)) fetchSt();
       const K = document.getElementById('K'), busy = S.on || (K && !K.classList.contains('hide'));
       let txt = '', live = false;
       if (inWin) {
@@ -12399,12 +12432,13 @@ window.__skT={cur:t=>skCur(t),unl:i=>skUnl(i),equip:t=>{const J={pedang:'warrior
       } else if (buffOn()) txt = `${titleOn() ? '🏅 ' : ''}✨ +10% · ${cdTxt(PROF.invBuff - Date.now())}`;
       else if (titleOn()) txt = PROF.invTitle.t;
       pill.textContent = txt; pill.classList.toggle('on', !!txt && !busy); pill.classList.toggle('live', live);
+      autoJoin();
     } catch (e) {}
   }
   setInterval(pillTick, 1000);
   setTimeout(fetchSt, 4000);
 
-  window.__ivT = { S: () => S, begin, finish, lobby, setOff: ms => { SV.off = ms; }, st: () => SV.st, units: u => { S.units = u; } };
+  window.__ivT = { aj: AJ, fetch: fetchSt, S: () => S, begin, finish, lobby, setOff: ms => { SV.off = ms; }, st: () => SV.st, units: u => { S.units = u; } };
 })();
 
 /* v65: buff Invasi (+10% EXP & Drop), menu Quests, alat GM */
@@ -12413,7 +12447,10 @@ window.__skT={cur:t=>skCur(t),unl:i=>skUnl(i),equip:t=>{const J={pedang:'warrior
 {const q0=llQuests;llQuests=function(){const r=q0.apply(this,arguments);try{const B=$('shB');if(B&&!$('qInv')){const d=document.createElement('div');d.className='lst';d.style.marginBottom='8px';d.innerHTML='<div class="it" id="qInv"><span class="ic">⚔️</span><span><b>Daily Invasion</b><small>Setiap hari 19.30 WIB · Mode Latihan kapan saja</small></span><i>Buka</i></div>';B.insertBefore(d,B.firstChild);$('qInv').onclick=()=>window.llInvasion&&llInvasion()}}catch(e){}return r}}
 {const d1=openDev;openDev=function(){d1.apply(this,arguments);try{const n=$('ksheet').querySelector('.note');if(!n||$('dvInv'))return;const w=document.createElement('div');w.id='dvInv';w.className='tqb';w.innerHTML='<button class="go px" id="dvInvP">🎯 Latihan Invasi</button><button class="go px" id="dvInvG">⚔️ Invasi global 2 mnt lagi (GM)</button>';n.after(w);
   $('dvInvP').onclick=()=>window.__ivT&&__ivT.begin('prac');
-  $('dvInvG').onclick=async()=>{if(!GMPW){devMsg?devMsg('Masuk 👑 GM Menu dulu (password).'):0;LLW_hint('Masuk 👑 GM Menu dulu (password)');return}const r=await gmRpc('ll_inv_gm',{p_min:2});LLW_hint(r&&r.ok?'⚔️ Invasi global dimulai 2 menit lagi':'Gagal: '+((r&&r.why)||'server'))}}catch(e){}}}
+  $('dvInvG').onclick=()=>{const go=async()=>{const r=await gmRpc('ll_inv_gm',{p_min:2});if(r&&r.ok){if(window.__ivT)await __ivT.fetch();LLW_hint('⚔️ Invasi global dimulai 2 menit lagi');if(window.llInvasion)llInvasion()}else LLW_hint('Gagal: '+((r&&r.why)==='pw'?'password GM salah':(r&&r.why)||'server tidak tersambung'))};
+    if(GMPW){go();return}
+    sheet('👑 Mulai Invasi (GM)',`<div class="note">Masukkan password Developer untuk memulai Invasi global 2 menit lagi (semua pemain).</div><input id="ivGmP" type="password" placeholder="Password" style="width:100%;padding:8px;border-radius:8px;border:2px solid #3a2a78;background:#120b28;color:#fff;margin-bottom:8px"><button class="go px" id="ivGmGo">⚔️ Mulai</button>`);
+    $('ivGmGo').onclick=()=>{GMPW=$('ivGmP').value||'';go()}}}catch(e){}}}
 
 /* v50 internal bridge */
 LLK.closeSheet=()=>{try{closeSheet()}catch(e){}};
