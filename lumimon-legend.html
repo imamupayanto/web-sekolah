@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1a2a">
 <meta name="lumimon-baru" content="abyss-50f-endgame-v51">
 <title>Lumimon Legends v71</title>
-<script>var GAMEV='v73';</script>
+<script>var GAMEV='v75';</script>
 <script>
 /* Bingkai tegak (seperti game lama): di layar lebar game tampil sebagai kolom tegak di tengah.
    Tinggi memakai innerHeight (bukan 100vh) supaya tidak terpotong bilah alamat browser HP. */
@@ -7661,7 +7661,7 @@ function mkJob(){$('mkJ').innerHTML=Object.entries(JOBS).map(([k,J])=>`<button c
   $('mkJd').innerHTML=`<b style="color:${J.c}">${J.ic} ${J.n}</b> — ${J.d}<br><small>❤️ ${bar(J.st[0])} ⚔️ ${bar(J.st[1])} 🛡️ ${bar(J.st[2])} 💨 ${bar(J.st[3])}</small><br>Weapon: ${J.w.map(w=>KIC[w]+' '+KIND[w]).join(', ')}<br>Passive <b>${J.ps}</b>: ${J.pd}`}
 function mkLumi(){$('mkL').innerHTML=STARTERS.map(([id,el,ic])=>`<button class="mkw ${id===MKL.lumi?'on':''}" data-l="${id}"><img src="${LG.monHD(id,false).toDataURL()}" style="width:48px;height:48px;image-rendering:pixelated"><span>${LG.M[id].n}</span><small>${ic} ${el}</small></button>`).join('');
   $('mkL').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{MKL.lumi=b.dataset.l;mkLumi()})}
-function mkDone(){const n=$('mkN').value.trim().replace(/[<>&"']/g,'').slice(0,12);if(n.length<2){$('mkN').focus();$('mkN').classList.add('err');$('mkN').placeholder='Nama minimal 2 huruf';return}
+function mkDone(){const n=$('mkN').value.trim().replace(/[<>&"']/g,'').slice(0,12);if(n.length<2){$('mkN').focus();$('mkN').classList.add('err');$('mkN').placeholder='Nama minimal 2 huruf';return}if(llBad(n)){$('mkN').value='';$('mkN').focus();$('mkN').classList.add('err');$('mkN').placeholder='Pakai nama yang sopan ya';return}
   const look=PROF.look;for(const k of Object.keys(PROF))delete PROF[k];
   Object.assign(PROF,{v:LLV,ver:2,made:1,ct:Date.now(),name:n,look,job:MKL.job,lv:1,exp:0,coin:150,orb:1,pet:MKL.lumi,lumiOwn:[MKL.lumi],lumis:{[MKL.lumi]:{lv:1,exp:0}},bag:[],eqp:{},ore:0,
     inv:{w:[],s:[]},chests:[],ach:{},tot:{win:0,duel:0,q:0,sp:0,best:0,combo:0},daily:{d:'',p:{},c:{}},login:{last:'',streak:0,got:''},mas:{},act:{},snd:1,rp:0});
@@ -8761,9 +8761,10 @@ function tnSheet(c){if(c.sheet)return c.sheet;const cv=document.createElement('c
 function tnDrawC(g,c,x,y){if(window.__hdSet)window.__hdSet(g,y);const im=tnSheet(c);g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(x,y+1,6,2,0,0,7);g.fill();
   /* Lumi mengikuti */(c.pets||[]).forEach((id,i)=>{if(!LG.M[id])return;const P=c.pp||(c.pp=[]),p=P[i]||(P[i]={x:c.x,y:c.y});const lead=i?P[i-1]:{x:c.x,y:c.y},dx=lead.x-p.x,dy=lead.y-p.y,d=Math.hypot(dx,dy);if(d>140){p.x=lead.x;p.y=lead.y}else if(d>(i?20:14)){p.x+=dx*.06;p.y+=dy*.06}
     const im2=LG.monImg(id,false,0,dx>0,!!c.ev);g.drawImage(im2,Math.round(p.x-c.ox)-(im2.width>>1),Math.round(p.y-c.oy)-im2.height+2)});
-  if(c.w&&c.w.b)mapWpn(g,c.w.b,x,y,c.dir,c.f,0,0,c.w.r||1,0);g.drawImage(im,c.f*16,c.dir*32,16,32,x-8,y-30,16,32);if(c.w&&c.w.b)mapWpn(g,c.w.b,x,y,c.dir,c.f,0,1,c.w.r||1,0);
-  g.font='bold 6px sans-serif';g.textAlign='center';g.strokeStyle='#1a1020';g.lineWidth=1.5;const lb=c.n+' · Lv'+c.lv;g.strokeText(lb,x,y-33);g.fillStyle='#8fe3ff';g.fillText(lb,x,y-33);if(c.tt)llTtl(g,c.tt,x,y-40);
-  if(c.bub&&c.bubT>Date.now()){const t=c.bub,w=Math.max(14,g.measureText(t).width+8),big=t.length<=2;g.font=big?'12px sans-serif':'bold 6px sans-serif';const bw=big?18:w,by=y-50;
+  /* v75: mount pemain lain */const MT=c.mt&&typeof LLMNT!=='undefined'?LLMNT.byId(c.mt):null;let MS=null,yy=y,fr=c.f,hv=0;if(MT){try{const now=Date.now(),drg=LLMNT.isDragon(MT.id),bby=LLMNT.isBabyDragon(MT.id),mv=!!c.f;hv=MT.hover?Math.round(Math.sin(now/(drg?210:260))*MT.hover):0;const af=bby?((mv?c.f:0)+(Math.floor(now/(mv?120:260))%2)*4):(Math.floor(now/(mv?110:250))%2);MS=LLMNT.sprite(MT.id,['down','up','left','right'][c.dir]||'down',af);if(drg){const gr=g.createRadialGradient(x,y-14+hv,2,x,y-14+hv,20);gr.addColorStop(0,'rgba(255,240,180,.28)');gr.addColorStop(1,'rgba(255,240,180,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y-14+hv,20,0,7);g.fill()}if(MS.back)g.drawImage(MS.back,Math.round(x-MS.ox),Math.round(y-MS.oy+hv));yy=y+(MT.charY||0)+hv;fr=0}catch(e){MS=null;yy=y;fr=c.f}}
+  if(c.w&&c.w.b)mapWpn(g,c.w.b,x,yy,c.dir,fr,0,0,c.w.r||1,0);g.drawImage(im,fr*16,c.dir*32,16,32,x-8,yy-30,16,32);if(c.w&&c.w.b)mapWpn(g,c.w.b,x,yy,c.dir,fr,0,1,c.w.r||1,0);if(MS&&MS.front)g.drawImage(MS.front,Math.round(x-MS.ox),Math.round(y-MS.oy+hv));
+  g.font='bold 6px sans-serif';g.textAlign='center';g.strokeStyle='#1a1020';g.lineWidth=1.5;const lb=(MT?'🐾 ':'')+c.n+' · Lv'+c.lv;g.strokeText(lb,x,yy-33);g.fillStyle='#8fe3ff';g.fillText(lb,x,yy-33);if(c.tt)llTtl(g,c.tt,x,yy-40);
+  if(c.bub&&c.bubT>Date.now()){const t=c.bub,w=Math.max(14,g.measureText(t).width+8),big=t.length<=2;g.font=big?'12px sans-serif':'bold 6px sans-serif';const bw=big?18:w,by=yy-50;
     g.fillStyle='#fff';g.strokeStyle='#1a1020';g.lineWidth=1;g.beginPath();g.roundRect?g.roundRect(x-bw/2,by-8,bw,big?16:11,4):g.rect(x-bw/2,by-8,bw,big?16:11);g.fill();g.stroke();g.fillStyle='#1a1020';g.fillText(t,x,by+(big?5:1))}}
 /* ---------- kegiatan bot (sama di semua HP): kota / berburu / dungeon / perjalanan, ganti tiap 20 menit ---------- */
 const BSLOT=12e5;
@@ -8808,14 +8809,20 @@ function othMove(o,dt){const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d>20
 /* ---------- jaringan (Supabase Realtime, presence + broadcast) ---------- */
 function sbLoad(){return new Promise(res=>{if(window.supabase)return res(true);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=()=>res(!!window.supabase);s.onerror=()=>res(false);document.head.appendChild(s)})}
 function tnPay(){lmFix();const E=eqItems(),v=gearVis(),eq={};for(const k in v.eq)if(k!=='_g')eq[k]=v.eq[k];const T=llTeam();
-  return{n:PROF.name,lv:PROF.lv,job:PROF.job,pw:myPower(),look:PROF.look,eq,w:E.w?{b:E.w.b,r:E.w.r}:null,pets:T,ev:T.length&&lumiOf(T[0]).ev?1:0,set:'',tt:(window.llInvTitle&&llInvTitle())||'',x:Math.round(TWN.px),y:Math.round(TWN.py),d:TWN.pd}}
+  return{n:PROF.name,lv:PROF.lv,job:PROF.job,pw:myPower(),look:PROF.look,eq,w:E.w?{b:E.w.b,r:E.w.r}:null,pets:T,ev:T.length&&lumiOf(T[0]).ev?1:0,set:'',tt:(window.llInvTitle&&llInvTitle())||'',mt:(LLK.mount&&LLK.mount.riding()&&LLK.mount.active()?LLK.mount.active().id:0),x:Math.round(TWN.px),y:Math.round(TWN.py),d:TWN.pd}}
 function tnGuest(){let g=localStorage.getItem('llgid');if(!g){g='g'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('llgid',g)}catch(e){}}return g}
-async function tnJoin(n){if(TWN.ch||TWN.joining)return;const a0=accGet(),a=a0&&!a0.off?a0:{u:tnGuest()};TWN.joining=1;try{if(!await sbLoad())return;TWN.sb=TWN.sb||window.supabase.createClient(LLA.url,LLA.key,{auth:{persistSession:false}});
+/* ===== v74 · KEAMANAN: saring semua data realtime dari pemain lain + filter kata kasar ===== */
+const LL_BAD=['anjing','babi','bangsat','bajingan','kontol','memek','ngentot','entot','tolol','goblok','kampret','jancok','jancuk','idiot','fuck','shit','bitch','pepek','peler','lonte','pelacur','keparat','asshole','pussy','bokep','porn','ngewe','titit','setan'];
+function llBad(s){const t=String(s||'').toLowerCase().replace(/[0@4]/g,m=>({'0':'o','@':'a','4':'a'}[m])).replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/[5$]/g,'s').replace(/7/g,'t').replace(/[^a-z]/g,'');return LL_BAD.some(w=>t.includes(w))}
+function llClean(v,d){d=d||0;if(typeof v==='string')return v.replace(/[<>"'`&]/g,'').slice(0,300);if(v==null||typeof v!=='object')return v;if(d>5)return null;if(Array.isArray(v))return v.slice(0,100).map(x=>llClean(x,d+1));const o={};let i=0;for(const k in v){if(!Object.prototype.hasOwnProperty.call(v,k)||k==='__proto__'||k==='constructor'||k==='prototype')continue;if(++i>100)break;let x=llClean(v[k],d+1);if((k==='n'||k==='nm'||k==='name'||k==='nama')&&typeof x==='string'){x=x.slice(0,20);if(llBad(x))x='Pemain'}if((k==='lv'||k==='pw'||k==='rp')&&x!=null)x=Number(x)||0;o[k]=x}return o}
+function llSecSb(sb){if(!sb||sb.__sec)return sb;sb.__sec=1;const c0=sb.channel.bind(sb);sb.channel=function(name,opts){const ch=c0(name,opts);if(ch&&typeof name==='string'&&/^ll-/.test(name)&&!ch.__sec){ch.__sec=1;const on0=ch.on.bind(ch);ch.on=function(type,filter,cb){return on0(type,filter,function(a){try{if(a&&typeof a==='object'&&a.payload)a=Object.assign({},a,{payload:llClean(a.payload)})}catch(e){}return cb.call(this,a)})};const ps0=ch.presenceState.bind(ch);ch.presenceState=function(){const st=ps0()||{},o={};for(const k in st)o[k]=(st[k]||[]).map(m=>llClean(m));return o}}return ch};return sb}
+window.llBad=llBad;window.llClean=llClean;window.llSecSb=llSecSb;
+async function tnJoin(n){if(TWN.ch||TWN.joining)return;const a0=accGet(),a=a0&&!a0.off?a0:{u:tnGuest()};TWN.joining=1;try{if(!await sbLoad())return;TWN.sb=llSecSb(TWN.sb||window.supabase.createClient(LLA.url,LLA.key,{auth:{persistSession:false}}));
   TWN.me=a.u;TWN.chN=n||TWN.chN||1;TWN.chK=TWN.key;const ch=TWN.ch=TWN.sb.channel('ll-z-'+String(TWN.key).toLowerCase().replace(/[^a-z]/g,'')+'-'+TWN.chN,{config:{broadcast:{self:false},presence:{key:TWN.me}}});TWN.chk=0;
   ch.on('presence',{event:'sync'},()=>{if(ch!==TWN.ch)return;const st=ch.presenceState(),ks=Object.keys(st).filter(k=>k!==TWN.me);
     if(!TWN.chk){TWN.chk=1;if(ks.length>=TNCAP&&TWN.chN<6){tnLeave();tnJoin(TWN.chN+1);return}}
     const seen={};for(const k of ks){const m=st[k][st[k].length-1];if(!m)continue;seen[k]=1;let o=TWN.others[k];if(!o)o=TWN.others[k]={id:k,x:m.x,y:m.y,dir:0,f:0,ft:0};
-      if(o.lv!==m.lv||JSON.stringify(o.eq)!==JSON.stringify(m.eq))o.sheet=null;Object.assign(o,{tt:m.tt||'',n:m.n,lv:m.lv,job:m.job,pw:m.pw,look:m.look,eq:m.eq,w:m.w,pets:m.pets||[],ev:m.ev,tx:m.x,ty:m.y,tdir:m.d})}
+      if(o.lv!==m.lv||JSON.stringify(o.eq)!==JSON.stringify(m.eq))o.sheet=null;Object.assign(o,{tt:m.tt||'',mt:+m.mt||0,n:m.n,lv:m.lv,job:m.job,pw:m.pw,look:m.look,eq:m.eq,w:m.w,pets:m.pets||[],ev:m.ev,tx:m.x,ty:m.y,tdir:m.d})}
     for(const k in TWN.others)if(!seen[k])delete TWN.others[k]});
   ch.on('broadcast',{event:'pt'},({payload:p})=>{if(ch===TWN.ch&&p&&p.to===TWN.me&&typeof ptMsg==='function')ptMsg(p)});
   ch.on('broadcast',{event:'ld'},({payload:p})=>{if(ch===TWN.ch&&p&&p.to===TWN.me&&typeof ldMsg==='function')ldMsg(p)});
@@ -8841,7 +8848,7 @@ function tnTick(g,ox,oy,dt,me){const W=window.LLW;if(!W||!W.home)return;const[hx
     g.fillStyle='#fff';g.strokeStyle='#1a1020';g.lineWidth=1;g.beginPath();g.rect(x-bw/2,y-8,bw,big?16:11);g.fill();g.stroke();g.fillStyle='#1a1020';g.textAlign='center';if(big)g.font='12px sans-serif';g.fillText(t,x,y+(big?5:1))}}
 function tnNear(x,y){if(!TWN.key)return null;let best=null,bd=18;for(const c of[...TWN.bots.filter(b=>b.vis),...Object.values(TWN.others)]){if(typeof ptHide==='function'&&ptHide(c.id))continue;const d=Math.hypot(c.x-x,c.y-y);if(d<bd){bd=d;best=c}}return best}
 /* ---------- profil pemain ---------- */
-function tnProfile(id){const c=TWN.bots.find(b=>b.id===id)||TWN.others[id];if(!c)return;const J=JOBS[c.job]||{n:c.job,ic:'⚔️'};
+function tnProfile(id){const c=TWN.bots.find(b=>b.id===id)||TWN.others[id];if(!c)return;const J=JOBS[c.job]||{n:'?',ic:'⚔️'};
   const fc=document.createElement('canvas');fc.width=16;fc.height=32;fc.getContext('2d').drawImage(tnSheet(c),0,0,16,32,0,0,16,32);
   sheet('👤 '+c.n,`<div style="display:flex;gap:12px;align-items:center"><img src="${fc.toDataURL()}" style="width:48px;height:96px;image-rendering:pixelated"><div><b style="font-size:17px">${c.n}</b><div class="note" style="margin:4px 0">Lv <b>${c.lv}</b> · ${J.ic} ${J.n}<br>⚔️ Power <b>${Number(c.pw||0).toLocaleString('id')}</b></div></div></div>
    <div class="sec">🐾 Lumi</div><div style="display:flex;gap:6px">${(c.pets||[]).filter(i=>LG.M[i]).map(i=>`<div style="text-align:center"><img src="${LG.monHD(i,!!c.ev).toDataURL()}" style="width:40px;height:40px;image-rendering:pixelated"><div style="font-size:10px">${LG.M[i].n}</div></div>`).join('')||'<small>—</small>'}</div>
@@ -8877,7 +8884,7 @@ async function devBots(){await tnInfo(1);const C=tnCfg(),S=tnStats(),day=tnDay()
   $('bcS').onclick=async()=>{const v=id=>$(id).value,nv={n:+v('bcN'),rival:[+v('bcR0'),Math.max(+v('bcR0'),+v('bcR1'))],mid:+v('bcM'),wild:+v('bcW'),busy:+v('bcB'),max:+v('bcX'),emo:$('bcE').checked?1:0,pacc:+v('bcPA'),acc:+v('bcAC'),off:v('bcO').split(',').map(s=>s.trim()).filter(Boolean),ren:C.ren||{}};
     $('bcMsg').textContent='Menyimpan…';const r=await llRpc('ll_cfg_set',{p_pw:v('bcP'),p_k:'bot',p_v:nv});$('bcMsg').textContent=r&&r.ok?'Tersimpan ✔':r&&r.why==='pw'?'Password salah.':'Gagal (jaringan).';if(r&&r.ok){TWN.info=Object.assign({},TWN.info||{},{cfg:nv});botsBuild()}}}
 LLK.town={tick:(...a)=>tnTick(...a),near:(...a)=>tnNear(...a),profile:id=>tnProfile(id),dev:()=>devBots()};
-window.__TWN=TWN;window.__botOn=botOnline;window.__botWhere=botWhere;window.__botZone=botZone;
+window.__TWN=TWN;window.__tnTrackNow=()=>{try{TWN.lastTrack=0;tnTrack()}catch(e){}};window.__botOn=botOnline;window.__botWhere=botWhere;window.__botZone=botZone;
 {const d0=openDev;openDev=function(){d0.apply(this,arguments);try{const K=$('ksheet'),n=K.querySelector('.note');if(!n)return;const b=document.createElement('button');b.className='go px';b.textContent='🤖 Bot Settings (online)';b.onclick=()=>devBots();n.after(b)}catch(e){}}}
 
 /* ================= v25 · TAHAP 3c (bagian 1): Party 3 orang — ikut pemimpin di peta + battle bersama ================= */
@@ -8895,7 +8902,7 @@ function ptInvite(c){if(!TWN.me||!TWN.sb){ptToast('Masuk Baniara dengan Account 
       if(ok&&ptSize()<3&&!PTY.bots.includes(c.id)){PTY.bots.push(c.id);c.ptT=Date.now();ptTrack(1);ptToast(`👥 ${c.n} bergabung ke party!`);SND.ok&&SND.ok()}else ptToast(`${c.n} sedang sibuk, coba lagi nanti.`);ptPanel()},1600);return}
   if(!TWN.ch){ptToast('Tidak tersambung.');return}TWN.ch.send({type:'broadcast',event:'pt',payload:{t:'inv',to:c.id,from:TWN.me,pid:PTY.id,n:PROF.name,lv:PROF.lv}}).catch(()=>{});ptToast(`📨 Ajakan party dikirim ke ${c.n}`)}
 function ptMsg(p){if(p.t==='inv'){if(ptOn()||G.scr==='fight'||PTY.inv){TWN.ch&&TWN.ch.send({type:'broadcast',event:'pt',payload:{t:'dec',to:p.from,from:TWN.me,n:PROF.name}}).catch(()=>{});return}
-    PTY.inv=p;sheet('👥 Party',`<div class="note" style="font-size:15px"><b>${p.n}</b> (Lv ${p.lv}) mengajakmu party!</div><div class="note">Di party kamu otomatis mengikuti pemimpin & ikut battle bersama. EXP ×0,75, hadiah milik sendiri.</div>
+    PTY.inv=p;sheet('👥 Party',`<div class="note" style="font-size:15px"><b>${hesc(p.n)}</b> (Lv ${p.lv|0}) mengajakmu party!</div><div class="note">Di party kamu otomatis mengikuti pemimpin & ikut battle bersama. EXP ×0,75, hadiah milik sendiri.</div>
       <div style="display:flex;gap:8px"><button class="go px" id="ptY" style="flex:1">✅ Terima</button><button class="mini" id="ptN" style="flex:1">Tolak</button></div><div class="note" id="ptT"></div>`);
     let s=15;const tk=setInterval(()=>{s--;const e=$('ptT');if(e)e.textContent=`Otomatis ditolak dalam ${s} dtk`;if(s<=0||!PTY.inv){clearInterval(tk);if(PTY.inv===p){PTY.inv=null;ptAns(p,0)}}},1000);
     $('ptY').onclick=()=>{clearInterval(tk);PTY.inv=null;ptAns(p,1)};$('ptN').onclick=()=>{clearInterval(tk);PTY.inv=null;ptAns(p,0)};return}
@@ -9074,16 +9081,16 @@ async function llArena(){const a=accGet();if(!a||a.off){sheet('⚔️ Arena',`<d
   sheet('⚔️ Arena',`<div class="note" style="text-align:center"><b style="font-size:18px;color:${T[2]}">${T[1]}</b><br>Rank Point <b>${I.rp}</b>${nx?` · ${nx[0]-I.rp} lagi ke ${nx[1]}`:''}</div>
    <div class="note">Duel Rank hari ini: <b>${left}/10</b> tersisa · lawan yang sama maks 2×/hari. Menang +RP (lawan kuat = lebih banyak), kalah −RP (tidak turun tier). Setiap <b>Senin</b> semua RP dipotong setengah.</div>
    <div class="lst">${L.map((o,i)=>{const t=rkTier(o.rp),J=JOBS[o.job]||{ic:'⚔️',n:o.job},used=(dv[o.id]||0)>=2;
-     return`<div class="it ${used||!left?'lk':''}" data-i="${i}"><span class="ic">${J.ic}</span><span><b>${String(o.n).replace(/[<>&]/g,'')}</b><small>Lv ${o.lv} · ⚔️ ${Number(o.pw||0).toLocaleString('id')} · <span style="color:${t[2]}">${t[1]} ${o.rp}</span></small></span><i>${used?'2/2':'Duel'}</i></div>`}).join('')}</div>`);
+     return`<div class="it ${used||!left?'lk':''}" data-i="${i}"><span class="ic">${J.ic}</span><span><b>${String(o.n).replace(/[<>&]/g,'')}</b><small>Lv ${o.lv|0} · ⚔️ ${Number(o.pw||0).toLocaleString('id')} · <span style="color:${t[2]}">${t[1]} ${o.rp}</span></small></span><i>${used?'2/2':'Duel'}</i></div>`}).join('')}</div>`);
   $('ksheet').querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>{const o=AR.L[+el.dataset.i];if(!left){LLW_hint('Duel Rank hari ini sudah habis. Besok lagi!');return}if((dv[o.id]||0)>=2){LLW_hint('Sudah 2× melawan dia hari ini.');return}arConfirm(o)})}
-function arConfirm(o){const t=rkTier(o.rp),me=myPower();sheet('⚔️ Duel',`<div class="note">Lawan <b>${String(o.n).replace(/[<>&]/g,'')}</b> · Lv ${o.lv} · ⚔️ ${Number(o.pw||0).toLocaleString('id')} · <span style="color:${t[2]}">${t[1]}</span><br>Power-mu ⚔️ ${me.toLocaleString('id')}</div><div class="note">Kamu melawan <b>bayangan</b> karakternya (dikendalikan komputer). Jawab soal dengan benar supaya Fokus tinggi!</div><button class="go px" id="arGo">⚔️ Mulai Duel</button>`);
+function arConfirm(o){const t=rkTier(o.rp),me=myPower();sheet('⚔️ Duel',`<div class="note">Lawan <b>${String(o.n).replace(/[<>&]/g,'')}</b> · Lv ${o.lv|0} · ⚔️ ${Number(o.pw||0).toLocaleString('id')} · <span style="color:${t[2]}">${t[1]}</span><br>Power-mu ⚔️ ${me.toLocaleString('id')}</div><div class="note">Kamu melawan <b>bayangan</b> karakternya (dikendalikan komputer). Jawab soal dengan benar supaya Fokus tinggi!</div><button class="go px" id="arGo">⚔️ Mulai Duel</button>`);
   $('arGo').onclick=()=>arFight(o)}
 /* ---------- battle duel ---------- */
 function arFight(o){let b=o.bot?botCfgF(o.bot):(o.duel&&o.duel.cfg);if(!b){LLW_hint('Data lawan tidak lengkap.');return}b=JSON.parse(JSON.stringify(b));
   const J=JOBS[o.job]||{hp:1,atk:1};closeSheet();if(!window.LLW||!LLW.duelGo||!LLW.duelGo())return;
   LLF={enc:{kind:'duel',o},cb:()=>LLW.duelEnd(),L:o.lv,t0:Date.now()};kShow(1);startMatch({a:llMyCfg(),b,diff:1,arena:0,mode:'ll',na:PROF.name,nb:o.n});W.noCrowd=0;
   const[A,B]=G.F;G.time=99;A.maxHp=A.hp=Math.round(A.maxHp*jobOf().hp*1.6);A.atk*=jobOf().atk;llFxStart(A);B.maxHp=B.hp=Math.round(B.maxHp*(J.hp||1)*1.6);B.atk*=(J.atk||1);B.kind='n';
-  const t=rkTier(o.rp);$('w1').innerHTML=`<span style="color:${t[2]}">Lv ${o.lv} · ${t[1]}</span>`;banner('ARENA DUEL',`${PROF.name} vs ${o.n}`,'#ffd23c',1.4,16);hud()}
+  const t=rkTier(o.rp);$('w1').innerHTML=`<span style="color:${t[2]}">Lv ${o.lv|0} · ${t[1]}</span>`;banner('ARENA DUEL',`${PROF.name} vs ${o.n}`,'#ffd23c',1.4,16);hud()}
 {const e0=llEnd;llEnd=function(w){if(!LLF||!LLF.enc||LLF.enc.kind!=='duel')return e0.apply(this,arguments);const[A]=G.F,f=LLF;G.ended=G.round;G.st='over';
   const win=!(w===undefined?A.st==='ko'||A.hp<=0:w===1),o=f.enc.o,a=accGet();const bq=$('bQuit');if(bq)bq.style.visibility='hidden';
   (async()=>{const r=a?await llRpc('ll_duel_hasil',{p_user:a.u,p_tok:a.tok,p_opp:o.id,p_win:win,p_opp_rp:o.rp}):{ok:false,why:'net'};if(bq)bq.style.visibility='';
@@ -14203,7 +14210,7 @@ Object.assign(window,{llKnightArmory,buyOkArmor,buyOkWpn,llQuests,llClaimDaily,l
     if (p.t === 'inv') {
       if (G.scr === 'fight' || LD.inv) { TWN.ch && TWN.ch.send({ type: 'broadcast', event: 'ld', payload: { t: 'dec', to: p.from, n: PROF.name } }).catch(() => {}); return; }
       LD.inv = p;
-      sheet('⚡ Tantangan Live Duel!', `<div class="note" style="font-size:15px"><b>${String(p.n).replace(/[<>&]/g,'')}</b> (Lv ${p.lv}) menantangmu <b>Live Duel</b>!</div>
+      sheet('⚡ Tantangan Live Duel!', `<div class="note" style="font-size:15px"><b>${String(p.n).replace(/[<>&]/g,'')}</b> (Lv ${p.lv|0}) menantangmu <b>Live Duel</b>!</div>
         <div class="note">Mode: <b>${p.fair ? '⚖️ Fair Mode (Stat Disetarakan)' : '⚔️ Normal (Gear Asli)'}</b><br>Kalian dapat <b>soal yang sama di detik yang sama</b>—jawab benar lebih cepat = <b>⚡ Speed Strike!</b></div>
         <div style="display:flex;gap:8px"><button class="go px" id="ldY" style="flex:1">⚔️ Terima!</button><button class="mini" id="ldN" style="flex:1">Tolak</button></div>`);
       $('ldY').onclick = () => {
@@ -14426,7 +14433,7 @@ Object.assign(window,{llKnightArmory,buyOkArmor,buyOkWpn,llQuests,llClaimDaily,l
       sheet('⚔️ Battle Colosseum', tabBar('live') +
         `<div class="note"><b>⚡ Live Quiz Duel</b><br>Tantang langsung pemain yang sedang online! Kedua pemain dapat <b>soal yang sama di detik yang sama</b>—jawab benar lebih cepat = <b>⚡ Speed Strike</b>!</div>` +
         (online.length
-          ? `<div class="lst">${online.map(c => `<div class="it"><span class="ic">⚡</span><span><b>${String(c.n).replace(/[<>&]/g,'')}</b><small>Lv ${c.lv || 1}</small></span>
+          ? `<div class="lst">${online.map(c => `<div class="it"><span class="ic">⚡</span><span><b>${String(c.n).replace(/[<>&]/g,'')}</b><small>Lv ${(c.lv|0)||1}</small></span>
               <span style="display:flex;gap:4px"><button class="mini" data-ld="${c.id}" data-f="0">⚔️ Normal</button><button class="mini" data-ld="${c.id}" data-f="1">⚖️ Fair</button></span></div>`).join('')}</div>`
           : `<div class="note">Belum ada pemain lain yang online di Baniara saat ini. Kamu juga bisa klik karakter pemain langsung di kota lalu pilih <b>⚡ Live Duel</b>!</div>`));
       $('ksheet').querySelectorAll('[data-ld]').forEach(b => b.onclick = () => {
@@ -14466,7 +14473,7 @@ Object.assign(window,{llKnightArmory,buyOkArmor,buyOkWpn,llQuests,llClaimDaily,l
       `<div class="note" style="text-align:center"><b style="font-size:17px;color:${T[2]}">${T[1]}</b> · <b>${PROF.rp} RP</b>${nx ? ` · ${nx[0] - PROF.rp} lagi ke ${nx[1]}` : ''}<br><small>Duel hari ini: <b>${left}/10</b> · Rank tinggi memakai Set Gladiator &amp; Armor Naga!</small></div>
        <div class="lst">${L.map((o, i) => {
          const t = rkTier2(o.rp || 0), J = JOBS[o.job] || { ic: '⚔️' }, used = (dv[o.id] || 0) >= 2;
-         return `<div class="it ${used || !left ? 'lk' : ''}" data-i="${i}"><span class="ic">${J.ic}</span><span><b>${String(o.n).replace(/[<>&]/g,'')}</b><small>Lv ${o.lv} · <span style="color:${t[2]}">${t[1]} ${o.rp}</span></small></span><i>${used ? '2/2' : 'Duel'}</i></div>`;
+         return `<div class="it ${used || !left ? 'lk' : ''}" data-i="${i}"><span class="ic">${J.ic}</span><span><b>${String(o.n).replace(/[<>&]/g,'')}</b><small>Lv ${o.lv|0} · <span style="color:${t[2]}">${t[1]} ${o.rp}</span></small></span><i>${used ? '2/2' : 'Duel'}</i></div>`;
        }).join('')}</div>`);
     $('ksheet').querySelectorAll('[data-i]').forEach(el => el.onclick = () => {
       const o = AR.L[+el.dataset.i];
@@ -15277,7 +15284,7 @@ function frameInner(){
 /* pengganti modul World yang tidak dipakai */
 let RIDE=null;const rideDraw=()=>{},fishDraw=()=>{};
 function rideSync(){const b=$('bRide');if(!b||!window.LLK||!LLK.mount)return;const has=LLK.mount.hasAny(),act=LLK.mount.active();b.classList.toggle('ok',has);if(!has||!act){RIDE=null;b.classList.remove('on');return}
-  if(LLK.mount.riding()){RIDE={id:act.id,sp:act.mult,m:act};b.classList.add('on');b.innerHTML='🐎<span>Turun</span>'}else{RIDE=null;b.classList.remove('on');b.innerHTML='🐎<span>Mount</span>'}}
+  if(LLK.mount.riding()){RIDE={id:act.id,sp:act.mult,m:act};b.classList.add('on');b.innerHTML='🐎<span>Turun</span>'}else{RIDE=null;b.classList.remove('on');b.innerHTML='🐎<span>Mount</span>'}try{window.__tnTrackNow&&__tnTrackNow()}catch(e){}}
 $('bRide').onclick=()=>{if(mode!=='play'||FLY||FLYING)return;SND.init();const act=LLK.mount&&LLK.mount.active();if(!act){LLK.mount&&LLK.mount.open();return}
   if(RIDE){if(!walk(PL.x,PL.y)){showHint('🌊 Tidak bisa turun di atas air! Mendarat di daratan dulu',2200);return}LLK.mount.setRiding(0);rideSync();SND.pop();showHint('Turun dari '+act.name,1200)}
   else{LLK.mount.setRiding(1);rideSync();SND.pop();showHint(`🐾 Menunggangi ${act.name} (${act.mult.toFixed(1)}×)`,1800)}};
@@ -18748,7 +18755,7 @@ window.LUMI_AUD = {
         <div class="v50-av">${av ? `<img src="${av}" alt="">` : '🧑'}</div>
         <div class="v50-inf">
           <b>${esc(nm)} <span style="color:#52e59a;font-size:10px">● Online</span></b>
-          <small>Lv.${c.lv || 1} ${esc(jn || 'Hero')} · ${hubLocLabel(c.x, c.y)}</small>
+          <small>Lv.${(c.lv|0)||1} ${esc(jn || 'Hero')} · ${hubLocLabel(c.x, c.y)}</small>
           <div class="v50-acts">
             <button class="g" data-v50="pt" data-i="${i}">👥 Party</button>
             <button class="y" data-v50="duel" data-i="${i}">⚔️ Duel</button>
