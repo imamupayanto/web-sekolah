@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1a2a">
 <meta name="lumimon-baru" content="abyss-50f-endgame-v51">
 <title>Lumimon Legends v71</title>
-<script>var GAMEV='v75';</script>
+<script>var GAMEV='v76';</script>
 <script>
 /* Bingkai tegak (seperti game lama): di layar lebar game tampil sebagai kolom tegak di tengah.
    Tinggi memakai innerHeight (bukan 100vh) supaya tidak terpotong bilah alamat browser HP. */
@@ -1472,6 +1472,95 @@ const LLMNT=(()=>{
     Legend:  {col:'#ffd23c',bg:'#c97a0a',txt:'#2a1a0a',comp:6000},
     Mythic:  {col:'#ff5277',bg:'#9e1938',txt:'#fff',comp:10000}
   };
+  /* ===== v76 · 8 MOUNT HEWAN (gaya pixel menyamping seperti naga) ===== */
+  const ANI=(()=>{
+    const isA=id=>id>=21&&id<=28;
+    const W=44,H=36,OY=31;
+    const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
+    const ol=c=>{const g=c.getContext('2d'),d=g.getImageData(0,0,W,H),s=d.data,o=new Uint8ClampedArray(s),A=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&s[(y*W+x)*4+3]>0;
+      for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(A(x,y))continue;if(A(x-1,y)||A(x+1,y)||A(x,y-1)||A(x,y+1)){const i=(y*W+x)*4;o[i]=26;o[i+1]=16;o[i+2]=32;o[i+3]=255}}
+      g.putImageData(new ImageData(o,W,H),0,0);return c};
+    const flipC=c=>{const k=mk(),g=k.getContext('2d');g.translate(W,0);g.scale(-1,1);g.drawImage(c,0,0);return k};
+    // palet: b badan, d gelap, l terang, m surai/ekor, k kuku, s pelana, s2 pelana terang
+    const PAL={
+      21:{b:'#a0643a',d:'#6e4024',l:'#c98a55',m:'#3a2418',k:'#2a1a10',s:'#8a2a2a',s2:'#c0392b',seat:15},
+      22:{b:'#8a5a34',d:'#5e3a20',l:'#b07a4a',m:'#f1e6d0',k:'#2a1a10',s:'#2e6b3a',s2:'#4ea543',seat:14},
+      23:{b:'#d8a860',d:'#a8783a',l:'#f0c888',m:'#a8783a',k:'#5a3a1a',s:'#b91c1c',s2:'#fbbf24',seat:11},
+      24:{b:'#7a4a28',d:'#4e2c16',l:'#9a6438',m:'#4e2c16',k:'#2a1608',s:'#14532d',s2:'#22c55e',seat:12},
+      25:{b:'#f6f3ff',d:'#cfc6f2',l:'#ffffff',m:'#f472b6',k:'#e2b33a',s:'#7c3aed',s2:'#a78bfa',seat:15},
+      26:{b:'#e6eef8',d:'#9fb3c8',l:'#ffffff',m:'#c7d6ea',k:'#5b6b80',s:'#2563eb',s2:'#60a5fa',seat:17},
+      27:{b:'#e2552a',d:'#9a2a14',l:'#ff8a4a',m:'#ffd23c',k:'#3a1408',s:'#1f2937',s2:'#facc15',seat:13},
+      28:{b:'#d9a54a',d:'#a8742a',l:'#f8fafc',m:'#8a5a34',k:'#ffcc33',s:'#7c2d12',s2:'#facc15',seat:13}
+    };
+    const RB=['#f472b6','#c084fc','#60a5fa','#34d399','#facc15'];
+    function side(id,f){const c=mk(),g=c.getContext('2d'),p=PAL[id],a=f%2;const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},P=(x,y,col)=>R(x,y,1,1,col);
+      const legs4=(x1,x2,x3,x4,top,len,w)=>{R(x1,top,w,len-a,p.d);R(x3,top,w,len+a-1,p.d);R(x2,top,w,len+a-1,p.b);R(x4,top,w,len-a,p.b);[[x1,top+len-1-a],[x3,top+len-2+a],[x2,top+len-2+a],[x4,top+len-1-a]].forEach(([x,y])=>R(x,y,w,1,p.k))};
+      if(id===21||id===25){legs4(11,14,26,29,23,7,3);R(10,14,22,9,p.b);R(10,21,22,2,p.d);R(12,14,18,1,p.l);
+        if(id===25){RB.slice(0,4).forEach((c2,i)=>R(31+(i%2),14+i*2,2,3,c2));R(32,21,2,4,RB[0])}else{R(31,15,2,2,p.m);R(32,16,2,9,p.m)}
+        R(6,9,7,9,p.b);R(7,8,5,2,p.b);R(2,6,8,5,p.b);R(1,9,5,3,p.l);P(5,7,id===25?'#5b3bd6':'#1a1020');R(8,3,2,3,p.b);
+        if(id===25){P(2,10,'#f9a8d4');P(6,5,p.k);P(6,4,p.k);P(5,3,'#fff3b0');P(5,2,p.k);P(4,1,'#fff3b0');RB.forEach((c2,i)=>R(9+(i%2),5+i*2,3,2,c2))}else{R(9,6,3,11,p.m);R(10,5,2,2,p.m)}
+        R(16,13,9,3,p.s);R(17,12,7,1,p.s2)}
+      else if(id===22){legs4(11,14,27,30,22,8,2);R(10,13,23,9,p.b);R(10,20,23,2,p.d);R(12,13,19,1,p.l);R(30,14,3,6,'#f1e6d0');
+        R(7,8,6,10,p.b);R(3,7,7,5,p.b);R(2,10,4,2,p.l);P(5,8,'#1a1020');R(8,5,2,2,p.b);R(10,6,3,4,'#6e4a2c');
+        const t='#e2c48a';R(6,0,1,6,t);R(4,1,2,1,t);R(3,0,1,1,t);R(7,2,2,1,t);R(9,0,1,6,t);R(10,1,2,1,t);R(12,0,1,1,t);R(9,3,3,1,t);R(16,12,9,3,p.s);R(17,11,7,1,p.s2)}
+      else if(id===23){legs4(12,15,27,30,22,8,2);R(11,14,22,8,p.b);R(11,20,22,2,p.d);R(17,10,9,5,p.b);R(18,9,7,1,p.l);R(32,15,2,6,p.d);
+        R(8,8,4,10,p.b);R(6,6,4,4,p.b);R(2,6,6,4,p.b);R(1,8,3,2,p.l);P(4,7,'#1a1020');R(6,5,1,2,p.d);R(18,9,8,2,p.s);R(19,8,6,1,p.s2);R(14,14,3,5,'#7c2d12')}
+      else if(id===24){R(10,25,4,5-a,p.d);R(26,25,4,5+a-1,p.d);R(14,25,4,5+a-1,p.b);R(29,25,4,5-a,p.b);R(9,13,25,12,p.b);R(9,23,25,2,p.d);R(12,13,19,1,p.l);R(11,12,15,2,p.b);R(32,15,2,3,p.b);
+        R(2,12,10,9,p.b);R(0,16,4,4,'#c89a6a');P(0,16,'#1a1020');P(5,14,'#1a1020');R(4,10,3,3,p.b);R(9,10,3,3,p.b);P(5,11,'#c89a6a');P(10,11,'#c89a6a');R(16,11,9,3,p.s);R(17,10,7,1,p.s2)}
+      else if(id===26){legs4(11,14,25,28,24,6,3);R(10,16,21,8,p.b);R(10,22,21,2,p.d);R(12,16,17,1,p.l);R(30,10,4,3,p.m);R(31,12,4,5,p.b);R(32,9,3,2,p.l);
+        R(5,12,8,7,p.b);R(1,14,6,4,p.b);R(0,16,3,2,p.k);P(0,15,'#1a1020');P(4,14,'#38bdf8');R(6,9,2,4,p.b);R(9,9,2,4,p.b);P(6,10,'#f9a8d4');R(7,17,6,3,p.m);R(15,15,9,2,p.s);R(16,14,7,1,p.s2)}
+      else if(id===27){R(17,20,4,9-a*2,p.d);R(22,20,4,9-(1-a)*2,p.b);R(16,28-a*2,6,2,p.k);R(21,28-(1-a)*2,6,2,p.k);
+        R(14,12,15,9,p.b);R(14,19,15,2,p.d);R(15,12,12,1,p.l);R(28,13,6,4,p.b);R(33,14,5,3,p.b);R(37,15,4,2,p.d);R(40,16,3,1,p.d);for(let x=29;x<41;x+=3)P(x,13+(x>35?2:0),p.m);
+        R(7,9,9,6,p.b);R(2,8,8,6,p.b);R(1,12,7,2,p.d);P(3,13,'#fff');P(5,13,'#fff');P(5,9,p.m);P(5,10,'#1a1020');R(11,15,2,3,p.d);R(9,6,2,3,p.m);R(12,6,2,2,p.m);R(18,11,8,2,p.s);R(19,10,6,1,p.s2)}
+      else{const wy=a?3:0;R(11,22,3,7,p.d);R(27,22,3,7,p.d);R(14,22,3,7,p.b);R(30,22,3,7,p.b);R(11,28,3,1,p.k);R(14,28,3,1,p.k);
+        R(10,13,23,9,p.b);R(10,20,23,2,p.d);R(33,14,2,2,p.b);R(34,15,2,8,p.d);R(34,22,3,3,'#7a4a1a');
+        R(6,8,7,9,p.l);R(2,6,8,6,p.l);P(5,8,'#1a1020');R(0,8,3,2,p.k);P(0,10,p.k);R(7,4,2,3,p.l);R(10,5,2,3,p.l);
+        R(14,3+wy,14,4,p.m);R(16,1+wy,12,3,'#c08a52');for(let x=15;x<28;x+=3)R(x,7+wy,2,3,p.m);R(17,12,8,2,p.s);R(18,11,6,1,p.s2)}
+      return ol(c)}
+    // tampak depan (down) / belakang (up): back = di belakang penunggang, front = di depan
+    function fb(id,up,f){const cb=mk(),cf=mk(),gb=cb.getContext('2d'),gf=cf.getContext('2d'),p=PAL[id],a=f%2,biped=id===27;
+      const Rb=(x,y,w,h,c)=>{gb.fillStyle=c;gb.fillRect(x,y,w,h)},Rf=(x,y,w,h,c)=>{gf.fillStyle=c;gf.fillRect(x,y,w,h)};
+      const bw=id===24?20:id===26?14:16,bx=22-bw/2;
+      if(!up){ // menghadap kamera
+        Rb(bx,10,bw,11,p.b);Rb(bx+1,10,bw-2,1,p.l);if(id===23){Rb(17,7,10,5,p.b);Rb(18,6,8,1,p.l)}
+        if(id===28){Rb(4,6+a*3,12,5,p.m);Rb(28,6+a*3,12,5,p.m);Rb(5,5+a*3,10,2,'#c08a52');Rb(29,5+a*3,10,2,'#c08a52')}
+        Rf(bx,17,bw,8,p.b);Rf(bx,23,bw,2,p.d);
+        if(biped){Rf(16,25,4,6-a,p.d);Rf(24,25,4,5+a,p.d);Rf(15,30-a,6,1,p.k);Rf(23,30-(1-a),6,1,p.k)}
+        else{Rf(bx+1,25,3,6-a,p.d);Rf(bx+bw-4,25,3,5+a,p.d);Rf(bx+1,30-a,3,1,p.k);Rf(bx+bw-4,30-(1-a),3,1,p.k)}
+        const hx=id===24?16:17,hw=id===24?12:10;Rf(hx,17,hw,9,id===28?p.l:p.b);Rf(hx+1,23,hw-2,3,id===28?p.k:p.l);gf.fillStyle='#1a1020';gf.fillRect(hx+2,20,1,2);gf.fillRect(hx+hw-3,20,1,2);
+        if(id===21||id===25){Rf(hx+3,13,4,5,p.m);Rf(hx,14,2,3,p.b);Rf(hx+hw-2,14,2,3,p.b);if(id===25){RB.forEach((c,i)=>Rf(hx+2+i,14,1,4,c));Rf(21,9,2,5,p.k);Rf(21,8,1,1,'#fff3b0')}}
+        if(id===22){Rf(hx,14,2,3,p.b);Rf(hx+hw-2,14,2,3,p.b);const t='#e2c48a';Rf(12,6,1,9,t);Rf(10,8,3,1,t);Rf(31,6,1,9,t);Rf(31,8,3,1,t);Rf(13,12,3,1,t);Rf(28,12,3,1,t);Rf(hx+4,23,2,1,'#f1e6d0')}
+        if(id===23){Rf(hx+1,14,2,2,p.d);Rf(hx+hw-3,14,2,2,p.d)}
+        if(id===24){Rf(hx-1,14,3,3,p.b);Rf(hx+hw-2,14,3,3,p.b);Rf(hx+4,23,4,2,'#c89a6a')}
+        if(id===26){Rf(hx,12,2,5,p.b);Rf(hx+hw-2,12,2,5,p.b);Rf(hx+3,24,4,2,p.k);Rf(hx+2,26,6,2,p.m)}
+        if(id===27){Rf(hx+1,25,8,1,'#fff');Rf(hx-1,13,2,4,p.m);Rf(hx+hw-1,13,2,4,p.m);Rf(12,20,3,2,p.d);Rf(29,20,3,2,p.d)}
+        if(id===28){Rf(hx+3,25,4,2,p.k)}
+        Rf(17,14,10,3,p.s);Rf(18,13,8,1,p.s2)}
+      else{ // membelakangi kamera
+        const hx=id===24?16:17,hw=id===24?12:10;Rb(hx,3,hw,8,id===28?p.l:p.b);Rb(20,9,4,5,p.b);
+        if(id===21||id===25){Rb(hx,0,2,3,p.b);Rb(hx+hw-2,0,2,3,p.b);if(id===25){Rb(21,-1,2,4,p.k);RB.forEach((c,i)=>Rb(19+i,4,1,9,c))}else Rb(21,3,2,10,p.m)}
+        if(id===22){const t='#e2c48a';Rb(12,0,1,8,t);Rb(31,0,1,8,t);Rb(13,4,3,1,t);Rb(28,4,3,1,t)}
+        if(id===24){Rb(hx-1,1,3,3,p.b);Rb(hx+hw-2,1,3,3,p.b)}
+        if(id===26){Rb(hx,0,2,4,p.b);Rb(hx+hw-2,0,2,4,p.b)}
+        if(id===27){Rb(hx-1,1,2,4,p.m);Rb(hx+hw-1,1,2,4,p.m)}
+        if(id===28){Rb(4,6+a*3,12,5,p.m);Rb(28,6+a*3,12,5,p.m)}
+        if(id===23){Rf(17,9,10,5,p.b)}
+        Rf(bx,13,bw,12,p.b);Rf(bx+1,13,bw-2,1,p.l);Rf(bx,23,bw,2,p.d);
+        if(biped){Rf(16,25,4,6-a,p.d);Rf(24,25,4,5+a,p.d);Rf(20,22,4,10,p.b);Rf(21,31,2,3,p.d)}
+        else{Rf(bx+1,25,3,6-a,p.d);Rf(bx+bw-4,25,3,5+a,p.d);Rf(bx+1,30-a,3,1,p.k);Rf(bx+bw-4,30-(1-a),3,1,p.k);
+          if(id===25)RB.forEach((c,i)=>Rf(20+(i%2)*2,22+i,2,2,c));else Rf(21,21,2,8,id===26?p.l:id===24?p.b:p.m)}
+        Rf(17,12,10,3,p.s);Rf(18,11,8,1,p.s2)}
+      return{back:ol(cb),front:ol(cf)}}
+    const C={};
+    function sprite(id,dir,f){const k=id+'|'+dir+'|'+(f%2);if(C[k])return C[k];const sd=dir==='left'||dir==='right';let r;
+      const cut=PAL[id].seat+3,lo=c=>{const k=mk();k.getContext('2d').drawImage(c,0,cut,W,H-cut,0,cut,W,H-cut);return k};
+      if(sd){let c=side(id,f);if(dir==='right')c=flipC(c);r={back:c,front:lo(c)}}
+      else{const q=fb(id,dir==='up',f),full=mk(),fg=full.getContext('2d');if(q.back)fg.drawImage(q.back,0,0);if(q.front)fg.drawImage(q.front,0,0);
+        if(dir==='up')r={back:full,front:lo(full)};else{const fr=lo(full);if(q.front)fr.getContext('2d').drawImage(q.front,0,0);r={back:full,front:fr}}}
+      r.ox=22;r.oy=OY;return C[k]=r}
+    const charY=id=>PAL[id].seat-OY+(window.__cyAdj!=null?__cyAdj:4);
+    return{isA,sprite,charY}
+  })();
   const LIST=[
     {id:1, name:'Papan Luncur Kayu',     rarity:'Common',   mult:1.2,hover:0,  charY:-3, src:'shop',  price:800,   info:'Toko Mount (800 Gold)', desc:'Papan kayu beroda kecil di bawah kaki + debu tipis.'},
     {id:2, name:'Sapu Sihir Tua',        rarity:'Common',   mult:1.3,hover:2,  charY:-5, src:'shop',  price:1500,  info:'Toko Mount (1.500 Gold)', desc:'Sapu terbang melayang rendah dengan ayunan lembut.'},
@@ -1488,6 +1577,14 @@ const LLMNT=(()=>{
     {id:13,name:'Blue Dragon Ling',      rarity:'Mythic',   mult:2.6,hover:3,  charY:-10,src:'cave',  drg:'frost',   rate:.05, info:'Drop Frost Wyvern · Ice Cave (5%) · Terbang di atas air!', desc:'Naga samudra biru safir: tanduk kristal es & bisa melintasi air!'},
     {id:12,name:'Red Dragon Ling',       rarity:'Mythic',   mult:2.8,hover:3,  charY:-10,src:'cave',  drg:'crimson', rate:.05, info:'Drop Crimson Wyrm · Fire Cave (5%) · Terbang di atas air!', desc:'Naga api merah crimson: tanduk emas, ekor api & bisa melintasi air!'},
     {id:15,name:'Little White Dragon',   rarity:'Legend',   mult:2.1,hover:0,  charY:-6, src:'event', info:'Khusus Event (Gift Code / Hadiah GM)', desc:'Anakan naga putih yang mengepakkan sayapnya sambil berlari lincah di darat!'}
+    ,{id:21,name:'Pony',rarity:'Common',mult:1.25,hover:0,charY:ANI.charY(21),src:'shop',price:2500,info:'Kandang Mount (2.500 Gold)',desc:'Kuda poni cokelat yang ramah dan lincah.'}
+    ,{id:22,name:'Forest Elk',rarity:'Rare',mult:1.65,hover:0,charY:ANI.charY(22),src:'shop',price:9000,info:'Kandang Mount (9.000 Gold)',desc:'Rusa hutan bertanduk megah dari Wildwood.'}
+    ,{id:23,name:'Desert Camel',rarity:'Rare',mult:1.6,hover:0,charY:ANI.charY(23),src:'shop',price:7500,info:'Kandang Mount (7.500 Gold)',desc:'Unta gurun berpunuk, tahan panas Crimson Desert.'}
+    ,{id:24,name:'Grizzly Bear',rarity:'Rare',mult:1.6,hover:0,charY:ANI.charY(24),src:'shop',price:8000,info:'Kandang Mount (8.000 Gold)',desc:'Beruang besar yang kuat dan gagah.'}
+    ,{id:25,name:'Unicorn',rarity:'Epic',mult:1.85,hover:0,charY:ANI.charY(25),src:'shop',price:25000,info:'Kandang Mount (25.000 Gold)',desc:'Kuda putih bertanduk emas dengan surai pelangi.'}
+    ,{id:26,name:'Snow Wolf',rarity:'Epic',mult:1.9,hover:0,charY:ANI.charY(26),src:'dg',zones:['frost'],rate:.08,info:'Drop Boss Ice Fortress (8%)',desc:'Serigala salju yang setia dan cepat.'}
+    ,{id:27,name:'Ember Raptor',rarity:'Epic',mult:1.95,hover:0,charY:ANI.charY(27),src:'dg',zones:['ember'],rate:.08,info:'Drop Boss Crater Temple (8%)',desc:'Kadal api yang berlari kencang di dua kaki.'}
+    ,{id:28,name:'Griffin',rarity:'Legend',mult:2.1,hover:2,charY:ANI.charY(28),src:'event',info:'Hadiah lulus Ujian Orb Level 10',desc:'Singa bersayap elang yang melayang rendah.'}
   ];
   const BYID=Object.fromEntries(LIST.map(m=>[m.id,m]));
   const isDragon=id=>id>=11&&id<=14;
@@ -1500,6 +1597,7 @@ const LLMNT=(()=>{
   };
   const MCACHE={},ICACHE={};
   function sprite(id,dir,f){
+    if(ANI.isA(id))return ANI.sprite(id,dir,f);
     const key=id+'|'+dir+'|'+f;if(MCACHE[key])return MCACHE[key];
     const side=dir==='left'||dir==='right',flip=dir==='right',up=dir==='up',dragon=isDragon(id),baby=isBabyDragon(id);
     const W=dragon?48:(baby?40:32),H=dragon?44:(baby?36:32),gb=grid(W,H,0),gf=grid(W,H,0);
@@ -8724,7 +8822,7 @@ const TWN={ch:null,chN:1,me:'',others:{},bots:[],info:null,infoT:0,lastTrack:0,m
 const EMO=['👋','😄','👍','❤️','😢','😮','🎉','⚔️'],PHR=['Halo!','Ayo party!','Terima kasih!','Semangat!','Hati-hati ya!','Mantap!','Ayo ke dungeon!','Sampai jumpa!','Selamat ya!','Tunggu sebentar!'];
 const TBOT=[['NagaHitam','rival','l','warrior'],['KangCilok','mid','l','mage'],['Stabes','mid','l','assassin'],['Flazz','mid','l','lumi'],['Kima','mid','p','mage'],
   ['Lum@','rand','p','lumi'],['Chichi','rand','p','assassin'],['Sepppzz','rand','l','warrior'],['Kaijuuu','rand','l','warrior'],['DemonHunter','rand','l','assassin']];
-const BCFG0={n:10,rival:[1,3],mid:4,wild:1,busy:1,max:50,emo:1,off:[],ren:{}};
+const BCFG0={n:10,rival:[1,3],mid:4,wild:1,busy:1,max:50,emo:1,off:[],ren:{},bs:''};
 const tnCfg=()=>Object.assign({},BCFG0,(TWN.info&&TWN.info.cfg)||{});
 /* ---------- angka acak tetap (sama di semua HP) ---------- */
 function hsh(a,b){let h=2166136261^a;h=Math.imul(h^b,16777619);h^=h>>>13;h=Math.imul(h,1274126177);h^=h>>>16;return(h>>>0)/4294967296}
@@ -8741,7 +8839,8 @@ function botLv(b,day){const C=tnCfg(),S=tnStats(),cap=Math.max(1,Math.min(S.t3-1
   else if(b.t==='mid'){lv=S.avg+b.off*C.mid/4+(vnz(s,day/3)*2-1)}
   else{const ep=Math.floor(day/6+hsh(s,9)),r=hsh(s,ep*7+1),w=C.wild;b.gone=r>1-.22*w;
     lv=r<.45?S.avg+(vnz(s,day/2)*2-1)*4*w:S.avg*(.85-.35*w*vnz(s+3,day/3))}
-  return Math.max(1,Math.min(cap,Math.round(lv)))}
+  let bc=999;if(C.bs){const t0=Date.parse(C.bs+'T00:00:00+07:00');if(t0>0){const dd=Math.max(0,(Date.now()-t0)/864e5);bc=Math.floor(1+dd*({rival:3,mid:2}[b.t]||1.5))}}
+  return Math.max(1,Math.min(cap,bc,Math.round(lv)))}
 function botOnline(b,now){const C=tnCfg();if(TWN.forceOn)return true;if(b.gone)return false;const d=new Date(now+7*3600e3),h=d.getUTCHours(),wk=[0,6].includes(d.getUTCDay());
   let p=(h>=13&&h<15)?.82:(h>=18&&h<21)?.88:h<6?.02:h<7?.12:h<12?(wk?.35:.04):h<13?.25:h<18?.35:h<22?.25:.04;
   p=Math.min(.97,p*({rival:.95,mid:1,rand:.85}[b.t])*C.busy);return hsh(b.sd,Math.floor(now/12e5))<p}
@@ -8872,6 +8971,7 @@ async function devBots(){await tnInfo(1);const C=tnCfg(),S=tnStats(),day=tnDay()
   <label class="note" style="display:block;margin:7px 0">Rentang bot Sedang (± level) <input id="bcM" type="number" min="0" max="15" value="${C.mid}" style="width:60px"></label>
   <label class="note" style="display:block;margin:7px 0">Keliaran bot Acak (0,5–1,5) <input id="bcW" type="number" step="0.1" min="0.5" max="1.5" value="${C.wild}" style="width:60px"></label>
   <label class="note" style="display:block;margin:7px 0">Keramaian online <select id="bcB">${[[.5,'Sepi'],[1,'Normal'],[1.6,'Ramai']].map(([v,t])=>`<option value="${v}" ${C.busy==v?'selected':''}>${t}</option>`).join('')}</select></label>
+  <label class="note" style="display:block;margin:7px 0">Tanggal mulai beta (bot mulai Lv 1, naik ±3/2/1,5 level per hari) <input id="bcBS" type="date" value="${C.bs||''}" style="width:100%"></label>
   <label class="note" style="display:block;margin:7px 0">Batas level bot <input id="bcX" type="number" min="1" max="50" value="${C.max}" style="width:60px"></label>
   <label class="note" style="display:block;margin:7px 0">Peluang bot menerima party (%) <input id="bcPA" type="number" min="0" max="100" value="${C.pacc??60}" style="width:60px"></label>
   <label class="note" style="display:block;margin:7px 0">Kemampuan bot di battle party (% benar) <input id="bcAC" type="number" min="40" max="95" value="${C.acc??75}" style="width:60px"></label>
@@ -8881,7 +8981,7 @@ async function devBots(){await tnInfo(1);const C=tnCfg(),S=tnStats(),day=tnDay()
   <button class="go px" id="bcS">💾 Simpan ke server</button><div id="bcMsg" class="note"></div>
   <label class="note" style="display:block;margin:7px 0"><input id="bcF" type="checkbox" ${TWN.forceOn?'checked':''}> Uji: semua bot online (hanya di HP ini — mereka tetap tersebar sesuai kegiatannya)</label>`);
   $('bcF').onchange=e=>{TWN.forceOn=e.target.checked};
-  $('bcS').onclick=async()=>{const v=id=>$(id).value,nv={n:+v('bcN'),rival:[+v('bcR0'),Math.max(+v('bcR0'),+v('bcR1'))],mid:+v('bcM'),wild:+v('bcW'),busy:+v('bcB'),max:+v('bcX'),emo:$('bcE').checked?1:0,pacc:+v('bcPA'),acc:+v('bcAC'),off:v('bcO').split(',').map(s=>s.trim()).filter(Boolean),ren:C.ren||{}};
+  $('bcS').onclick=async()=>{const v=id=>$(id).value,nv={n:+v('bcN'),rival:[+v('bcR0'),Math.max(+v('bcR0'),+v('bcR1'))],mid:+v('bcM'),wild:+v('bcW'),busy:+v('bcB'),max:+v('bcX'),emo:$('bcE').checked?1:0,pacc:+v('bcPA'),acc:+v('bcAC'),off:v('bcO').split(',').map(s=>s.trim()).filter(Boolean),ren:C.ren||{},bs:v('bcBS')||''};
     $('bcMsg').textContent='Menyimpan…';const r=await llRpc('ll_cfg_set',{p_pw:v('bcP'),p_k:'bot',p_v:nv});$('bcMsg').textContent=r&&r.ok?'Tersimpan ✔':r&&r.why==='pw'?'Password salah.':'Gagal (jaringan).';if(r&&r.ok){TWN.info=Object.assign({},TWN.info||{},{cfg:nv});botsBuild()}}}
 LLK.town={tick:(...a)=>tnTick(...a),near:(...a)=>tnNear(...a),profile:id=>tnProfile(id),dev:()=>devBots()};
 window.__TWN=TWN;window.__tnTrackNow=()=>{try{TWN.lastTrack=0;tnTrack()}catch(e){}};window.__botOn=botOnline;window.__botWhere=botWhere;window.__botZone=botZone;
@@ -13026,6 +13126,183 @@ window.__skT={cur:t=>skCur(t),unl:i=>skUnl(i),equip:t=>{const J={pedang:'warrior
   window.LW = { devTrav: (x, y) => { DEV.until = Date.now() + 30 * 6e4; DEV.x = x; DEV.y = y; P().tv = null; }, cast, fisher, board, req, journal, trav, travNow, fishNow: () => S.on ? (S.ph === 'reel' ? 'bite' : 'wait') : null, FISH, _S: S, _P: P };
 })();
 
+/* ================= v76 · PERSIAPAN BETA + PERAPIAN MENU ================= */
+(function () {
+  const hint = m => { try { LLW_hint(m); } catch (e) {} };
+  const snd = k => { try { SND[k] && SND[k](); } catch (e) {} };
+  const save = () => { try { saveP(); } catch (e) {} try { lobbyHud(); } catch (e) {} };
+
+  /* ---------- 1. Buka fitur per level ---------- */
+  const GATE = { mount: [3, '🐾 Mount', 'Beli mount di 🐴 Kandang Mount (Baniara, timur Blacksmith), lalu naik dengan tombol 🐾 Mount.'],
+    trade: [3, '🤝 Trade', 'Ketuk teman di kota → Trade untuk bertukar barang.'],
+    gift: [3, '🎁 Gift', 'Ketuk teman di kota → Gift untuk mengirim hadiah.'],
+    smith: [5, '🔨 Blacksmith', 'Forge, Dismantle & Crystal di Blacksmith (Baniara).'],
+    ranked: [5, '⚔️ Ranked Duel', 'Datangi ⚔️ Battle Colosseum di Baniara.'],
+    job: [10, '🔄 Ganti Job', 'Buka 🛡️ Hero → Change Job.'] };
+  const gOff = () => { try { return localStorage.getItem('ll_gate_off') === '1'; } catch (e) { return false; } };
+  const gOk = k => gOff() || (PROF.lv || 1) >= GATE[k][0];
+  function gate(k) { if (gOk(k)) return true; snd('bad'); hint(`🔒 ${GATE[k][1]} terbuka di Lv ${GATE[k][0]}. Ayo naik level!`); return false; }
+  window.llGateOk = gOk;
+  { const f0 = llTradeReq; llTradeReq = function () { if (!gate('trade')) return; return f0.apply(this, arguments); }; }
+  { const f0 = llGiftTo; llGiftTo = function () { if (!gate('gift')) return; return f0.apply(this, arguments); }; }
+  { const f0 = llArena; llArena = function () { if (!gate('ranked')) return; return f0.apply(this, arguments); }; }
+  { const f0 = llJobList; llJobList = function () { if (!gate('job')) return; return f0.apply(this, arguments); }; }
+  { const f0 = openMounts; openMounts = function () { if (!gate('mount')) return; return f0.apply(this, arguments); }; }
+  // popup fitur baru
+  if (PROF && PROF.made && PROF.gateSeen == null) PROF.gateSeen = PROF.lv || 1;
+  setInterval(() => {
+    try {
+      if (!PROF.made || !window.__LLW || __LLW.mode !== 'play' || LLK.busy() || window.__wFrz) return;
+      const lv = PROF.lv || 1, seen = PROF.gateSeen == null ? (PROF.gateSeen = lv) : PROF.gateSeen; if (lv <= seen) return;
+      const NEW = Object.keys(GATE).filter(k => GATE[k][0] > seen && GATE[k][0] <= lv); PROF.gateSeen = lv; save(); if (!NEW.length || gOff()) return;
+      snd('win');
+      sheet('🔓 Fitur baru terbuka!', `<div class="note" style="text-align:center;font-size:15px">Selamat, kamu sudah <b>Lv ${lv}</b>! 🎉</div>
+        <div class="lst">${NEW.map(k => `<div class="it" style="cursor:default"><span class="ic">${GATE[k][1].split(' ')[0]}</span><span><b>${GATE[k][1].split(' ').slice(1).join(' ')}</b><small>${GATE[k][2]}</small></span></div>`).join('')}</div>
+        <button class="go px" onclick="closeSheet()">Siap!</button>`);
+    } catch (e) {}
+  }, 1500);
+
+  /* ---------- 2. Blacksmith: satu-satunya tempat Forge · Dismantle · Crystal ---------- */
+  let SMC = 0; window.__smc = () => SMC;
+  const tabs = cur => `<div class="tqb" style="margin-bottom:8px">${[['f', '⚒ Forge'], ['d', '✦ Dismantle'], ['k', '💎 Crystal']].map(([k, l]) => `<button class="${cur === k ? 'go px' : 'ghost'}" onclick="llSmith('${k}')">${l}</button>`).join('')}</div>`;
+  const s0 = llSmith;
+  llSmith = function (t) {
+    if (!gate('smith')) return; SMC = 1; t = t || 'f';
+    if (t === 'k') { openKr(); return; }
+    if (t === 'd') {
+      const E = Object.values(PROF.eqp || {}), L = bag().filter(it => !E.includes(it.u) && !it.lk);
+      sheet('🔨 Blacksmith', `${tabs('d')}<div class="note"><b>Mas Joko:</b> "Barang yang tidak terpakai bisa diurai jadi Crystal. Barang yang dipakai & dikunci 🔒 aman."</div>
+        ${L.length ? `<div class="tiles">${L.map(it => `<button class="tile" style="--rc:${RKC[it.r]}" onclick="itemSheet('${it.u}')">${thumb(it, 30)}</button>`).join('')}</div>` : '<div class="note" style="text-align:center">Tidak ada barang yang bisa diurai.</div>'}
+        <button class="ghost" onclick="uraiWeak()">✦ Dismantle yang lebih lemah</button>`);
+      return;
+    }
+    s0.apply(this, arguments);
+    try { const B = $('shB'); B.insertAdjacentHTML('afterbegin', tabs('f')); B.querySelectorAll('.brow').forEach(b => { if (/uraiWeak|openKr/.test(b.innerHTML)) b.remove(); }); } catch (e) {}
+  };
+  window.llSmith = llSmith;
+  function fixKr() { try { const B = $('shB'); B.insertAdjacentHTML('afterbegin', tabs('k')); B.querySelectorAll('button').forEach(b => { if (/openBag\(\)/.test(b.getAttribute('onclick') || '')) b.remove(); }); } catch (e) {} }
+  { const k0 = openKr; openKr = function () { const r = k0.apply(this, arguments); if (SMC) fixKr(); return r; }; }
+  { const u0 = uraiWeak; uraiWeak = function (go) { const r = u0.apply(this, arguments); if (SMC) { if (go) llSmith('d'); else try { $('shB').querySelectorAll('button').forEach(b => { if (/openBag\(\)/.test(b.getAttribute('onclick') || '')) b.setAttribute('onclick', "llSmith('d')"); }); } catch (e) {} } return r; }; }
+  { const b0 = openBag; openBag = function () { SMC = 0; const r = b0.apply(this, arguments); try { const B = $('shB'); B.querySelectorAll('button').forEach(b => { const o = b.getAttribute('onclick') || ''; if (/uraiWeak\(\)|openKr\(\)/.test(o)) b.remove(); }); } catch (e) {} return r; }; }
+  { const c0 = closeSheet; closeSheet = function () { SMC = 0; return c0.apply(this, arguments); }; }
+  { const i0 = itemSheet; itemSheet = function (u) {
+      const r = i0.apply(this, arguments);
+      try { const B = $('shB'), own = byU(u); if (!own) return r;
+        if (!SMC) {
+          let rm = 0; B.querySelectorAll('button').forEach(b => { const o = b.getAttribute('onclick') || ''; if (/upgI\(|uraiI\(/.test(o)) { const nx = b.nextElementSibling; if (/upgI\(/.test(o) && nx && nx.classList.contains('note')) nx.remove(); b.remove(); rm++; } });
+          B.querySelectorAll('.brow').forEach(b => { if (!b.children.length) b.remove(); });
+          if (rm) B.insertAdjacentHTML('beforeend', `<div class="note">⚒ Mau <b>Forge</b> atau <b>Dismantle</b>? Kunjungi <b>🔨 Blacksmith</b> di Baniara 📍</div>`);
+        } else {
+          B.querySelectorAll('button').forEach(b => { const o = b.getAttribute('onclick') || ''; if (/openBag\(\)/.test(o)) { b.setAttribute('onclick', Object.values(PROF.eqp || {}).includes(u) ? "llSmith('f')" : "llSmith('d')"); b.textContent = '◀ Kembali ke Blacksmith'; } if (/sellI\(/.test(o)) b.remove(); });
+        }
+      } catch (e) {}
+      return r; }; }
+  { const u0 = uraiI; uraiI = function (u, quiet) { const r = u0.apply(this, arguments); if (SMC && !quiet) setTimeout(() => llSmith('d'), 0); return r; }; }
+
+  /* ---------- 3. Hero: tanpa Equip Best (cukup di Bag) + tanda kunci ---------- */
+  { const h0 = llHero; llHero = function () { const r = h0.apply(this, arguments);
+      try { const b = $('hrBest'); if (b) b.remove();
+        [['hrMnt', 'mount'], ['hrJob', 'job']].forEach(([id, k]) => { const e = $(id); if (e && !gOk(k)) { e.style.opacity = '.55'; e.innerHTML += ` <small>🔒 Lv ${GATE[k][0]}</small>`; } });
+      } catch (e) {} return r; }; }
+
+  /* ---------- 4. Mount: koleksi di Hero, beli di Kandang Mount ---------- */
+  { const m0 = openMounts; openMounts = function () { const r = m0.apply(this, arguments);
+      try { const B = $('shB'); B.querySelectorAll('button').forEach(b => { if (/buyMount\(/.test(b.getAttribute('onclick') || '')) { const s = document.createElement('small'); s.style.color = '#9a8ed0'; s.textContent = '🐴 Kandang'; b.replaceWith(s); } });
+        B.querySelectorAll('.sec').forEach(s => { if (/Toko Mount/.test(s.textContent)) s.innerHTML = '🐴 Kandang Mount (beli di Baniara, timur Blacksmith)'; });
+        $('shT').innerHTML = $('shT').innerHTML.replace(/\/15\)/, '/' + LLMNT.LIST.length + ')');
+      } catch (e) {} return r; }; }
+  function mntShop(tab) {
+    if (!gate('mount')) return; tab = tab || 'h';
+    const own = mntOwn(), R = LLMNT.RARITY;
+    const L = LLMNT.LIST.filter(m => tab === 'h' ? m.id >= 21 : tab === 'b' ? m.src === 'shop' && m.id < 21 : (LLMNT.isDragon(m.id) || LLMNT.isBabyDragon(m.id)));
+    const row = m => { const has = own.includes(m.id), r = R[m.rarity];
+      const act = has ? '<i style="color:#7dff8a">✔ Punya</i>' : m.src === 'shop' ? `<button class="mini ${PROF.coin < m.price ? 'off' : ''}" onclick="LLK.mntBuy(${m.id})">🪙 ${m.price.toLocaleString('id')}</button>` : `<small style="color:#9a8ed0;max-width:96px;text-align:right">${m.info}</small>`;
+      return `<div class="it" style="border-color:${has ? r.col : '#3a2a78'}"><span class="ic"><img src="${LLMNT.iconURL(m.id, false)}" width="40" height="40" style="image-rendering:pixelated"></span><span><b style="color:${r.col}">${m.name}</b><small>${m.rarity} · ⚡ ${m.mult.toFixed(2)}×${LLMNT.isDragon(m.id) ? ' · 🌊 terbang di air' : ''}</small><small>${m.desc}</small></span>${act}</div>`; };
+    sheet('🐴 Kandang Mount', `<div class="note"><b>Mbak Sekar:</b> "Halo! Pilih teman perjalananmu. Mount yang sudah dibeli bisa dipasang di 🛡️ Hero → Mount." · 🪙 ${PROF.coin.toLocaleString('id')}</div>
+      <div class="tqb" style="margin-bottom:6px">${[['h', '🐾 Hewan'], ['b', '🧹 Benda'], ['n', '🐉 Naga']].map(([k, l]) => `<button class="${tab === k ? 'go px' : 'ghost'}" onclick="LLK.mntShop('${k}')">${l}</button>`).join('')}</div>
+      <div class="lst">${L.map(row).join('')}</div>`);
+  }
+  LLK.mntShop = mntShop;
+  LLK.mntBuy = id => { const m = LLMNT.byId(id); if (!m || m.src !== 'shop' || mntOwn().includes(id)) return; if (PROF.coin < m.price) { snd('bad'); hint('🪙 Gold belum cukup'); return; }
+    PROF.coin -= m.price; llGiveMount(id); PROF.mountId = id; PROF.riding = 1; save(); snd('win'); try { LLW.rideSync(); } catch (e) {} mntShop(id >= 21 ? 'h' : 'b'); hint(`🐾 ${m.name} siap ditunggangi!`); };
+  // drop boss: semua mount zona dicek (bukan hanya yang pertama)
+  llMountDropDg = function (zid, log) { LLMNT.LIST.filter(x => x.src === 'dg' && x.zones && x.zones.includes(zid)).forEach(m => { if (!mntOwn().includes(m.id) && Math.random() < m.rate * devM('drop')) llGiveMount(m.id, log); }); };
+  // Griffin: hadiah lulus Ujian Orb level 10
+  setInterval(() => { try { if (!PROF.made || mntOwn().includes(28)) return; const X = PROF.orbX || {}; if (Object.keys(X).some(k => +k >= 10 && X[k])) { llGiveMount(28); save(); sheet('🦅 Hadiah Ujian Orb!', `<div class="note" style="text-align:center">Kamu lulus Ujian Orb Level 10!<br>Mount legendaris <b style="color:#ffd23c">Griffin</b> sekarang milikmu.</div><button class="go px" onclick="closeSheet()">Hebat!</button>`); } } catch (e) {} }, 8000);
+
+  /* ---------- 5. Armor Shop + Knight Armory jadi satu toko ---------- */
+  const armTabs = cur => `<div class="tqb" style="margin-bottom:8px"><button class="${cur === 'a' ? 'go px' : 'ghost'}" onclick="LLW.shop('a')">🛡️ Armor</button><button class="${cur === 'ok' ? 'go px' : 'ghost'}" onclick="LLW.shop('ok')">⚜️ Orb Knight</button></div>`;
+  { const s0 = llShop; llShop = function (k) { const r = s0.apply(this, arguments); if (k === 'a' || k === 'ok') try { $('shB').insertAdjacentHTML('afterbegin', armTabs(k)); } catch (e) {} return r; }; }
+
+  /* ---------- 6. Quests jadi pusat ---------- */
+  { const q0 = llQuests; llQuests = function () { const r = q0.apply(this, arguments);
+      try { const B = $('shB'); if (B && !$('qRq') && window.LW) { const st = (LW._P().rq || {}), d = st.d === Math.floor((Date.now() + 7 * 3600e3) / 864e5) ? (st.done || []).filter(Boolean).length : 0;
+        const e = document.createElement('div'); e.className = 'lst'; e.style.marginBottom = '8px';
+        e.innerHTML = `<div class="it" id="qRq" style="cursor:default"><span class="ic">📋</span><span><b>Permintaan Warga · ${d}/3</b><small>Ganti tiap 00.00 WIB · setor ikan di 📍 Dermaga Tidecrest (barat desa Tidecrest)</small></span></div>`;
+        const inv = $('qInv'); if (inv) inv.closest('.lst').after(e); else B.insertBefore(e, B.firstChild); } } catch (e) {} return r; }; }
+
+  /* ---------- 7. Banner versi baru ---------- */
+  (function () {
+    if (!/^https?:/.test(location.protocol)) return;
+    let sig = null; const ban = document.createElement('button'); ban.id = 'llVer';
+    ban.textContent = '✨ Versi baru tersedia · ketuk untuk memperbarui';
+    ban.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 92px);transform:translateX(-50%);z-index:95;display:none;padding:8px 14px;border-radius:99px;border:2px solid #0a0618;background:linear-gradient(#ffe875,#e69210);color:#241304;font:900 12px system-ui;box-shadow:0 4px 0 #0a0618;cursor:pointer';
+    document.body.appendChild(ban);
+    ban.onclick = () => { try { saveP(); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', Date.now()); location.replace(u.toString()); };
+    const get = async () => { try { const r = await fetch(location.href.split('#')[0], { method: 'HEAD', cache: 'no-store' }); return [r.headers.get('etag'), r.headers.get('last-modified'), r.headers.get('content-length')].join('|'); } catch (e) { return null; } };
+    const chk = async () => { const s = await get(); if (!s) return; if (sig === null) { sig = s; return; } if (s !== sig) { const show = () => { if (window.LLK && LLK.busy && LLK.busy()) return setTimeout(show, 5000); ban.style.display = 'block'; }; show(); } };
+    chk(); setInterval(chk, 5 * 60e3);
+  })();
+
+  /* ---------- 8. Pengingat buat akun (mulai Lv 3, maks sekali sehari) ---------- */
+  setInterval(() => {
+    try {
+      if (!PROF.made || (PROF.lv || 1) < 3 || !window.__LLW || __LLW.mode !== 'play' || LLK.busy() || window.__wFrz) return;
+      const a = accGet(); if (a && !a.off) return;
+      const d = Math.floor((Date.now() + 7 * 3600e3) / 864e5); if (PROF.accNag === d) return; PROF.accNag = d; save();
+      sheet('🔐 Amankan karaktermu', `<div class="note">Karaktermu sekarang hanya tersimpan di HP ini. Kalau HP ganti atau data terhapus, progresmu bisa hilang!<br><br>Buat <b>Akun</b> (nama + PIN 6 angka) supaya tersimpan di server dan bisa dibuka di HP lain.</div>
+        <button class="go px" onclick="closeSheet();LLK.settings&&LLK.settings()">🔐 Buat Akun sekarang</button><button class="ghost" onclick="closeSheet()">Nanti saja</button>`);
+    } catch (e) {}
+  }, 20000);
+  LLK.settings = () => { try { llSettings(); } catch (e) {} };
+
+  /* ---------- 9. Lapor bug / saran ---------- */
+  function who() { let a = null; try { a = accGet(); } catch (e) {} if (a && a.off) a = null; if (!PROF.invGid) { PROF.invGid = 'g' + Math.random().toString(36).slice(2, 12); save(); } return { p_user: a ? a.u : '', p_tok: a ? a.tok : '', p_gid: PROF.invGid }; }
+  function lapor() {
+    sheet('💬 Lapor Bug / Saran', `<div class="note">Ceritakan apa yang terjadi (bug) atau ide/saranmu. Laporanmu dibaca guru/pengembang. Jangan menulis data pribadi.</div>
+      <div class="tqb" id="lpK" style="margin-bottom:6px">${[['bug', '🐞 Bug'], ['saran', '💡 Saran'], ['lain', '💬 Lainnya']].map(([k, l], i) => `<button class="${i ? 'ghost' : 'go px'}" data-k="${k}">${l}</button>`).join('')}</div>
+      <textarea id="lpM" maxlength="500" rows="5" placeholder="Contoh: Saat membuka Bag di Lv 4, tombolnya tidak bisa diketuk…" style="width:100%;padding:8px;border-radius:10px;border:2px solid #3a2a78;background:#120b28;color:#fff;font:14px system-ui"></textarea>
+      <button class="go px" id="lpGo">📨 Kirim</button><div class="note" id="lpS" style="display:none"></div>`);
+    let kat = 'bug';
+    $('lpK').querySelectorAll('button').forEach(b => b.onclick = () => { kat = b.dataset.k; $('lpK').querySelectorAll('button').forEach(x => x.className = x === b ? 'go px' : 'ghost'); });
+    $('lpGo').onclick = async () => {
+      const m = ($('lpM').value || '').trim(); if (m.length < 5) { hint('Tulis sedikit lebih jelas ya'); return; }
+      $('lpGo').disabled = true; const st = $('lpS'); st.style.display = 'block'; st.textContent = 'Mengirim…';
+      let r = null; try { r = await llRpc('ll_lapor_kirim', Object.assign(who(), { p_name: String(PROF.name || '').slice(0, 16), p_lv: PROF.lv || 1, p_ver: window.GAMEV || '', p_kat: kat, p_msg: m.slice(0, 500), p_ua: (navigator.userAgent || '').slice(0, 120) })); } catch (e) {}
+      if (r && r.ok) { st.innerHTML = '✅ Terima kasih! Laporanmu sudah terkirim.'; $('lpM').value = ''; snd('ok'); }
+      else { st.textContent = r && r.why === 'cepat' ? 'Tunggu 1 menit sebelum mengirim lagi.' : r && r.why === 'batas' ? 'Batas laporan hari ini sudah tercapai. Coba besok ya.' : 'Gagal terkirim (cek internet).'; }
+      $('lpGo').disabled = false;
+    };
+  }
+  LLK.lapor = lapor;
+  { const st0 = llSettings; llSettings = function () { const r = st0.apply(this, arguments);
+      try { const S = [...$('shB').querySelectorAll('.sec')].find(s => /Lainnya/.test(s.textContent)); const lst = S ? S.nextElementSibling : null;
+        if (lst && !$('stLap')) { lst.insertAdjacentHTML('afterbegin', '<div class="it" id="stLap"><span class="ic">💬</span><span><b>Lapor Bug / Saran</b><small>Kirim masukan ke guru/pengembang</small></span><i>Tulis</i></div>'); $('stLap').onclick = lapor; } } catch (e) {} return r; }; }
+
+  /* ---------- 10. Developer: saklar kunci level + daftar laporan ---------- */
+  { const d1 = openDev; openDev = function () { d1.apply(this, arguments);
+      try { const n = $('ksheet').querySelector('.note'); if (!n || $('dv76')) return; const w = document.createElement('div'); w.id = 'dv76'; w.className = 'tqb';
+        w.innerHTML = `<button class="go px" id="dvGate">${gOff() ? '🔓 Kunci level: MATI' : '🔒 Kunci level: NYALA'}</button><button class="go px" id="dvLap">💬 Laporan pemain</button>`; n.after(w);
+        $('dvGate').onclick = () => { try { localStorage.setItem('ll_gate_off', gOff() ? '0' : '1'); } catch (e) {} $('dvGate').textContent = gOff() ? '🔓 Kunci level: MATI' : '🔒 Kunci level: NYALA'; };
+        $('dvLap').onclick = async () => { const go = async () => { const r = await gmRpc('ll_lapor_list', { p_n: 60 });
+            if (!r || !r.ok) { if (r && r.why === 'pw') return; sheet('💬 Laporan pemain', '<div class="note">Gagal memuat (cek internet).</div>'); return; }
+            sheet('💬 Laporan pemain', `<div class="note">${(r.list || []).length} laporan terbaru</div><div class="lst">${(r.list || []).map(x => `<div class="it" style="cursor:default;display:block"><b>${{ bug: '🐞', saran: '💡', lain: '💬' }[x.k] || '💬'} ${hesc(x.n || '?')}</b> <small>Lv ${x.lv | 0} · ${hesc(x.v || '')} · ${new Date(x.t).toLocaleString('id-ID')}</small><div style="margin-top:4px;white-space:pre-wrap">${hesc(x.m || '')}</div></div>`).join('') || '<div class="note">Belum ada laporan.</div>'}</div>`); };
+          if (GMPW) return go();
+          sheet('💬 Laporan pemain', `<div class="note">Masukkan password Developer.</div><input id="lpP" type="password" style="width:100%;padding:8px;border-radius:8px;border:2px solid #3a2a78;background:#120b28;color:#fff;margin-bottom:8px"><button class="go px" id="lpPG">Buka</button>`);
+          $('lpPG').onclick = () => { GMPW = $('lpP').value || ''; go(); }; };
+      } catch (e) {} }; }
+})();
+
 /* v50 internal bridge */
 LLK.closeSheet=()=>{try{closeSheet()}catch(e){}};
 window.__V50_K={
@@ -15202,7 +15479,7 @@ function frameInner(){
       if(AV_GLOW>=3&&flyH<.05){const n2=AV_GLOW>=5?4:AV_GLOW>=4?3:2;for(let k=0;k<n2;k++){const a=now/700+k*2.1,r=9+Math.sin(now/300+k)*2;g.fillStyle=AV_GLOW>=5?'#ff9aff':'#fff6a0';g.fillRect(x+Math.round(Math.cos(a)*r),y-14+Math.round(Math.sin(a)*r*1.3),1,1);if((now/250+k|0)%3===0){g.fillRect(x+Math.round(Math.cos(a)*r)-1,y-14+Math.round(Math.sin(a)*r*1.3),3,1)}}}
       if(flyH>.05){g.globalAlpha=Math.min(1,flyH*1.5);g.fillStyle='#3a2010';g.fillRect(x-8,y-9,16,9);g.fillStyle='#a8743c';g.fillRect(x-7,y-8,14,7);g.fillStyle='#c8945a';g.fillRect(x-7,y-8,14,1);g.fillStyle='#8a5a2a';for(let k=-5;k<7;k+=3)g.fillRect(x+k,y-7,1,6);g.globalAlpha=1}}]);
     LIGHTS.push([PL.x-ox,PL.y-12-oy,46,'255,230,180'])}
-  LIFE.pre(g,ox,oy,now);W2.tick(dt,ox,oy,L,LIGHTS,now,dk,hr);if(window.__wLW)try{__wLW(g,L,LIGHTS,ox,oy,now,dt)}catch(e){}
+  LIFE.pre(g,ox,oy,now);W2.tick(dt,ox,oy,L,LIGHTS,now,dk,hr);if(window.__wLW)try{__wLW(g,L,LIGHTS,ox,oy,now,dt)}catch(e){}if(window.__wKM)try{__wKM(g,L,ox,oy,now,dt)}catch(e){}
   L.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
   if(CAM3D.on){for(const it of L){if(it[0]<-1e8){g=g0;it[2]()}else{g=og;hdSet(og,(it[0]>PL.y+250?PL.y:it[0])-oy);it[2]()}}g=g0;og.setTransform(1,0,0,1,0,0)}
   else{for(const it of L)it[2]()}
@@ -15406,7 +15683,7 @@ LLW.initTown=function(){if(TDONE)return;TDONE=true;initArena();const [kx,ky]=D.p
   /* Commander Valen (Main Quest) & Vice-Commander Lyra (Orb Knight Armory) interactive triggers */
   ACTS.push({x:OX*TS+8,y:(OY-1)*TS+4,r:20,ic:'🏰',lb:'Masuk Kastil',fn:()=>{if(mode==='play'&&window.llInvasion)llInvasion()}});window.__wTp=(x,y)=>{PL.x=x;PL.y=y};window.__wCastle=()=>({x:OX*TS+8,y:(OY-1)*TS+6});
   ACTS.push({x:OX*TS+8,y:(OY+2)*TS+14,r:26,ic:'📜',lb:'Commander Valen',fn:()=>{if(mode==='play'){if(window.LLV48)LLV48.onEvent('valen');LLW.quest()}}});
-  ACTS.push({x:(OX+5)*TS+8,y:(OY+6)*TS+14,r:26,ic:'🛡️',lb:'Knight Armory',fn:()=>{if(mode==='play')LLW.shop('ok')}});};
+  };
 /* ---------- tombol aksi (dulu di home.js World) ---------- */
 const actB=document.createElement('button');actB.id='act';actB.className='hide';document.body.appendChild(actB);let actK='',ACT=null;
 actB.onclick=()=>{SND.init();if(mode==='play'&&ACT&&!LLK.busy())ACT.fn()};
@@ -16084,6 +16361,40 @@ function openWhiteDragonTeaser(){const L=(LLK&&LLK.prof&&LLK.prof().lv)||1;SND.p
     g.strokeText('🐉 Pulau Naga Putih (Lv.45)',x,y-42);g.fillStyle='#fff6c8';g.fillText('🐉 Pulau Naga Putih (Lv.45)',x,y-42);
     g.strokeText('Segera Hadir',x,y-35);g.fillStyle='#93c5fd';g.fillText('Segera Hadir',x,y-35);},[[0,0]],[0,-22,36]);
   ACTS.push({x:wx,y:wy+10,r:24,ic:'🐉',lb:'Balon Selatan (Lv.45)',fn:openWhiteDragonTeaser});}
+/* ===== v76 · KANDANG MOUNT (bagian dunia) — padang timur Blacksmith, Baniara ===== */
+{const px=t=>t*TS+8,BX=319,BY=291,FX0=320,FX1=331,FY0=297,FY1=302;
+  const blk=(x,y)=>{BLK[y*N+x]=1;if(typeof OCC!=='undefined')OCC[y*N+x]=1};
+  for(let y=BY+1;y<=BY+3;y++)for(let x=BX;x<=BX+4;x++)blk(x,y);
+  for(let x=FX0;x<=FX1;x++){blk(x,FY0);blk(x,FY1)}for(let y=FY0;y<=FY1;y++){blk(FX0,y);blk(FX1,y)}
+  const txt=(g,t,x,y,c,s)=>{g.font=`bold ${s||6}px sans-serif`;g.textAlign='center';g.strokeStyle='#1a1020';g.lineWidth=1.8;g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)};
+  /* bangunan kandang */
+  addS(BX*TS+40,(BY+4)*TS,(g,x,y)=>{const L=x-40,T=y-62,R=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(L+a,T+b,w,h)};
+    R(2,26,76,36,'#7a4a24');R(4,28,72,32,'#a8683a');for(let i=4;i<76;i+=6)R(i,28,1,32,'#8a5430');
+    g.fillStyle='#b91c1c';g.beginPath();g.moveTo(L-4,T+30);g.lineTo(L+40,T+4);g.lineTo(L+84,T+30);g.closePath();g.fill();g.fillStyle='#7f1d1d';g.fillRect(L-4,T+28,88,3);g.fillStyle='#dc2626';g.fillRect(L+38,T+5,4,2);
+    R(28,38,24,24,'#4a2a14');R(30,40,20,22,'#6b3f1f');g.strokeStyle='#f1e6d0';g.lineWidth=1.5;g.beginPath();g.moveTo(L+31,T+41);g.lineTo(L+49,T+61);g.moveTo(L+49,T+41);g.lineTo(L+31,T+61);g.stroke();
+    R(8,36,12,9,'#fde68a');R(60,36,12,9,'#fde68a');R(13,36,2,9,'#7a4a24');R(65,36,2,9,'#7a4a24');
+    R(26,17,28,10,'#3d2410');R(27,18,26,8,'#f6e9c8');g.font='bold 6px sans-serif';g.textAlign='center';g.fillStyle='#5c2c16';g.fillText('MOUNT',L+40,T+24);
+    R(-2,56,10,6,'#d6b48a');R(72,56,10,6,'#d6b48a');txt(g,'🐴 Kandang Mount',x,T-3,'#ffe680',7)});
+  /* pagar */
+  const post=(g,x,y)=>{g.fillStyle='#4e3018';g.fillRect(x-2,y-9,4,11);g.fillStyle='#8a5a30';g.fillRect(x-1,y-8,2,9)};
+  const rail=(g,x0,x1,y)=>{g.fillStyle='#8a5a30';g.fillRect(x0,y-7,x1-x0,2);g.fillRect(x0,y-3,x1-x0,2)};
+  addS(FX0*TS,FY0*TS+12,(g,x,y)=>{const x1=x+(FX1-FX0+1)*TS;rail(g,x,x1,y);for(let i=x;i<=x1;i+=16)post(g,i,y)});
+  addS(FX0*TS,FY1*TS+12,(g,x,y)=>{const x1=x+(FX1-FX0+1)*TS;rail(g,x,x1,y);for(let i=x;i<=x1;i+=16)post(g,i,y)});
+  for(let yy=FY0+1;yy<FY1;yy++){addS(FX0*TS+2,yy*TS+12,(g,x,y)=>{g.fillStyle='#8a5a30';g.fillRect(x-1,y-16,2,16);post(g,x,y)});addS((FX1+1)*TS-2,yy*TS+12,(g,x,y)=>{g.fillStyle='#8a5a30';g.fillRect(x-1,y-16,2,16);post(g,x,y)})}
+  /* penjaga */
+  const KI={};const keeper=()=>{if(KI.k===undefined){try{KI.k=AV.kidImg({g:'p',hs:'kuncir',hc:'#5c2c16',sk:0,ec:'#24142c',hat:'h_wander',shirt:'s_wander',pants:'p_wander',shoes:'f_wander'},'down',0)}catch(e){KI.k=null}}return KI.k};
+  addS(px(319),px(299),(g,x,y)=>{const im=keeper();g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(x,y+1,6,2,0,0,7);g.fill();if(im)g.drawImage(im,0,0,16,32,x-8,y-30,16,32);txt(g,'Mbak Sekar · Kandang',x,y-33,'#9eeeff')},[[0,0]]);
+  ACTS.push({x:px(319),y:px(299)+8,r:22,ic:'🐴',lb:'Kandang Mount',fn:()=>{if(mode==='play'&&window.LLK&&LLK.mntShop)LLK.mntShop()}});
+  /* hewan contoh di kandang (berganti tiap hari) */
+  const AN=[];let day=-1;
+  const pick=()=>{const d=Math.floor((Date.now()+7*3600e3)/864e5);if(d===day)return;day=d;AN.length=0;const L=[21,22,23,24,25].sort((a,b)=>((a*d*7919)%97)-((b*d*7919)%97)).slice(0,3);
+    L.forEach((id,i)=>AN.push({id,x:px(FX0+2+i*3),y:px(FY0+2+(i%2)),tx:0,ty:0,w:0,dir:'left',f:0,ft:0}))};
+  window.__wKM=(g,L,ox,oy,now,dt)=>{if(Math.abs(PL.x-px(325))>VW||Math.abs(PL.y-px(299))>VH)return;pick();
+    for(const a of AN){a.w-=dt;if(a.w<=0){a.tx=px(FX0+1)+Math.random()*(FX1-FX0-1.5)*TS;a.ty=px(FY0+1)+Math.random()*(FY1-FY0-1.6)*TS;a.w=3+Math.random()*4}
+      const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),mv=d>2;if(mv){const s=Math.min(d,14*dt);a.x+=dx/d*s;a.y+=dy/d*s;a.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');a.ft+=dt;if(a.ft>.2){a.ft=0;a.f^=1}}
+      const A=a;L.push([A.y,2,()=>{const sp=LLMNT.sprite(A.id,A.dir,A.f),x=Math.round(A.x-ox),y=Math.round(A.y-oy);g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x,y,10,2.5,0,0,7);g.fill();if(sp.back)g.drawImage(sp.back,x-sp.ox,y-sp.oy);if(sp.front)g.drawImage(sp.front,x-sp.ox,y-sp.oy)}])}};
+}
+
 /* ===== v73 · LIVING WORLD (bagian dunia): Dermaga Tidecrest, papan, Master Fisher, Hidden Traveler, suasana ===== */
 {const DX=366,DY=209,px=t=>t*TS+8;
   window.__dockT=new Set([DY,DY+1,DY+2].map(y=>y*N+DX));window.__wHour=()=>hourNow();window.__wDock={x:px(DX),y:px(DY)};window.__wPL=()=>({x:PL.x,y:PL.y});
