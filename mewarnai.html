@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mewarnai Suara Ceria v2 - Selalu Aktif & Instan</title>
+    <style>
+        /* ================= RESET & VARIABEL DESAIN RAMAH ANAK ================= */
+        :root {
+            --bg-grad: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 50%, #fce7f3 100%);
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --green: #10b981;
+            --green-dark: #059669;
+            --amber: #f59e0b;
+            --rose: #f43f5e;
+            --violet: #8b5cf6;
+            --surface: rgba(255, 255, 255, 0.94);
+            --border-soft: #bae6fd;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --radius-lg: 22px;
+            --radius-md: 16px;
+            --radius-pill: 9999px;
+            --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.08);
+            --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background: var(--bg-grad);
+            color: var(--text-main);
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            overscroll-behavior: none;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ================= LAYAR PEMBUKA 1-KLIK (UNLOCK BROWSER) ================= */
+        .welcome-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: linear-gradient(145deg, #38bdf8 0%, #818cf8 50%, #f472b6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+
+        .welcome-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .welcome-card {
+            background: #ffffff;
+            border-radius: 32px;
+            padding: 32px 26px;
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+            border: 5px solid #fef08a;
+        }
+
+        .welcome-mascot {
+            font-size: 72px;
+            line-height: 1;
+            margin-bottom: 12px;
+            display: inline-block;
+            animation: floatSlow 2.2s ease-in-out infinite;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .welcome-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #0369a1;
+            margin-bottom: 8px;
+        }
+
+        .welcome-desc {
+            font-size: 0.98rem;
+            color: #475569;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .btn-start-giant {
+            width: 100%;
+            padding: 20px 24px;
+            border-radius: var(--radius-pill);
+            border: 4px solid #a7f3d0;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            font-size: 1.15rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-start-giant:hover {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .btn-start-giant:active {
+            transform: scale(0.97);
+        }
+
+        .btn-start-nomic {
+            margin-top: 14px;
+            background: transparent;
+            border: 2px solid #cbd5e1;
+            color: #64748b;
+            padding: 10px 20px;
+            border-radius: var(--radius-pill);
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .btn-start-nomic:hover {
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        /* ================= HEADER & MASKOT SUARA ================= */
+        header {
+            width: 100%;
+            background: var(--surface);
+            border-bottom: 3px solid var(--border-soft);
+            padding: 8px 14px;
+            box-shadow: var(--shadow-sm);
+            z-index: 20;
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .voice-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 260px;
+        }
+
+        .mic-btn {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            border: 4px solid #cbd5e1;
+            background: #e2e8f0;
+            color: #475569;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .mic-btn.active {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            border-color: #bbf7d0;
+            color: #ffffff;
+            animation: micGreenPulse 1.5s infinite;
+        }
+
+        .mic-btn.speaking {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-color: #fde68a;
+            color: #ffffff;
+        }
+
+        @keyframes micGreenPulse {
+            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            60% { box-shadow: 0 0 0 14px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        .mascot-bubble {
+            flex: 1;
+            max-width: 480px;
+            background: #fffbeb;
+            border: 2px solid #fde68a;
+            border-radius: var(--radius-md);
+            padding: 7px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 54px;
+        }
+
+        .mascot-emoji {
+            font-size: 32px;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        .mascot-emoji.talking {
+            animation: mascotBounce 0.4s ease-in-out infinite;
+        }
+
+        @keyframes mascotBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .mascot-text-wrap {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .mic-status-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #059669;
+            margin-bottom: 2px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #94a3b8;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .status-dot.live {
+            background: #22c55e;
+            animation: blinkDot 1s infinite;
+        }
+
+        .status-dot.speak {
+            background: #f59e0b;
+        }
+
+        @keyframes blinkDot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .mascot-speech {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #1e293b;
+            line-height: 1.25;
+            word-wrap: break-word;
+        }
+
+        .heard-live {
+            font-size: 0.75rem;
+            color: #0284c7;
+            font-weight: 700;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ================= TOMBOL AKSI HEADER ================= */
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 8px 13px;
+            border-radius: var(--radius-pill);
+            font-size: 0.8rem;
+            font-weight: 800;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.12s ease, background 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-auto-on {
+            background: #10b981;
+            color: #ffffff;
+            border-color: #6ee7b7;
+        }
+
+        .btn-auto-off {
+            background: #e2e8f0;
+            color: #334155;
+            border-color: #cbd5e1;
+        }
+
+        .btn-violet {
+            background: #ede9fe;
+            color: #6d28d9;
+            border-color: #c4b5fd;
+        }
+
+        .btn-amber {
+            background: #fef3c7;
+            color: #b45309;
+            border-color: #fcd34d;
+        }
+
+        .btn-rose {
+            background: #ffe4e6;
+            color: #be123c;
+            border-color: #fda4af;
+        }
+
+        .btn-sky {
+            background: #0ea5e9;
+            color: #ffffff;
+            border-color: #7dd3fc;
+        }
+
+        /* ================= BARIS PILIHAN TEMPLATE ================= */
+        .template-strip {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.78);
+            border-bottom: 2px solid #e0f2fe;
+            padding: 7px 12px;
+            z-index: 15;
+        }
+
+        .template-scroll {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            overflow-x: auto;
+            padding-bottom: 3px;
+            scrollbar-width: thin;
+        }
+
+        .template-btn {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            border-radius: var(--radius-md);
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            color: #334155;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .template-btn:hover {
+            border-color: #7dd3fc;
+        }
+
+        .template-btn.active {
+            background: #dbeafe;
+            border-color: #3b82f6;
+            color: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 8px rgba(59, 130, 246, 0.25);
+        }
+
+        /* ================= AREA KANVAS 2 LAYER ================= */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 12px;
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            min-height: 0;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 1020px;
+            height: 55vh;
+            min-height: 300px;
+            background: #ffffff;
+            border-radius: 26px;
+            border: 4px solid #7dd3fc;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .canvas-wrapper canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        #drawCanvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        #outlineCanvas {
+            pointer-events: none;
+        }
+
+        .toast {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.85);
+            color: #ffffff;
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 7px 16px;
+            border-radius: var(--radius-pill);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            z-index: 30;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        /* ================= FOOTER: PALET WARNA & UKURAN KUAS ================= */
+        footer {
+            width: 100%;
+            background: var(--surface);
+            border-top: 3px solid var(--border-soft);
+            padding: 10px 14px;
+            z-index: 20;
+        }
+
+        .footer-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .palette {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .color-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid #ffffff;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .color-btn.rainbow {
+            background: conic-gradient(#ef4444, #f97316, #eab308, #22c55e, #3b82f6, #a855f7, #ec4899, #ef4444);
+        }
+
+        .color-btn.eraser {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .color-btn.active {
+            transform: scale(1.22);
+            box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px #3b82f6, 0 6px 14px rgba(0, 0, 0, 0.22);
+            z-index: 5;
+        }
+
+        .brush-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f1f5f9;
+            padding: 5px;
+            border-radius: var(--radius-md);
+            border: 2px solid #e2e8f0;
+            margin: 0 auto;
+        }
+
+        .size-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 12px;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            color: #334155;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .size-btn.active {
+            background: #3b82f6;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        .dot-sm { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+        .dot-md { width: 15px; height: 15px; border-radius: 50%; background: currentColor; }
+        .dot-lg { width: 21px; height: 21px; border-radius: 50%; background: currentColor; }
+
+        /* ================= MODAL DAFTAR KATA & UJI KETIK ================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            z-index: 90;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+
+        .modal-backdrop.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            background: #ffffff;
+            border-radius: 26px;
+            max-width: 560px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 22px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+            border: 4px solid #c4b5fd;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .modal-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #5b21b6;
+        }
+
+        .modal-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            background: #f1f5f9;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            color: #475569;
+        }
+
+        .test-form {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .test-input {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 14px;
+            border: 2px solid #c4b5fd;
+            font-size: 0.9rem;
+            font-weight: 600;
+            outline: none;
+        }
+
+        .test-input:focus {
+            border-color: #7c3aed;
+        }
+
+        .word-section {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            font-size: 0.82rem;
+            line-height: 1.5;
+            color: #334155;
+        }
+
+        .word-section strong {
+            color: #0369a1;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* ================= RESPONSIF ================= */
+        @media (max-width: 640px) {
+            .canvas-wrapper { height: 50vh; }
+            .btn-text-hide { display: none; }
+            .color-btn { width: 36px; height: 36px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= LAYAR PEMBUKA 1-KLIK ================= -->
+    <div id="welcomeOverlay" class="welcome-overlay">
+        <div class="welcome-card">
+            <div class="welcome-mascot">🐻🎨</div>
+            <h1 class="welcome-title">Mewarnai Suara Ceria</h1>
+            <p class="welcome-desc">
+                Cukup sebut nama hewan, kendaraan, atau warna—langsung digambar seketika!
+                Mikrofon akan selalu aktif mendengarkan si kecil.
+            </p>
+            <button id="startWithMicBtn" type="button" class="btn-start-giant">
+                <span>🎤</span>
+                <span>MULAI MAIN &amp; NYALAKAN MIK</span>
+            </button>
+            <button id="startNoMicBtn" type="button" class="btn-start-nomic">
+                Main Tanpa Mik
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= HEADER & STATUS MIKROFON ================= -->
+    <header>
+        <div class="header-inner">
+            <div class="voice-bar">
+                <button id="micBtn" type="button" class="mic-btn" title="Nyalakan / Matikan Mikrofon">
+                    <span id="micIcon">🎤</span>
+                </button>
+                <div class="mascot-bubble">
+                    <span id="mascotEmoji" class="mascot-emoji">🐻</span>
+                    <div class="mascot-text-wrap">
+                        <div class="mic-status-row">
+                            <span id="statusDot" class="status-dot"></span>
+                            <span id="statusText">Mikrofon Belum Aktif</span>
+                        </div>
+                        <div id="mascotSpeech" class="mascot-speech">
+                            Halo! Bilang "kucing", "mobil", atau "warna pelangi" ya!
+                        </div>
+                        <div id="heardLive" class="heard-live"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-bar">
+                <button id="autoDrawToggle" type="button" class="btn btn-auto-on" title="Mode Auto Gambar">
+                    <span id="autoDrawIcon">✨</span>
+                    <span id="autoDrawLabel">Auto Gambar</span>
+                </button>
+                <button id="openModalBtn" type="button" class="btn btn-violet" title="Daftar Kata & Uji Ketik">
+                    <span>💡</span>
+                    <span>Daftar Kata / Ketik</span>
+                </button>
+                <button id="undoBtn" type="button" class="btn btn-amber" title="Batal (Undo)">
+                    <span>↩️</span>
+                    <span class="btn-text-hide">Batal</span>
+                </button>
+                <button id="clearBtn" type="button" class="btn btn-rose" title="Hapus Semua">
+                    <span>🗑️</span>
+                    <span class="btn-text-hide">Hapus</span>
+                </button>
+                <button id="saveBtn" type="button" class="btn btn-sky" title="Simpan PNG">
+                    <span>💾</span>
+                    <span class="btn-text-hide">Simpan</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= BARIS PILIHAN TEMPLATE ================= -->
+    <section class="template-strip">
+        <div id="templateScroll" class="template-scroll"></div>
+    </section>
+
+    <!-- ================= AREA KANVAS 2 LAYER ================= -->
+    <main>
+        <div id="canvasWrapper" class="canvas-wrapper">
+            <canvas id="drawCanvas"></canvas>
+            <canvas id="outlineCanvas"></canvas>
+            <div id="toast" class="toast">Pesan</div>
+        </div>
+    </main>
+
+    <!-- ================= FOOTER: PALET WARNA & UKURAN KUAS ================= -->
+    <footer>
+        <div class="footer-inner">
+            <div id="colorPalette" class="palette"></div>
+            <div class="brush-group">
+                <button type="button" data-size="10" class="size-btn">
+                    <span class="dot-sm"></span><span>Kecil</span>
+                </button>
+                <button type="button" data-size="24" class="size-btn active">
+                    <span class="dot-md"></span><span>Sedang</span>
+                </button>
+                <button type="button" data-size="42" class="size-btn">
+                    <span class="dot-lg"></span><span>Besar</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= MODAL DAFTAR KATA & UJI KETIK ================= -->
+    <div id="wordModal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 class="modal-title">💡 Daftar Kata &amp; Uji Ketik</h2>
+                <button id="closeModalBtn" type="button" class="modal-close">&times;</button>
+            </div>
+
+            <form id="testForm" class="test-form">
+                <input id="testInput" type="text" class="test-input" placeholder="Ketik perintah, misal: meong, brem, warna pelangi...">
+                <button type="submit" class="btn btn-violet">Kirim</button>
+            </form>
+
+            <div class="word-section">
+                <strong>🐾 Hewan (8):</strong>
+                kucing / meong, anjing / guk, ikan, gajah, kupu-kupu, bebek / kwek, kelinci, dinosaurus / dino
+            </div>
+            <div class="word-section">
+                <strong>🚗 Kendaraan (6):</strong>
+                mobil / brem, pesawat / terbang, kapal laut / perahu, kereta api / tut, roket, truk
+            </div>
+            <div class="word-section">
+                <strong>🌈 Benda &amp; Alam (7):</strong>
+                rumah, matahari, bunga, es krim, bintang, balon, kanvas kosong / bersih
+            </div>
+            <div class="word-section">
+                <strong>🎨 Warna, Kuas &amp; Aksi:</strong>
+                merah, biru, kuning, hijau, oranye/jingga, ungu, pink/merah muda, coklat, hitam, putih, pelangi, penghapus, kecil, sedang, besar, hapus semua, batal/undo
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script>
+        /**
+         * Mewarnai Suara Ceria v2
+         * Fokus: Always-On Speech Recognition (id-ID), Watchdog Anti-Mati,
+         * Anti-Gema TTS + Safety Timeout, dan Interim Instant Matching.
+         */
+
+        // =========================================================================
+        // 1. WEB AUDIO API (EFEK SUARA RINGAN)
+        // =========================================================================
+        let audioCtx = null;
+        function unlockAudio() {
+            try {
+                if (!audioCtx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) audioCtx = new AC();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch (e) {}
+        }
+
+        function playTone(type = 'pop') {
+            try {
+                if (!audioCtx) return;
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+
+                if (type === 'pop') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(860, now + 0.08);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.11);
+                } else if (type === 'ting') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(660, now);
+                    osc.frequency.setValueAtTime(990, now + 0.07);
+                    gain.gain.setValueAtTime(0.13, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.start(now);
+                    osc.stop(now + 0.23);
+                } else if (type === 'oops') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(340, now);
+                    osc.frequency.exponentialRampToValueAtTime(220, now + 0.16);
+                    gain.gain.setValueAtTime(0.11, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                    osc.start(now);
+                    osc.stop(now + 0.19);
+                }
+            } catch (e) {}
+        }
+
+        // =========================================================================
+        // 2. KONFIGURASI WARNA
+        // =========================================================================
+        const COLORS = [
+            { id: 'merah',     name: 'Merah',      hex: '#ef4444', keywords: ['merah', 'red'] },
+            { id: 'oranye',    name: 'Oranye',     hex: '#f97316', keywords: ['oranye', 'oren', 'jingga', 'orange'] },
+            { id: 'kuning',    name: 'Kuning',     hex: '#facc15', keywords: ['kuning', 'yellow'] },
+            { id: 'hijau',     name: 'Hijau',      hex: '#22c55e', keywords: ['hijau', 'ijo', 'green'] },
+            { id: 'biru-muda', name: 'Biru Muda',  hex: '#38bdf8', keywords: ['biru muda', 'langit', 'cyan'] },
+            { id: 'biru',      name: 'Biru',       hex: '#2563eb', keywords: ['biru tua', 'biru', 'blue'] },
+            { id: 'ungu',      name: 'Ungu',       hex: '#a855f7', keywords: ['ungu', 'purple'] },
+            { id: 'pink',      name: 'Pink',       hex: '#f472b6', keywords: ['pink', 'merah muda', 'ping'] },
+            { id: 'coklat',    name: 'Cokelat',    hex: '#92400e', keywords: ['cokelat', 'coklat', 'brown'] },
+            { id: 'hitam',     name: 'Hitam',      hex: '#1e293b', keywords: ['hitam', 'item', 'black'] },
+            { id: 'putih',     name: 'Putih',      hex: '#ffffff', keywords: ['putih', 'white'] },
+            { id: 'pelangi',   name: 'Pelangi',    hex: 'rainbow', keywords: ['pelangi', 'warna warni', 'rainbow'] },
+            { id: 'penghapus', name: 'Penghapus',  hex: 'eraser',  keywords: ['penghapus', 'hapus coretan', 'eraser'] }
+        ];
+
+        // =========================================================================
+        // 3. KATALOG 20 GAMBAR LINE-ART CANVAS 2D (KOORDINAT DASAR 800x600)
+        // =========================================================================
+        const TEMPLATES = [
+            {
+                id: 'kosong', name: 'Kosong', emoji: '📄',
+                keywords: ['kosong', 'polos', 'kertas kosong'],
+                draw: () => {}
+            },
+            // --- HEWAN (8) ---
+            {
+                id: 'kucing', name: 'Kucing', emoji: '🐱',
+                keywords: ['kucing', 'meong', 'pus', 'cat', 'kitty'],
+                draw: (c) => {
+                    c.beginPath(); c.ellipse(400, 430, 115, 105, 0, 0, Math.PI * 2); c.stroke();
+                    c.lineWidth = 6;
+                    c.beginPath(); c.ellipse(400, 445, 60, 62, 0, 0, Math.PI * 2); c.stroke();
+                    c.lineWidth = 10;
+                    c.beginPath(); c.moveTo(510, 455); c.bezierCurveTo(600, 465, 640, 380, 590, 340); c.bezierCurveTo(560, 315, 540, 355, 570, 375); c.stroke();
+                    c.beginPath(); c.ellipse(345, 522, 34, 24, 0, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.ellipse(455, 522, 34, 24, 0, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.moveTo(278, 205); c.lineTo(250, 90); c.lineTo(355, 148); c.stroke();
+                    c.beginPath(); c.moveTo(522, 205); c.lineTo(550, 90); c.lineTo(445, 148); c.stroke();
+                    c.beginPath(); c.ellipse(400, 240, 142, 118, 0, 0, Math.PI * 2); c.stroke();
+                    c.fillStyle = '#111827';
+                    c.beginPath(); c.arc(345, 225, 17, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(455, 225, 17, 0, Math.PI * 2); c.fill();
+                    c.fillStyle = '#ffffff';
+                    c.beginPath(); c.arc(351, 219, 5, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(461, 219, 5, 0, Math.PI * 2); c.fill();
+                    c.fillStyle = '#111827';
+                    c.beginPath(); c.moveTo(385, 258); c.lineTo(415, 258); c.lineTo(400, 278); c.closePath(); c.fill();
+                    c.beginPath(); c.moveTo(400, 278); c.quadraticCurveTo(380, 305, 360, 292); c.stroke();
+                    c.beginPath(); c.moveTo(400, 278); c.quadraticCurveTo(420, 305, 440, 292); c.stroke();
+                    c.lineWidth = 7;
+                    c.beginPath(); c.moveTo(220, 245); c.lineTo(295, 255); c.moveTo(215, 275); c.lineTo(295, 275); c.stroke();
+                    c.beginPath(); c.moveTo(580, 245); c.lineTo(505, 255); c.moveTo(585, 275); c.lineTo(505, 275); c.stroke();
+                }
+            },
+            {
+                id: 'anjing', name: 'Anjing', emoji: '🐶',
+                keywords: ['anjing', 'guk', 'guguk', 'dog', 'doggy', 'puppy'],
+                draw: (c) => {
+                    c.beginPath(); c.ellipse(245, 255, 48, 105, 0.25, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.ellipse(555, 255, 48, 105, -0.25, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.ellipse(400, 440, 110, 95, 0, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.moveTo(505, 430); c.quadraticCurveTo(580, 380, 565, 340); c.stroke();
+                    c.beginPath(); c.ellipse(340, 520, 35, 24, 0, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.ellipse(460, 520, 35, 24, 0, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.ellipse(400, 235, 130, 118, 0, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.roundRect(330, 338, 140, 26, 12); c.stroke();
+                    c.beginPath(); c.arc(400, 378, 16, 0, Math.PI * 2); c.stroke();
+                    c.fillStyle = '#111827';
+                    c.beginPath(); c.arc(348, 212, 16, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(452, 212, 16, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.ellipse(400, 268, 52, 38, 0, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.ellipse(400, 252, 22, 15, 0, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.moveTo(384, 286); c.quadraticCurveTo(400, 328, 416, 286); c.stroke();
+                }
+            },
+            {
+                id: 'ikan', name: 'Ikan', emoji: '🐟',
+                keywords: ['ikan', 'fish', 'nemo'],
+                draw: (c) => {
+                    c.beginPath(); c.moveTo(300, 188); c.quadraticCurveTo(400, 85, 505, 200); c.stroke();
+                    c.beginPath(); c.moveTo(330, 412); c.quadraticCurveTo(400, 495, 470, 405); c.stroke();
+                    c.beginPath(); c.moveTo(555, 300); c.lineTo(685, 185); c.quadraticCurveTo(650, 300, 685, 415); c.closePath(); c.stroke();
+                    c.beginPath(); c.moveTo(140, 300); c.bezierCurveTo(190, 155, 480, 155, 560, 300); c.bezierCurveTo(480, 445, 190, 445, 140, 300); c.stroke();
+                    c.beginPath(); c.moveTo(270, 198); c.quadraticCurveTo(310, 300, 270, 402); c.stroke();
+                    c.beginPath(); c.arc(220, 265, 22, 0, Math.PI * 2); c.stroke();
+                    c.fillStyle = '#111827';
+                    c.beginPath(); c.arc(220, 265, 10, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.moveTo(155, 315); c.quadraticCurveTo(195, 345, 230, 325); c.stroke();
+                    c.beginPath(); c.moveTo(340, 310); c.quadraticCurveTo(410, 275, 430, 330); c.quadraticCurveTo(395, 375, 340, 335); c.stroke();
+                    c.lineWidth = 7;
+                    c.beginPath(); c.arc(110, 210, 16, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.arc(85, 150, 24, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.arc(135, 105, 14, 0, Math.PI * 2); c.stroke();
+                }
+            },
+            {
+                id: 'gajah', name: 'Gajah', emoji: '🐘',
+                keywords: ['gajah', 'elephant'],
+                draw: (c) => {
+                    c.beginPath();
+                    c.moveTo(330, 220); c.bezierCurveTo(480, 170, 650, 220, 650, 350);
+                    c.lineTo(650, 490); c.lineTo(570, 490); c.lineTo(570, 420);
+                    c.lineTo(450, 420); c.lineTo(450, 490); c.lineTo(370, 490); c.lineTo(370, 390);
+                    c.stroke();
+                    c.beginPath(); c.moveTo(650, 320); c.quadraticCurveTo(705, 340, 695, 405); c.stroke();
+                    c.beginPath(); c.moveTo(340, 205); c.bezierCurveTo(455, 160, 485, 335, 365, 365); c.bezierCurveTo(330, 375, 315, 330, 325, 290); c.stroke();
+                    c.beginPath(); c.moveTo(355, 210); c.bezierCurveTo(310, 140, 185, 160, 175, 265);
+                    c.bezierCurveTo(170, 315, 165, 385, 115, 395); c.bezierCurveTo(85, 400, 75, 365, 100, 350); c.stroke();
+                    c.beginPath(); c.moveTo(370, 390); c.bezierCurveTo(310, 390, 260, 360, 230, 330);
+                    c.bezierCurveTo(215, 385, 180, 445, 115, 440); c.bezierCurveTo(70, 435, 55, 375, 85, 335); c.stroke();
+                    c.beginPath(); c.moveTo(225, 320); c.quadraticCurveTo(195, 340, 180, 315); c.stroke();
+                    c.fillStyle = '#111827';
+                    c.beginPath(); c.arc(245, 245, 14, 0, Math.PI * 2); c.fill();
+                }
+            },
+            {
+                id: 'kupu', name: 'Kupu-kupu', emoji: '🦋',
+                keywords: ['kupu', 'kupu kupu', 'butterfly'],
+                draw: (c) => {
+                    c.beginPath(); c.moveTo(375, 265); c.bezierCurveTo(240, 80, 90, 130, 120, 270); c.bezierCurveTo(140, 340, 270, 345, 370, 315); c.stroke();
+                    c.beginPath(); c.moveTo(425, 265); c.bezierCurveTo(560, 80, 710, 130, 680, 270); c.bezierCurveTo(660, 340, 530, 345, 430, 315); c.stroke();
+                    c.beginPath(); c.moveTo(372, 330); c.bezierCurveTo(230, 345, 160, 450, 225, 510); c.bezierCurveTo(285, 555, 365, 480, 380, 390); c.stroke();
+                    c.beginPath(); c.moveTo(428, 330); c.bezierCurveTo(570, 345, 640, 450, 575, 510); c.bezierCurveTo(515, 555, 435, 480, 420, 390); c.stroke();
+                    c.lineWidth = 8;
+                    c.beginPath(); c.arc(220, 230, 40, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.arc(580, 230, 40, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.arc(275, 435, 28, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.arc(525, 435, 28, 0, Math.PI * 2); c.stroke();
+                    c.lineWidth = 10;
+                    c.beginPath(); c.roundRect(372, 210, 56, 250, 28); c.stroke();
+                    c.beginPath(); c.arc(400, 175, 40, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.moveTo(380, 138); c.quadraticCurveTo(345, 75, 315, 95); c.stroke();
+                    c.beginPath(); c.moveTo(420, 138); c.quadraticCurveTo(455, 75, 485, 95); c.stroke();
+                    c.fillStyle = '#111827';
+                    c.beginPath(); c.arc(386, 168, 6, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(414, 168, 6, 0, Math.PI * 2); c.fill();
+                }
+            },
+            {
+                id: 'bebek', name: 'Bebek', emoji: '🦆',
+                keywords: ['bebek', 'kwek', 'wek', 'duck', 'itik'],
+                draw: (c) => {
+                    c.beginPath();
+                    c.moveTo(270, 330); c.bezierCurveTo(240, 470, 430, 520, 560, 450);
+                    c.bezierCurveTo(640, 405, 650, 310, 600, 280); c.bezierCurveTo(560, 330, 470, 340, 415, 300);
+                    c.stroke();
+                    c.beginPath(); c.arc(320, 225, 92, 0.3, Math.PI * 1.9); c.stroke();
+                    c.beginPath(); c.moveTo(232, 215); c.quadraticCurveTo(155, 220, 165, 255); c.quadraticCurveTo(195, 278, 245, 260); c.stroke();
+                    c.beginPath(); c.moveTo(370, 365); c.quadraticCurveTo(490, 335, 515, 410); c.quadraticCurveTo(430, 445, 370, 390); c.stroke();
+                    c.fillStyle = '#111827';
+                    c.beginPath(); c.arc(295, 200, 14, 0, Math.PI * 2); c.fill();
+                    c.lineWidth = 8;
+                    c.beginPath();
+                    for (let x = 140; x < 640; x += 100) {
+                        c.moveTo(x, 510); c.quadraticCurveTo(x + 50, 480, x + 100, 510);
+                    }
+                    c.stroke();
+                }
+            },
+            {
+                id: 'kelinci', name: 'Kelinci', emoji: '🐰',
+                keywords: ['kelinci', 'bunny', 'rabbit'],
+                draw: (c) => {
+                    c.beginPath(); c.ellipse(340, 140, 34, 105, -0.15, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.ellipse(460, 140, 34, 105, 0.15, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.ellipse(400, 445, 105, 95, 0, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.ellipse(335, 528, 42, 24, 0, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.ellipse(465, 528, 42, 24, 0, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.arc(518, 465, 32, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.ellipse(400, 290, 118, 98, 0, 0, Math.PI * 2); c.stroke();
+                    c.fillStyle = '#111827';
+                    c.beginPath(); c.arc(355, 275, 15, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(445, 275, 15, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.ellipse(400, 305, 14, 10, 0, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.moveTo(400, 315); c.quadraticCurveTo(382, 336, 365, 324); c.stroke();
+                    c.beginPath(); c.moveTo(400, 315); c.quadraticCurveTo(418, 336, 435, 324); c.stroke();
+                    c.beginPath(); c.rect(388, 328, 24, 20); c.stroke();
+                }
+            },
+            {
+                id: 'dino', name: 'Dinosaurus', emoji: '🦕',
+                keywords: ['dino', 'dinosaurus', 'dinosaur', 'trex'],
+                draw: (c) => {
+                    c.beginPath();
+                    c.moveTo(315, 240); c.lineTo(355, 220); c.lineTo(345, 265);
+                    c.lineTo(395, 245); c.lineTo(415, 285);
+                    c.lineTo(465, 260); c.lineTo(485, 305);
+                    c.stroke();
+                    c.beginPath();
+                    c.moveTo(210, 175);
+                    c.bezierCurveTo(170, 120, 290, 95, 320, 175);
+                    c.lineTo(345, 290);
+                    c.bezierCurveTo(460, 265, 570, 320, 675, 420);
+                    c.bezierCurveTo(580, 445, 540, 435, 515, 435);
+                    c.lineTo(515, 515); c.lineTo(445, 515); c.lineTo(445, 440);
+                    c.lineTo(345, 440); c.lineTo(345, 515); c.lineTo(275, 515); c.lineTo(275, 390);
+                    c.bezierCurveTo(255, 335, 255, 255, 245, 225);
+                    c.bezierCurveTo(190, 230, 170, 200, 210, 175);
+                    c.stroke();
+                    c.fillStyle = '#111827';
+                    c.beginPath(); c.arc(250, 155, 11, 0, Math.PI * 2); c.fill();
+                    c.lineWidth = 7;
+                    c.beginPath(); c.arc(410, 355, 24, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.arc(480, 375, 16, 0, Math.PI * 2); c.stroke();
+                }
+            },
+
+            // --- KENDARAAN (6) ---
+            {
+                id: 'mobil', name: 'Mobil', emoji: '🚗',
+                keywords: ['mobil', 'brem', 'car', 'sedan'],
+                draw: (c) => {
+                    c.beginPath();
+                    c.moveTo(110, 420); c.lineTo(110, 340); c.quadraticCurveTo(110, 300, 160, 295);
+                    c.lineTo(235, 285); c.lineTo(295, 185); c.quadraticCurveTo(315, 160, 360, 160);
+                    c.lineTo(495, 160); c.quadraticCurveTo(540, 160, 565, 190);
+                    c.lineTo(625, 285); c.lineTo(675, 300); c.quadraticCurveTo(705, 310, 705, 345);
+                    c.lineTo(705, 420); c.lineTo(630, 420);
+                    c.moveTo(305, 420); c.lineTo(500, 420);
+                    c.moveTo(110, 420); c.lineTo(175, 420);
+                    c.stroke();
+                    c.beginPath(); c.moveTo(275, 285); c.lineTo(318, 205); c.lineTo(415, 205); c.lineTo(415, 285); c.closePath(); c.stroke();
+                    c.beginPath(); c.moveTo(445, 205); c.lineTo(525, 205); c.lineTo(580, 285); c.lineTo(445, 285); c.closePath(); c.stroke();
+                    c.beginPath(); c.arc(240, 425, 62, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.arc(240, 425, 26, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.arc(565, 425, 62, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.arc(565, 425, 26, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.roundRect(665, 330, 38, 32, 10); c.stroke();
+                }
+            },
+            {
+                id: 'pesawat', name: 'Pesawat', emoji: '✈️',
+                keywords: ['pesawat', 'ngeng', 'terbang', 'plane', 'kapal terbang'],
+                draw: (c) => {
+                    c.beginPath(); c.moveTo(355, 245); c.lineTo(275, 110); c.lineTo(360, 110); c.lineTo(460, 240); c.stroke();
+                    c.beginPath(); c.moveTo(155, 260); c.lineTo(105, 160); c.lineTo(180, 160); c.lineTo(245, 250); c.stroke();
+                    c.beginPath();
+                    c.moveTo(135, 285); c.bezierCurveTo(135, 250, 220, 240, 380, 240);
+                    c.lineTo(580, 245); c.bezierCurveTo(675, 250, 720, 295, 710, 335);
+                    c.bezierCurveTo(700, 370, 645, 385, 570, 385); c.lineTo(220, 375);
+                    c.bezierCurveTo(155, 370, 125, 330, 135, 285);
+                    c.stroke();
+                    c.beginPath(); c.moveTo(360, 350); c.lineTo(265, 495); c.lineTo(365, 495); c.lineTo(480, 365); c.stroke();
+                    c.beginPath(); c.moveTo(565, 250); c.lineTo(565, 305); c.lineTo(675, 305); c.stroke();
+                    [290, 365, 440, 515].forEach(x => {
+                        c.beginPath(); c.arc(x, 300, 21, 0, Math.PI * 2); c.stroke();
+                    });
+                }
+            },
+            {
+                id: 'kapal', name: 'Kapal Laut', emoji: '🚢',
+                keywords: ['kapal', 'perahu', 'ship', 'boat'],
+                draw: (c) => {
+                    c.beginPath(); c.roundRect(330, 125, 55, 95, 8); c.stroke();
+                    c.beginPath(); c.roundRect(425, 145, 50, 75, 8); c.stroke();
+                    c.lineWidth = 7;
+                    c.beginPath(); c.arc(345, 90, 20, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.arc(385, 65, 25, 0, Math.PI * 2); c.stroke();
+                    c.lineWidth = 10;
+                    c.beginPath(); c.roundRect(260, 220, 280, 105, 14); c.stroke();
+                    [320, 400, 480].forEach(x => {
+                        c.beginPath(); c.arc(x, 272, 22, 0, Math.PI * 2); c.stroke();
+                    });
+                    c.beginPath(); c.moveTo(110, 325); c.lineTo(690, 325); c.lineTo(625, 465); c.lineTo(175, 465); c.closePath(); c.stroke();
+                    c.beginPath(); c.moveTo(138, 385); c.lineTo(662, 385); c.stroke();
+                    c.beginPath();
+                    for (let x = 70; x < 680; x += 120) {
+                        c.moveTo(x, 505); c.quadraticCurveTo(x + 60, 465, x + 120, 505);
+                    }
+                    c.stroke();
+                }
+            },
+            {
+                id: 'kereta', name: 'Kereta Api', emoji: '🚂',
+                keywords: ['kereta', 'tut', 'sepur', 'train'],
+                draw: (c) => {
+                    c.beginPath(); c.moveTo(555, 245); c.lineTo(540, 160); c.lineTo(620, 160); c.lineTo(605, 245); c.stroke();
+                    c.lineWidth = 7;
+                    c.beginPath(); c.arc(565, 120, 22, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.arc(515, 95, 28, 0, Math.PI * 2); c.stroke();
+                    c.lineWidth = 10;
+                    c.beginPath(); c.roundRect(145, 165, 185, 255, 10); c.stroke();
+                    c.beginPath(); c.moveTo(125, 165); c.lineTo(350, 165); c.lineTo(340, 135); c.lineTo(135, 135); c.closePath(); c.stroke();
+                    c.beginPath(); c.roundRect(180, 205, 115, 90, 12); c.stroke();
+                    c.beginPath(); c.roundRect(330, 245, 320, 175, 15); c.stroke();
+                    c.beginPath(); c.moveTo(650, 350); c.lineTo(715, 420); c.lineTo(650, 420); c.closePath(); c.stroke();
+                    c.beginPath(); c.arc(235, 445, 58, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.arc(235, 445, 22, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.arc(420, 455, 46, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.arc(565, 455, 46, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.moveTo(70, 510); c.lineTo(730, 510); c.stroke();
+                }
+            },
+            {
+                id: 'roket', name: 'Roket', emoji: '🚀',
+                keywords: ['roket', 'rocket', 'angkasa'],
+                draw: (c) => {
+                    c.beginPath(); c.moveTo(310, 330); c.quadraticCurveTo(220, 380, 230, 465); c.lineTo(315, 430); c.stroke();
+                    c.beginPath(); c.moveTo(490, 330); c.quadraticCurveTo(580, 380, 570, 465); c.lineTo(485, 430); c.stroke();
+                    c.beginPath();
+                    c.moveTo(400, 75); c.bezierCurveTo(495, 165, 515, 315, 475, 445);
+                    c.lineTo(325, 445); c.bezierCurveTo(285, 315, 305, 165, 400, 75);
+                    c.stroke();
+                    c.beginPath(); c.moveTo(335, 190); c.quadraticCurveTo(400, 210, 465, 190); c.stroke();
+                    c.beginPath(); c.arc(400, 290, 48, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.arc(400, 290, 28, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.moveTo(350, 445); c.quadraticCurveTo(360, 520, 400, 545); c.quadraticCurveTo(440, 520, 450, 445); c.stroke();
+                }
+            },
+            {
+                id: 'truk', name: 'Truk', emoji: '🚚',
+                keywords: ['truk', 'truck'],
+                draw: (c) => {
+                    c.beginPath(); c.roundRect(115, 165, 355, 250, 12); c.stroke();
+                    c.beginPath();
+                    c.moveTo(470, 225); c.lineTo(590, 225); c.lineTo(665, 315);
+                    c.lineTo(685, 330); c.lineTo(685, 415); c.lineTo(470, 415); c.closePath();
+                    c.stroke();
+                    c.beginPath(); c.moveTo(500, 255); c.lineTo(575, 255); c.lineTo(625, 315); c.lineTo(500, 315); c.closePath(); c.stroke();
+                    c.beginPath(); c.arc(235, 425, 58, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.arc(235, 425, 24, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.arc(575, 425, 58, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.arc(575, 425, 24, 0, Math.PI * 2); c.stroke();
+                }
+            },
+
+            // --- BENDA & ALAM (6) ---
+            {
+                id: 'rumah', name: 'Rumah', emoji: '🏠',
+                keywords: ['rumah', 'house', 'home'],
+                draw: (c) => {
+                    c.beginPath(); c.rect(505, 125, 55, 95); c.stroke();
+                    c.beginPath(); c.moveTo(155, 275); c.lineTo(400, 95); c.lineTo(645, 275); c.closePath(); c.stroke();
+                    c.beginPath(); c.rect(205, 275, 390, 245); c.stroke();
+                    c.beginPath(); c.roundRect(350, 365, 100, 155, [45, 45, 0, 0]); c.stroke();
+                    c.fillStyle = '#111827';
+                    c.beginPath(); c.arc(430, 445, 8, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.rect(240, 325, 75, 75); c.stroke();
+                    c.beginPath(); c.moveTo(277, 325); c.lineTo(277, 400); c.moveTo(240, 362); c.lineTo(315, 362); c.stroke();
+                    c.beginPath(); c.rect(485, 325, 75, 75); c.stroke();
+                    c.beginPath(); c.moveTo(522, 325); c.lineTo(522, 400); c.moveTo(485, 362); c.lineTo(560, 362); c.stroke();
+                }
+            },
+            {
+                id: 'matahari', name: 'Matahari', emoji: '☀️',
+                keywords: ['matahari', 'sun', 'mentari'],
+                draw: (c) => {
+                    c.beginPath(); c.arc(400, 300, 130, 0, Math.PI * 2); c.stroke();
+                    for (let i = 0; i < 12; i++) {
+                        const a = (i * Math.PI * 2) / 12;
+                        c.beginPath();
+                        c.moveTo(400 + Math.cos(a) * 155, 300 + Math.sin(a) * 155);
+                        c.lineTo(400 + Math.cos(a) * 235, 300 + Math.sin(a) * 235);
+                        c.stroke();
+                    }
+                    c.fillStyle = '#111827';
+                    c.beginPath(); c.arc(355, 275, 14, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(445, 275, 14, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(400, 310, 52, 0.2, Math.PI - 0.2); c.stroke();
+                }
+            },
+            {
+                id: 'bunga', name: 'Bunga', emoji: '🌸',
+                keywords: ['bunga', 'flower', 'mawar', 'melati'],
+                draw: (c) => {
+                    c.beginPath(); c.moveTo(400, 320); c.lineTo(400, 535); c.stroke();
+                    c.beginPath(); c.moveTo(400, 445); c.quadraticCurveTo(495, 395, 515, 455); c.quadraticCurveTo(465, 495, 400, 455); c.stroke();
+                    c.beginPath(); c.moveTo(400, 470); c.quadraticCurveTo(305, 420, 285, 480); c.quadraticCurveTo(335, 520, 400, 480); c.stroke();
+                    for (let i = 0; i < 6; i++) {
+                        const a = (i * Math.PI * 2) / 6;
+                        c.beginPath(); c.arc(400 + Math.cos(a) * 105, 235 + Math.sin(a) * 105, 68, 0, Math.PI * 2); c.stroke();
+                    }
+                    c.beginPath(); c.arc(400, 235, 65, 0, Math.PI * 2); c.stroke();
+                    c.fillStyle = '#111827';
+                    c.beginPath(); c.arc(380, 225, 9, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(420, 225, 9, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(400, 240, 26, 0.2, Math.PI - 0.2); c.stroke();
+                }
+            },
+            {
+                id: 'eskrim', name: 'Es Krim', emoji: '🍦',
+                keywords: ['es krim', 'eskrim', 'ice cream'],
+                draw: (c) => {
+                    c.beginPath(); c.moveTo(295, 315); c.lineTo(505, 315); c.lineTo(400, 545); c.closePath(); c.stroke();
+                    c.lineWidth = 6;
+                    c.beginPath(); c.moveTo(335, 315); c.lineTo(425, 485); c.moveTo(465, 315); c.lineTo(375, 485); c.stroke();
+                    c.lineWidth = 10;
+                    c.beginPath(); c.arc(345, 275, 65, Math.PI * 0.85, Math.PI * 2.15); c.stroke();
+                    c.beginPath(); c.arc(455, 275, 65, Math.PI * 0.85, Math.PI * 2.15); c.stroke();
+                    c.beginPath(); c.arc(400, 195, 82, Math.PI * 0.9, Math.PI * 2.1); c.stroke();
+                    c.beginPath(); c.arc(400, 95, 26, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.moveTo(400, 69); c.quadraticCurveTo(420, 40, 445, 50); c.stroke();
+                }
+            },
+            {
+                id: 'bintang', name: 'Bintang', emoji: '⭐',
+                keywords: ['bintang', 'star'],
+                draw: (c) => {
+                    c.beginPath();
+                    const spikes = 5, outerR = 225, innerR = 102;
+                    for (let i = 0; i < spikes * 2; i++) {
+                        const r = i % 2 === 0 ? outerR : innerR;
+                        const a = (i * Math.PI) / spikes - Math.PI / 2;
+                        const x = 400 + Math.cos(a) * r;
+                        const y = 315 + Math.sin(a) * r;
+                        if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+                    }
+                    c.closePath(); c.stroke();
+                    c.fillStyle = '#111827';
+                    c.beginPath(); c.arc(365, 295, 13, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(435, 295, 13, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(400, 325, 34, 0.2, Math.PI - 0.2); c.stroke();
+                }
+            },
+            {
+                id: 'balon', name: 'Balon', emoji: '🎈',
+                keywords: ['balon', 'balloon'],
+                draw: (c) => {
+                    c.beginPath(); c.ellipse(275, 225, 88, 108, -0.15, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.ellipse(525, 235, 88, 108, 0.15, 0, Math.PI * 2); c.stroke();
+                    c.beginPath(); c.ellipse(400, 175, 95, 118, 0, 0, Math.PI * 2); c.stroke();
+                    c.lineWidth = 7;
+                    c.beginPath(); c.moveTo(290, 335); c.quadraticCurveTo(310, 440, 400, 535); c.stroke();
+                    c.beginPath(); c.moveTo(510, 345); c.quadraticCurveTo(490, 440, 400, 535); c.stroke();
+                    c.beginPath(); c.moveTo(400, 295); c.quadraticCurveTo(375, 420, 400, 535); c.stroke();
+                }
+            }
+        ];
+
+        // =========================================================================
+        // 4. STATE MACHINE & REFERENSI DOM
+        // =========================================================================
+        const state = {
+            // Drawing state
+            autoDraw: true,
+            isDrawing: false,
+            currentColor: '#ef4444',
+            brushSize: 24,
+            rainbowHue: 0,
+            lastX: null,
+            lastY: null,
+            currentTemplate: 'kucing',
+            undoStack: [],
+            maxUndo: 20,
+
+            // Voice Always-On State Machine
+            wantListening: false,
+            isRecognizing: false,
+            isSpeaking: false,
+            permissionDenied: false,
+
+            // Interim Instant Matching & Debounce
+            commandHandledInThisUtterance: false,
+            lastResultIndex: -1,
+            lastCommandKey: '',
+            lastCommandTime: 0
+        };
+
+        const welcomeOverlay = document.getElementById('welcomeOverlay');
+        const startWithMicBtn = document.getElementById('startWithMicBtn');
+        const startNoMicBtn = document.getElementById('startNoMicBtn');
+
+        const micBtn = document.getElementById('micBtn');
+        const micIcon = document.getElementById('micIcon');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const mascotEmoji = document.getElementById('mascotEmoji');
+        const mascotSpeech = document.getElementById('mascotSpeech');
+        const heardLive = document.getElementById('heardLive');
+
+        const autoDrawToggle = document.getElementById('autoDrawToggle');
+        const autoDrawIcon = document.getElementById('autoDrawIcon');
+        const autoDrawLabel = document.getElementById('autoDrawLabel');
+
+        const canvasWrapper = document.getElementById('canvasWrapper');
+        const drawCanvas = document.getElementById('drawCanvas');
+        const drawCtx = drawCanvas.getContext('2d', { willReadFrequently: true });
+        const outlineCanvas = document.getElementById('outlineCanvas');
+        const outlineCtx = outlineCanvas.getContext('2d');
+        const toastEl = document.getElementById('toast');
+
+        const templateScroll = document.getElementById('templateScroll');
+        const colorPalette = document.getElementById('colorPalette');
+        const undoBtn = document.getElementById('undoBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const saveBtn = document.getElementById('saveBtn');
+
+        const wordModal = document.getElementById('wordModal');
+        const openModalBtn = document.getElementById('openModalBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const testForm = document.getElementById('testForm');
+        const testInput = document.getElementById('testInput');
+
+        let toastTimer = null;
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+        }
+
+        // =========================================================================
+        // 5. UPDATE UI STATUS MIKROFON
+        // =========================================================================
+        function updateMicUI() {
+            micBtn.classList.remove('active', 'speaking');
+            statusDot.classList.remove('live', 'speak');
+
+            if (state.permissionDenied) {
+                micIcon.textContent = '🚫';
+                statusText.textContent = 'Izin Mik Ditolak (Aktifkan di ikon gembok browser)';
+                statusText.style.color = '#be123c';
+                return;
+            }
+
+            if (state.isSpeaking) {
+                micBtn.classList.add('speaking');
+                statusDot.classList.add('speak');
+                micIcon.textContent = '🔊';
+                statusText.textContent = 'Beruang sedang menjawab...';
+                statusText.style.color = '#b45309';
+                return;
+            }
+
+            if (state.wantListening) {
+                micBtn.classList.add('active');
+                statusDot.classList.add('live');
+                micIcon.textContent = '🎤';
+                statusText.textContent = 'Mik Aktif Mendengarkan...';
+                statusText.style.color = '#059669';
+            } else {
+                micIcon.textContent = '🎤';
+                statusText.textContent = 'Mik Mati (Klik ikon mik untuk menyalakan)';
+                statusText.style.color = '#64748b';
+            }
+        }
+
+        // =========================================================================
+        // 6. ANTI-GEMA TTS + SAFETY TIMEOUT 4 DETIK
+        // =========================================================================
+        let idVoice = null;
+        let ttsSafetyTimer = null;
+
+        function loadIndonesianVoice() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            idVoice = voices.find(v => v.lang === 'id-ID' && v.name.toLowerCase().includes('google'))
+                   || voices.find(v => v.lang.toLowerCase().startsWith('id'))
+                   || null;
+        }
+        if ('speechSynthesis' in window) {
+            loadIndonesianVoice();
+            window.speechSynthesis.onvoiceschanged = loadIndonesianVoice;
+        }
+
+        function finishSpeaking() {
+            clearTimeout(ttsSafetyTimer);
+            if (!state.isSpeaking) return;
+            state.isSpeaking = false;
+            mascotEmoji.classList.remove('talking');
+            updateMicUI();
+            if (state.wantListening && !state.permissionDenied) {
+                setTimeout(safeStartRecognition, 200);
+            }
+        }
+
+        function speakReply(text) {
+            mascotSpeech.textContent = text;
+            if (!('speechSynthesis' in window)) return;
+
+            try {
+                // Hentikan sementara pengenalan suara agar tidak mendengar suaranya sendiri
+                state.isSpeaking = true;
+                mascotEmoji.classList.add('talking');
+                if (recognition && state.isRecognizing) {
+                    try { recognition.abort(); } catch (e) {}
+                }
+                updateMicUI();
+
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'id-ID';
+                if (idVoice) utter.voice = idVoice;
+                utter.pitch = 1.15;
+                utter.rate = 0.98;
+
+                utter.onend = finishSpeaking;
+                utter.onerror = finishSpeaking;
+
+                // Safety timeout 4 detik jika onend Chrome macet
+                clearTimeout(ttsSafetyTimer);
+                ttsSafetyTimer = setTimeout(finishSpeaking, 4000);
+
+                window.speechSynthesis.speak(utter);
+            } catch (e) {
+                finishSpeaking();
+            }
+        }
+
+        // =========================================================================
+        // 7. WEB SPEECH API ALWAYS-ON + WATCHDOG + INTERIM INSTANT MATCHING
+        // =========================================================================
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let restartTimer = null;
+
+        function initSpeechRecognition() {
+            if (!SpeechRecognition) return;
+            recognition = new SpeechRecognition();
+            recognition.lang = 'id-ID';
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = () => {
+                state.isRecognizing = true;
+                state.commandHandledInThisUtterance = false;
+                state.lastResultIndex = -1;
+                updateMicUI();
+            };
+
+            recognition.onresult = (event) => {
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const res = event.results[i];
+                    const transcript = (res[0] && res[0].transcript) ? res[0].transcript.trim() : '';
+                    if (!transcript) continue;
+
+                    // Reset flag jika masuk ucapan baru
+                    if (i !== state.lastResultIndex) {
+                        state.lastResultIndex = i;
+                        state.commandHandledInThisUtterance = false;
+                    }
+
+                    // Tampilkan teks real-time yang sedang didengar
+                    heardLive.textContent = `Dengar: "${transcript}"`;
+
+                    // Proses INSTAN (baik interim maupun final)
+                    if (!state.commandHandledInThisUtterance) {
+                        const matched = matchAndExecuteCommand(transcript, res.isFinal);
+                        if (matched) {
+                            state.commandHandledInThisUtterance = true;
+                        } else if (res.isFinal) {
+                            // Pesan khusus HANYA saat isFinal dan tidak ada perintah yang cocok
+                            playTone('oops');
+                            speakReply('Maaf, gambarnya belum ada, sayang.');
+                        }
+                    }
+                }
+            };
+
+            recognition.onerror = (event) => {
+                const err = event.error;
+                // Abaikan error ringan secara senyap agar tidak mengganggu anak
+                if (err === 'no-speech' || err === 'aborted') {
+                    return;
+                }
+                if (err === 'network') {
+                    state.isRecognizing = false;
+                    clearTimeout(restartTimer);
+                    restartTimer = setTimeout(safeStartRecognition, 1500);
+                    return;
+                }
+                if (err === 'not-allowed' || err === 'service-not-allowed') {
+                    state.permissionDenied = true;
+                    state.wantListening = false;
+                    state.isRecognizing = false;
+                    updateMicUI();
+                    mascotSpeech.textContent = 'Izin mikrofon belum aktif. Izinkan mik di browser atau pakai tombol "Daftar Kata / Ketik" ya!';
+                }
+            };
+
+            recognition.onend = () => {
+                state.isRecognizing = false;
+                updateMicUI();
+                if (state.wantListening && !state.isSpeaking && !state.permissionDenied) {
+                    clearTimeout(restartTimer);
+                    restartTimer = setTimeout(safeStartRecognition, 250);
+                }
+            };
+        }
+
+        function safeStartRecognition() {
+            if (!recognition) {
+                mascotSpeech.textContent = 'Browser ini belum mendukung mikrofon. Pakai tombol "Daftar Kata / Ketik" ya!';
+                return;
+            }
+            if (!state.wantListening || state.isRecognizing || state.isSpeaking || state.permissionDenied) {
+                return;
+            }
+            try {
+                recognition.start();
+            } catch (e) {
+                // Jika sudah berjalan, abaikan
+            }
+        }
+
+        // Watchdog Timer setiap 2000ms agar mikrofon tidak pernah mati diam-diam
+        setInterval(() => {
+            if (state.wantListening && !state.isRecognizing && !state.isSpeaking && !state.permissionDenied) {
+                safeStartRecognition();
+            }
+        }, 2000);
+
+        // =========================================================================
+        // 8. PARSER PERINTAH SUARA (BAHASA INDONESIA & BALITA) + COOLDOWN 1.8 DETIK
+        // =========================================================================
+        function canExecuteCommand(cmdKey) {
+            const now = Date.now();
+            if (cmdKey === state.lastCommandKey && (now - state.lastCommandTime) < 1800) {
+                return false;
+            }
+            state.lastCommandKey = cmdKey;
+            state.lastCommandTime = now;
+            return true;
+        }
+
+        function matchAndExecuteCommand(rawText, isFinal) {
+            const lower = rawText.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+            if (!lower) return false;
+
+            // 1. Cek Aksi: Hapus Semua / Bersihkan
+            if (/\b(hapus semua|bersihkan|bersihin|reset|hapus)\b/.test(lower) && !lower.includes('penghapus') && !lower.includes('hapus coretan')) {
+                if (!canExecuteCommand('action:clear')) return true;
+                clearCanvas();
+                playTone('ting');
+                speakReply('Oke, kanvasnya sudah bersih lagi!');
+                return true;
+            }
+
+            // 2. Cek Aksi: Batal / Undo
+            if (/\b(batal|undo|kembali)\b/.test(lower)) {
+                if (!canExecuteCommand('action:undo')) return true;
+                performUndo();
+                playTone('pop');
+                speakReply('Oke, goresan terakhir dibatalkan!');
+                return true;
+            }
+
+            // 3. Cek Ukuran Kuas
+            if (/\b(besar|gede)\b/.test(lower)) {
+                if (!canExecuteCommand('size:42')) return true;
+                setBrushSize(42);
+                playTone('pop');
+                speakReply('Kuas besar siap!');
+                return true;
+            }
+            if (/\b(kecil)\b/.test(lower)) {
+                if (!canExecuteCommand('size:10')) return true;
+                setBrushSize(10);
+                playTone('pop');
+                speakReply('Kuas kecil siap!');
+                return true;
+            }
+            if (/\b(sedang)\b/.test(lower)) {
+                if (!canExecuteCommand('size:24')) return true;
+                setBrushSize(24);
+                playTone('pop');
+                speakReply('Kuas sedang siap!');
+                return true;
+            }
+
+            // 4. Cek Warna
+            for (const c of COLORS) {
+                if (c.keywords.some(kw => lower.includes(kw))) {
+                    if (!canExecuteCommand('color:' + c.id)) return true;
+                    selectColor(c.hex, c.name);
+                    playTone('pop');
+                    speakReply(`Asyik, warna ${c.name}!`);
+                    return true;
+                }
+            }
+
+            // 5. Cek Katalog 20 Gambar + Kosong
+            for (const tpl of TEMPLATES) {
+                if (tpl.keywords.some(kw => lower.includes(kw))) {
+                    if (!canExecuteCommand('tpl:' + tpl.id)) return true;
+                    selectTemplate(tpl.id);
+                    playTone('ting');
+                    if (tpl.id === 'kosong') {
+                        speakReply('Siap! Ini kertas kosong untuk menggambar bebas!');
+                    } else {
+                        speakReply(`Siap! Ini gambar ${tpl.name}!`);
+                    }
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // =========================================================================
+        // 9. KANVAS 2 LAYER (RESIZE, OUTLINE, & DRAWING)
+        // =========================================================================
+        function resizeCanvases(preserveDrawing = true) {
+            const rect = canvasWrapper.getBoundingClientRect();
+            const w = Math.floor(rect.width);
+            const h = Math.floor(rect.height);
+            if (w <= 0 || h <= 0) return;
+
+            let tempCanvas = null;
+            if (preserveDrawing && drawCanvas.width > 0 && drawCanvas.height > 0) {
+                tempCanvas = document.createElement('canvas');
+                tempCanvas.width = drawCanvas.width;
+                tempCanvas.height = drawCanvas.height;
+                tempCanvas.getContext('2d').drawImage(drawCanvas, 0, 0);
+            }
+
+            drawCanvas.width = w;
+            drawCanvas.height = h;
+            outlineCanvas.width = w;
+            outlineCanvas.height = h;
+
+            if (tempCanvas) {
+                drawCtx.drawImage(tempCanvas, 0, 0, w, h);
+            }
+            renderOutline();
+        }
+
+        function renderOutline() {
+            outlineCtx.clearRect(0, 0, outlineCanvas.width, outlineCanvas.height);
+            const tpl = TEMPLATES.find(t => t.id === state.currentTemplate);
+            if (!tpl || tpl.id === 'kosong') return;
+
+            outlineCtx.save();
+            const pad = 16;
+            const availW = outlineCanvas.width - pad * 2;
+            const availH = outlineCanvas.height - pad * 2;
+            const scale = Math.min(availW / 800, availH / 600);
+            const offsetX = (outlineCanvas.width - 800 * scale) / 2;
+            const offsetY = (outlineCanvas.height - 600 * scale) / 2;
+
+            outlineCtx.translate(offsetX, offsetY);
+            outlineCtx.scale(scale, scale);
+            outlineCtx.strokeStyle = '#111827';
+            outlineCtx.lineWidth = 10;
+            outlineCtx.lineCap = 'round';
+            outlineCtx.lineJoin = 'round';
+
+            tpl.draw(outlineCtx);
+            outlineCtx.restore();
+        }
+
+        function saveUndoState() {
+            if (drawCanvas.width === 0 || drawCanvas.height === 0) return;
+            try {
+                state.undoStack.push(drawCtx.getImageData(0, 0, drawCanvas.width, drawCanvas.height));
+                if (state.undoStack.length > state.maxUndo) state.undoStack.shift();
+            } catch (e) {}
+        }
+
+        function performUndo() {
+            if (state.undoStack.length === 0) {
+                showToast('Belum ada goresan untuk dibatalkan');
+                return;
+            }
+            drawCtx.putImageData(state.undoStack.pop(), 0, 0);
+            showToast('Goresan dibatalkan ↩️');
+        }
+
+        function clearCanvas() {
+            saveUndoState();
+            drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+            showToast('Kanvas bersih! ✨');
+        }
+
+        function getCoords(clientX, clientY) {
+            const rect = drawCanvas.getBoundingClientRect();
+            return {
+                x: (clientX - rect.left) * (drawCanvas.width / rect.width),
+                y: (clientY - rect.top) * (drawCanvas.height / rect.height)
+            };
+        }
+
+        function drawSegment(x1, y1, x2, y2) {
+            drawCtx.save();
+            drawCtx.lineCap = 'round';
+            drawCtx.lineJoin = 'round';
+            drawCtx.lineWidth = state.brushSize;
+
+            if (state.currentColor === 'eraser') {
+                drawCtx.globalCompositeOperation = 'destination-out';
+                drawCtx.strokeStyle = 'rgba(0,0,0,1)';
+            } else {
+                drawCtx.globalCompositeOperation = 'source-over';
+                if (state.currentColor === 'rainbow') {
+                    state.rainbowHue = (state.rainbowHue + 4) % 360;
+                    drawCtx.strokeStyle = `hsl(${state.rainbowHue}, 95%, 55%)`;
+                } else {
+                    drawCtx.strokeStyle = state.currentColor;
+                }
+            }
+
+            drawCtx.beginPath();
+            drawCtx.moveTo(x1, y1);
+            drawCtx.lineTo(x2, y2);
+            drawCtx.stroke();
+            drawCtx.restore();
+        }
+
+        function resetLastPos() {
+            state.lastX = null;
+            state.lastY = null;
+            state.isDrawing = false;
+        }
+
+        // Mouse Events (Auto Gambar + Manual)
+        drawCanvas.addEventListener('mouseenter', (e) => {
+            state.lastX = null;
+            state.lastY = null;
+            if (state.autoDraw) {
+                saveUndoState();
+                const pos = getCoords(e.clientX, e.clientY);
+                state.lastX = pos.x;
+                state.lastY = pos.y;
+            }
+        });
+
+        drawCanvas.addEventListener('mouseleave', resetLastPos);
+
+        drawCanvas.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return;
+            if (!state.autoDraw) {
+                saveUndoState();
+                state.isDrawing = true;
+                const pos = getCoords(e.clientX, e.clientY);
+                state.lastX = pos.x;
+                state.lastY = pos.y;
+                drawSegment(pos.x, pos.y, pos.x + 0.1, pos.y + 0.1);
+            }
+        });
+
+        drawCanvas.addEventListener('mousemove', (e) => {
+            const pos = getCoords(e.clientX, e.clientY);
+            if (state.autoDraw) {
+                if (state.lastX === null || state.lastY === null) {
+                    saveUndoState();
+                    state.lastX = pos.x;
+                    state.lastY = pos.y;
+                    return;
+                }
+                drawSegment(state.lastX, state.lastY, pos.x, pos.y);
+                state.lastX = pos.x;
+                state.lastY = pos.y;
+            } else if (state.isDrawing) {
+                if (state.lastX !== null && state.lastY !== null) {
+                    drawSegment(state.lastX, state.lastY, pos.x, pos.y);
+                }
+                state.lastX = pos.x;
+                state.lastY = pos.y;
+            }
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (!state.autoDraw) resetLastPos();
+        });
+
+        // Touch Events
+        drawCanvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (e.touches.length === 0) return;
+            saveUndoState();
+            state.isDrawing = true;
+            const t = e.touches[0];
+            const pos = getCoords(t.clientX, t.clientY);
+            state.lastX = pos.x;
+            state.lastY = pos.y;
+            drawSegment(pos.x, pos.y, pos.x + 0.1, pos.y + 0.1);
+        }, { passive: false });
+
+        drawCanvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (!state.isDrawing || e.touches.length === 0) return;
+            const t = e.touches[0];
+            const pos = getCoords(t.clientX, t.clientY);
+            if (state.lastX !== null && state.lastY !== null) {
+                drawSegment(state.lastX, state.lastY, pos.x, pos.y);
+            }
+            state.lastX = pos.x;
+            state.lastY = pos.y;
+        }, { passive: false });
+
+        drawCanvas.addEventListener('touchend', resetLastPos);
+        drawCanvas.addEventListener('touchcancel', resetLastPos);
+
+        // =========================================================================
+        // 10. RENDER UI & EVENT KONTROL
+        // =========================================================================
+        function selectColor(hex, name) {
+            state.currentColor = hex;
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.hex === hex);
+            });
+            showToast(`Warna: ${name}`);
+        }
+
+        function renderColorPalette() {
+            colorPalette.innerHTML = '';
+            COLORS.forEach(c => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.hex = c.hex;
+                btn.title = c.name;
+                btn.className = 'color-btn';
+                if (c.hex === 'rainbow') {
+                    btn.classList.add('rainbow');
+                    btn.textContent = '🌈';
+                } else if (c.hex === 'eraser') {
+                    btn.classList.add('eraser');
+                    btn.textContent = '🧼';
+                } else {
+                    btn.style.backgroundColor = c.hex;
+                    if (c.hex === '#ffffff') btn.style.borderColor = '#cbd5e1';
+                }
+                if (state.currentColor === c.hex) btn.classList.add('active');
+                btn.addEventListener('click', () => {
+                    selectColor(c.hex, c.name);
+                    playTone('pop');
+                });
+                colorPalette.appendChild(btn);
+            });
+        }
+
+        function selectTemplate(tplId) {
+            const tpl = TEMPLATES.find(t => t.id === tplId);
+            if (!tpl) return;
+            state.currentTemplate = tpl.id;
+            document.querySelectorAll('.template-btn').forEach(btn => {
+                const active = btn.dataset.id === tpl.id;
+                btn.classList.toggle('active', active);
+                if (active) btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            });
+            renderOutline();
+            showToast(`Gambar: ${tpl.name} ${tpl.emoji}`);
+        }
+
+        function renderTemplates() {
+            templateScroll.innerHTML = '';
+            TEMPLATES.forEach(tpl => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.id = tpl.id;
+                btn.className = 'template-btn';
+                btn.innerHTML = `<span>${tpl.emoji}</span><span>${tpl.name}</span>`;
+                if (state.currentTemplate === tpl.id) btn.classList.add('active');
+                btn.addEventListener('click', () => {
+                    selectTemplate(tpl.id);
+                    playTone('ting');
+                });
+                templateScroll.appendChild(btn);
+            });
+        }
+
+        function setBrushSize(size) {
+            state.brushSize = size;
+            document.querySelectorAll('.size-btn').forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.dataset.size, 10) === size);
+            });
+        }
+
+        document.querySelectorAll('.size-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                setBrushSize(parseInt(btn.dataset.size, 10));
+                playTone('pop');
+            });
+        });
+
+        // Overlay 1-Klik Start
+        startWithMicBtn.addEventListener('click', () => {
+            unlockAudio();
+            welcomeOverlay.classList.add('hidden');
+            state.permissionDenied = false;
+            state.wantListening = true;
+            updateMicUI();
+            safeStartRecognition();
+            playTone('ting');
+            speakReply('Halo! Ayo bilang mau gambar apa?');
+        });
+
+        startNoMicBtn.addEventListener('click', () => {
+            unlockAudio();
+            welcomeOverlay.classList.add('hidden');
+            state.wantListening = false;
+            updateMicUI();
+            playTone('pop');
+        });
+
+        // Toggle Mik Manual
+        micBtn.addEventListener('click', () => {
+            unlockAudio();
+            if (state.wantListening) {
+                state.wantListening = false;
+                if (recognition && state.isRecognizing) {
+                    try { recognition.abort(); } catch (e) {}
+                }
+                state.isRecognizing = false;
+                updateMicUI();
+            } else {
+                state.permissionDenied = false;
+                state.wantListening = true;
+                updateMicUI();
+                safeStartRecognition();
+            }
+        });
+
+        // Toggle Auto Gambar
+        autoDrawToggle.addEventListener('click', () => {
+            state.autoDraw = !state.autoDraw;
+            resetLastPos();
+            if (state.autoDraw) {
+                autoDrawToggle.className = 'btn btn-auto-on';
+                autoDrawIcon.textContent = '✨';
+                autoDrawLabel.textContent = 'Auto Gambar';
+                showToast('Mode Auto Gambar AKTIF ✨');
+            } else {
+                autoDrawToggle.className = 'btn btn-auto-off';
+                autoDrawIcon.textContent = '🖱️';
+                autoDrawLabel.textContent = 'Klik Biasa';
+                showToast('Mode Klik Biasa 🖱️');
+            }
+        });
+
+        // Modal Daftar Kata & Uji Ketik
+        openModalBtn.addEventListener('click', () => {
+            wordModal.classList.add('open');
+            setTimeout(() => testInput.focus(), 100);
+        });
+        closeModalBtn.addEventListener('click', () => wordModal.classList.remove('open'));
+        wordModal.addEventListener('click', (e) => {
+            if (e.target === wordModal) wordModal.classList.remove('open');
+        });
+
+        testForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = testInput.value.trim();
+            if (!val) return;
+            heardLive.textContent = `Ketik: "${val}"`;
+            const matched = matchAndExecuteCommand(val, true);
+            if (!matched) {
+                playTone('oops');
+                speakReply('Maaf, gambarnya belum ada, sayang.');
+            }
+            testInput.value = '';
+            wordModal.classList.remove('open');
+        });
+
+        // Undo, Clear, Save PNG
+        undoBtn.addEventListener('click', () => { performUndo(); playTone('pop'); });
+        clearBtn.addEventListener('click', () => { clearCanvas(); playTone('ting'); });
+
+        saveBtn.addEventListener('click', () => {
+            try {
+                const exportCanvas = document.createElement('canvas');
+                exportCanvas.width = drawCanvas.width;
+                exportCanvas.height = drawCanvas.height;
+                const eCtx = exportCanvas.getContext('2d');
+                eCtx.fillStyle = '#ffffff';
+                eCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+                eCtx.drawImage(drawCanvas, 0, 0);
+                eCtx.drawImage(outlineCanvas, 0, 0);
+
+                const link = document.createElement('a');
+                link.download = `mewarnai-${state.currentTemplate}-${Date.now()}.png`;
+                link.href = exportCanvas.toDataURL('image/png');
+                link.click();
+                playTone('ting');
+                showToast('Gambar berhasil disimpan! 🎉');
+            } catch (e) {
+                showToast('Gagal menyimpan gambar');
+            }
+        });
+
+        // =========================================================================
+        // 11. INISIALISASI HALAMAN
+        // =========================================================================
+        window.addEventListener('load', () => {
+            initSpeechRecognition();
+            renderColorPalette();
+            renderTemplates();
+            resizeCanvases(false);
+            updateMicUI();
+        });
+
+        window.addEventListener('resize', () => resizeCanvases(true));
+    </script>
+</body>
+</html>
