@@ -3,27 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Mewarnai Suara Ceria v2 - Selalu Aktif & Instan</title>
+    <title>Tebak Gambar &amp; Warna Ceria</title>
     <style>
-        /* ================= RESET & VARIABEL DESAIN RAMAH ANAK ================= */
+        /* =====================================================================
+           1. VARIABEL & RESET DESAIN PASTEL RAMAH ANAK
+           ===================================================================== */
         :root {
-            --bg-grad: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 50%, #fce7f3 100%);
+            --bg-pastel: linear-gradient(145deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+            --surface: rgba(255, 255, 255, 0.95);
             --primary: #0284c7;
-            --primary-dark: #0369a1;
             --green: #10b981;
             --green-dark: #059669;
             --amber: #f59e0b;
             --rose: #f43f5e;
             --violet: #8b5cf6;
-            --surface: rgba(255, 255, 255, 0.94);
-            --border-soft: #bae6fd;
             --text-main: #1e293b;
             --text-muted: #64748b;
-            --radius-lg: 22px;
-            --radius-md: 16px;
+            --border-soft: #bae6fd;
+            --radius-xl: 28px;
+            --radius-lg: 20px;
             --radius-pill: 9999px;
-            --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.08);
-            --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.12);
+            --shadow-sm: 0 3px 10px rgba(15, 23, 42, 0.08);
+            --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.12);
         }
 
         * {
@@ -36,13 +37,12 @@
         html, body {
             width: 100%;
             min-height: 100vh;
-            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-            background: var(--bg-grad);
+            font-family: 'Fredoka', 'Nunito', 'Segoe UI Rounded', 'Comic Sans MS', system-ui, -apple-system, sans-serif;
+            background: var(--bg-pastel);
             color: var(--text-main);
             overflow-x: hidden;
             user-select: none;
             -webkit-user-select: none;
-            overscroll-behavior: none;
         }
 
         body {
@@ -50,8 +50,10 @@
             flex-direction: column;
         }
 
-        /* ================= LAYAR PEMBUKA 1-KLIK (UNLOCK BROWSER) ================= */
-        .welcome-overlay {
+        /* =====================================================================
+           2. LAYAR PEMBUKA (START SCREEN)
+           ===================================================================== */
+        .start-screen {
             position: fixed;
             inset: 0;
             z-index: 100;
@@ -59,99 +61,162 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
-            transition: opacity 0.35s ease, visibility 0.35s ease;
+            padding: 16px;
+            overflow-y: auto;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
         }
 
-        .welcome-overlay.hidden {
+        .start-screen.hidden {
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
         }
 
-        .welcome-card {
+        .start-card {
             background: #ffffff;
             border-radius: 32px;
-            padding: 32px 26px;
-            max-width: 480px;
+            padding: 24px 22px;
+            max-width: 560px;
             width: 100%;
             text-align: center;
-            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+            box-shadow: 0 22px 50px rgba(15, 23, 42, 0.25);
             border: 5px solid #fef08a;
+            margin: auto;
         }
 
-        .welcome-mascot {
-            font-size: 72px;
+        .start-mascot {
+            font-size: 64px;
             line-height: 1;
-            margin-bottom: 12px;
             display: inline-block;
+            margin-bottom: 6px;
             animation: floatSlow 2.2s ease-in-out infinite;
         }
 
         @keyframes floatSlow {
             0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-8px); }
+            50% { transform: translateY(-7px); }
         }
 
-        .welcome-title {
-            font-size: 1.75rem;
+        .start-title {
+            font-size: 1.7rem;
             font-weight: 800;
             color: #0369a1;
-            margin-bottom: 8px;
+            margin-bottom: 4px;
         }
 
-        .welcome-desc {
-            font-size: 0.98rem;
-            color: #475569;
-            margin-bottom: 24px;
-            line-height: 1.5;
+        .start-subtitle {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            margin-bottom: 18px;
         }
 
-        .btn-start-giant {
+        /* Grid 4 Kartu Mode */
+        .mode-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .mode-card {
+            background: #f8fafc;
+            border: 3px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 12px 10px;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            text-align: center;
+        }
+
+        .mode-card:hover {
+            border-color: #7dd3fc;
+            transform: translateY(-2px);
+        }
+
+        .mode-card.selected {
+            background: #e0f2fe;
+            border-color: #0284c7;
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22);
+            transform: translateY(-2px);
+        }
+
+        .mode-emoji {
+            font-size: 32px;
+            line-height: 1.1;
+        }
+
+        .mode-name {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .mode-desc {
+            font-size: 0.72rem;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* Tombol Mulai */
+        .btn-start-voice {
             width: 100%;
-            padding: 20px 24px;
+            padding: 16px 20px;
             border-radius: var(--radius-pill);
             border: 4px solid #a7f3d0;
             background: linear-gradient(135deg, #10b981, #059669);
             color: #ffffff;
-            font-size: 1.15rem;
+            font-size: 1.08rem;
             font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.35);
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 10px;
+            transition: transform 0.14s ease;
         }
 
-        .btn-start-giant:hover {
-            transform: translateY(-2px) scale(1.02);
-        }
+        .btn-start-voice:hover { transform: scale(1.02); }
+        .btn-start-voice:active { transform: scale(0.97); }
 
-        .btn-start-giant:active {
-            transform: scale(0.97);
-        }
-
-        .btn-start-nomic {
-            margin-top: 14px;
-            background: transparent;
-            border: 2px solid #cbd5e1;
-            color: #64748b;
-            padding: 10px 20px;
+        .btn-start-click {
+            margin-top: 10px;
+            width: 100%;
+            padding: 11px 18px;
             border-radius: var(--radius-pill);
-            font-size: 0.9rem;
+            border: 2px solid #cbd5e1;
+            background: #f8fafc;
+            color: #475569;
+            font-size: 0.92rem;
             font-weight: 700;
             cursor: pointer;
-            transition: background 0.15s ease, color 0.15s ease;
+            transition: background 0.15s ease;
         }
 
-        .btn-start-nomic:hover {
-            background: #f1f5f9;
-            color: #334155;
+        .btn-start-click:hover { background: #e2e8f0; }
+
+        .file-warning {
+            display: none;
+            margin-top: 12px;
+            background: #fffbeb;
+            border: 2px solid #fde68a;
+            color: #92400e;
+            font-size: 0.76rem;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: 14px;
+            line-height: 1.4;
         }
 
-        /* ================= HEADER & MASKOT SUARA ================= */
+        .file-warning.show { display: block; }
+
+        /* =====================================================================
+           3. HEADER GAME SIMPEL & RAMAH ANAK
+           ===================================================================== */
         header {
             width: 100%;
             background: var(--surface);
@@ -162,282 +227,175 @@
         }
 
         .header-inner {
-            max-width: 1280px;
+            max-width: 960px;
             margin: 0 auto;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 8px;
         }
 
-        .voice-bar {
+        .header-left, .header-right {
             display: flex;
             align-items: center;
-            gap: 10px;
-            flex: 1;
-            min-width: 260px;
+            gap: 8px;
         }
 
-        .mic-btn {
-            width: 54px;
-            height: 54px;
-            border-radius: 50%;
-            border: 4px solid #cbd5e1;
-            background: #e2e8f0;
-            color: #475569;
-            font-size: 24px;
-            display: flex;
+        .pill-btn {
+            display: inline-flex;
             align-items: center;
-            justify-content: center;
+            gap: 6px;
+            padding: 7px 13px;
+            border-radius: var(--radius-pill);
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-size: 0.82rem;
+            font-weight: 800;
             cursor: pointer;
-            flex-shrink: 0;
-            transition: all 0.2s ease;
-            box-shadow: var(--shadow-sm);
+            transition: transform 0.12s ease, background 0.15s ease;
         }
 
-        .mic-btn.active {
-            background: linear-gradient(135deg, #22c55e, #16a34a);
-            border-color: #bbf7d0;
+        .pill-btn:active { transform: scale(0.95); }
+
+        .score-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 14px;
+            border-radius: var(--radius-pill);
+            background: #fef3c7;
+            border: 2px solid #fcd34d;
+            color: #b45309;
+            font-size: 0.92rem;
+            font-weight: 800;
+        }
+
+        .score-badge.pop {
+            animation: scorePop 0.4s ease;
+        }
+
+        @keyframes scorePop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.25); }
+            100% { transform: scale(1); }
+        }
+
+        .mic-pill {
+            border-color: #cbd5e1;
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .mic-pill.active {
+            background: #10b981;
+            border-color: #6ee7b7;
             color: #ffffff;
-            animation: micGreenPulse 1.5s infinite;
+            animation: micPulse 1.5s infinite;
         }
 
-        .mic-btn.speaking {
-            background: linear-gradient(135deg, #f59e0b, #d97706);
+        .mic-pill.speaking {
+            background: #f59e0b;
             border-color: #fde68a;
             color: #ffffff;
         }
 
-        @keyframes micGreenPulse {
-            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
-            60% { box-shadow: 0 0 0 14px rgba(34, 197, 94, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        @keyframes micPulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+            70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
         }
 
-        .mascot-bubble {
+        .toggle-on {
+            background: #e0f2fe;
+            border-color: #7dd3fc;
+            color: #0369a1;
+        }
+
+        /* =====================================================================
+           4. AREA UTAMA: MASKOT AI + KANVAS + PILIHAN JAWABAN
+           ===================================================================== */
+        main {
             flex: 1;
-            max-width: 480px;
-            background: #fffbeb;
-            border: 2px solid #fde68a;
-            border-radius: var(--radius-md);
-            padding: 7px 12px;
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 12px 14px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Gelembung Maskot AI */
+        .mascot-bar {
+            width: 100%;
+            max-width: 760px;
+            background: #ffffff;
+            border: 3px solid #fde68a;
+            border-radius: 22px;
+            padding: 10px 16px;
             display: flex;
             align-items: center;
-            gap: 10px;
-            min-height: 54px;
+            gap: 12px;
+            box-shadow: var(--shadow-sm);
         }
 
-        .mascot-emoji {
-            font-size: 32px;
-            flex-shrink: 0;
+        .mascot-avatar {
+            font-size: 42px;
             line-height: 1;
+            flex-shrink: 0;
         }
 
-        .mascot-emoji.talking {
+        .mascot-avatar.talking {
             animation: mascotBounce 0.4s ease-in-out infinite;
         }
 
         @keyframes mascotBounce {
             0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-5px); }
+            50% { transform: translateY(-6px); }
         }
 
-        .mascot-text-wrap {
+        .mascot-content {
+            flex: 1;
             min-width: 0;
-            flex: 1;
         }
 
-        .mic-status-row {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.72rem;
-            font-weight: 700;
-            color: #059669;
-            margin-bottom: 2px;
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #94a3b8;
-            display: inline-block;
-            flex-shrink: 0;
-        }
-
-        .status-dot.live {
-            background: #22c55e;
-            animation: blinkDot 1s infinite;
-        }
-
-        .status-dot.speak {
-            background: #f59e0b;
-        }
-
-        @keyframes blinkDot {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.3; }
-        }
-
-        .mascot-speech {
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: #1e293b;
-            line-height: 1.25;
-            word-wrap: break-word;
-        }
-
-        .heard-live {
-            font-size: 0.75rem;
-            color: #0284c7;
-            font-weight: 700;
-            margin-top: 2px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        /* ================= TOMBOL AKSI HEADER ================= */
-        .action-bar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            padding: 8px 13px;
-            border-radius: var(--radius-pill);
-            font-size: 0.8rem;
+        .mascot-question {
+            font-size: 1.05rem;
             font-weight: 800;
-            border: 2px solid transparent;
-            cursor: pointer;
-            transition: transform 0.12s ease, background 0.15s ease;
-            white-space: nowrap;
+            color: #0f172a;
+            line-height: 1.3;
         }
 
-        .btn:active {
-            transform: scale(0.95);
-        }
-
-        .btn-auto-on {
-            background: #10b981;
-            color: #ffffff;
-            border-color: #6ee7b7;
-        }
-
-        .btn-auto-off {
-            background: #e2e8f0;
-            color: #334155;
-            border-color: #cbd5e1;
-        }
-
-        .btn-violet {
-            background: #ede9fe;
-            color: #6d28d9;
-            border-color: #c4b5fd;
-        }
-
-        .btn-amber {
-            background: #fef3c7;
-            color: #b45309;
-            border-color: #fcd34d;
-        }
-
-        .btn-rose {
-            background: #ffe4e6;
-            color: #be123c;
-            border-color: #fda4af;
-        }
-
-        .btn-sky {
-            background: #0ea5e9;
-            color: #ffffff;
-            border-color: #7dd3fc;
-        }
-
-        /* ================= BARIS PILIHAN TEMPLATE ================= */
-        .template-strip {
-            width: 100%;
-            background: rgba(255, 255, 255, 0.78);
-            border-bottom: 2px solid #e0f2fe;
-            padding: 7px 12px;
-            z-index: 15;
-        }
-
-        .template-scroll {
-            max-width: 1280px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            overflow-x: auto;
-            padding-bottom: 3px;
-            scrollbar-width: thin;
-        }
-
-        .template-btn {
-            flex-shrink: 0;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 6px 12px;
-            border-radius: var(--radius-md);
-            background: #ffffff;
-            border: 2px solid #e2e8f0;
-            color: #334155;
+        .heard-bubble {
+            margin-top: 4px;
             font-size: 0.8rem;
             font-weight: 700;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .template-btn:hover {
-            border-color: #7dd3fc;
-        }
-
-        .template-btn.active {
-            background: #dbeafe;
-            border-color: #3b82f6;
-            color: #1d4ed8;
-            transform: translateY(-2px);
-            box-shadow: 0 3px 8px rgba(59, 130, 246, 0.25);
-        }
-
-        /* ================= AREA KANVAS 2 LAYER ================= */
-        main {
-            flex: 1;
+            color: #0284c7;
             display: flex;
-            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            padding: 10px 12px;
-            width: 100%;
-            max-width: 1280px;
-            margin: 0 auto;
-            min-height: 0;
+            gap: 6px;
+            min-height: 18px;
         }
 
-        .canvas-wrapper {
+        /* Wadah Kanvas Gambar + Konfeti */
+        .stage-wrapper {
             position: relative;
             width: 100%;
-            max-width: 1020px;
-            height: 55vh;
-            min-height: 300px;
+            max-width: 760px;
+            height: 44vh;
+            min-height: 260px;
+            max-height: 420px;
             background: #ffffff;
-            border-radius: 26px;
-            border: 4px solid #7dd3fc;
+            border-radius: 28px;
+            border: 5px solid #7dd3fc;
             box-shadow: var(--shadow-md);
             overflow: hidden;
         }
 
-        .canvas-wrapper canvas {
+        .stage-wrapper canvas {
             position: absolute;
             inset: 0;
             width: 100%;
@@ -445,374 +403,301 @@
             display: block;
         }
 
-        #drawCanvas {
-            touch-action: none;
-            cursor: crosshair;
-        }
-
-        #outlineCanvas {
+        #confettiCanvas {
             pointer-events: none;
+            z-index: 10;
         }
 
-        .toast {
+        /* Animasi Pop-In untuk Kanvas Gambar */
+        .canvas-pop {
+            animation: popIn 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.65); opacity: 0.2; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Badge Bonus Tebak Warna */
+        .bonus-badge {
             position: absolute;
             top: 12px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(15, 23, 42, 0.85);
+            background: linear-gradient(135deg, #f59e0b, #ec4899);
             color: #ffffff;
-            font-size: 0.82rem;
-            font-weight: 700;
-            padding: 7px 16px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            padding: 6px 16px;
             border-radius: var(--radius-pill);
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.25s ease;
-            z-index: 30;
+            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.35);
+            z-index: 15;
+            display: none;
             white-space: nowrap;
         }
 
-        .toast.show {
-            opacity: 1;
-        }
-
-        /* ================= FOOTER: PALET WARNA & UKURAN KUAS ================= */
-        footer {
-            width: 100%;
-            background: var(--surface);
-            border-top: 3px solid var(--border-soft);
-            padding: 10px 14px;
-            z-index: 20;
-        }
-
-        .footer-inner {
-            max-width: 1280px;
-            margin: 0 auto;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .palette {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            flex: 1;
-        }
-
-        .color-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            border: 3px solid #ffffff;
-            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .color-btn.rainbow {
-            background: conic-gradient(#ef4444, #f97316, #eab308, #22c55e, #3b82f6, #a855f7, #ec4899, #ef4444);
-        }
-
-        .color-btn.eraser {
-            background: #f1f5f9;
-            border-color: #cbd5e1;
-        }
-
-        .color-btn.active {
-            transform: scale(1.22);
-            box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px #3b82f6, 0 6px 14px rgba(0, 0, 0, 0.22);
-            z-index: 5;
-        }
-
-        .brush-group {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            background: #f1f5f9;
-            padding: 5px;
-            border-radius: var(--radius-md);
-            border: 2px solid #e2e8f0;
-            margin: 0 auto;
-        }
-
-        .size-btn {
+        .bonus-badge.show {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 12px;
-            border-radius: 12px;
-            background: #ffffff;
-            border: 2px solid #e2e8f0;
-            color: #334155;
-            font-size: 0.78rem;
+            animation: popIn 0.4s ease;
+        }
+
+        /* Tombol Lanjut (muncul saat jawaban benar) */
+        .next-floating-btn {
+            position: absolute;
+            bottom: 14px;
+            right: 14px;
+            z-index: 20;
+            padding: 10px 20px;
+            border-radius: var(--radius-pill);
+            border: 3px solid #bbf7d0;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            font-size: 0.95rem;
             font-weight: 800;
             cursor: pointer;
-            transition: all 0.15s ease;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+            display: none;
         }
 
-        .size-btn.active {
-            background: #3b82f6;
-            color: #ffffff;
-            border-color: #2563eb;
+        .next-floating-btn.show {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            animation: popIn 0.35s ease;
         }
 
-        .dot-sm { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
-        .dot-md { width: 15px; height: 15px; border-radius: 50%; background: currentColor; }
-        .dot-lg { width: 21px; height: 21px; border-radius: 50%; background: currentColor; }
+        /* =====================================================================
+           5. 3 TOMBOL PILIHAN JAWABAN BESAR & BARIS BANTUAN
+           ===================================================================== */
+        .choices-grid {
+            width: 100%;
+            max-width: 760px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
 
-        /* ================= MODAL DAFTAR KATA & UJI KETIK ================= */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.5);
-            z-index: 90;
+        .choices-grid.hidden {
+            display: none;
+        }
+
+        .choice-btn {
+            background: #ffffff;
+            border: 3px solid #bae6fd;
+            border-radius: 22px;
+            padding: 14px 10px;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 16px;
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity 0.2s ease, visibility 0.2s ease;
+            gap: 6px;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
         }
 
-        .modal-backdrop.open {
-            opacity: 1;
-            visibility: visible;
+        .choice-btn:hover {
+            transform: translateY(-3px);
+            border-color: #38bdf8;
         }
 
-        .modal-card {
-            background: #ffffff;
-            border-radius: 26px;
-            max-width: 560px;
-            width: 100%;
-            max-height: 85vh;
-            overflow-y: auto;
-            padding: 22px;
-            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
-            border: 4px solid #c4b5fd;
+        .choice-btn:active {
+            transform: scale(0.95);
         }
 
-        .modal-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 14px;
+        .choice-btn.correct {
+            background: #dcfce7;
+            border-color: #22c55e;
+            transform: scale(1.04);
         }
 
-        .modal-title {
-            font-size: 1.1rem;
-            font-weight: 800;
-            color: #5b21b6;
+        .choice-btn.wrong {
+            background: #ffe4e6;
+            border-color: #f43f5e;
+            animation: shakeX 0.35s ease;
         }
 
-        .modal-close {
-            width: 34px;
-            height: 34px;
+        @keyframes shakeX {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .choice-icon {
+            font-size: 34px;
+            line-height: 1;
+        }
+
+        .choice-color-dot {
+            width: 38px;
+            height: 38px;
             border-radius: 50%;
-            border: none;
-            background: #f1f5f9;
-            font-size: 18px;
+            border: 3px solid #cbd5e1;
+            box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .choice-label {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        /* Baris Tombol Bantuan */
+        .helper-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            max-width: 760px;
+        }
+
+        .helper-btn {
+            padding: 9px 16px;
+            border-radius: var(--radius-pill);
+            border: 2px solid #e2e8f0;
+            background: rgba(255, 255, 255, 0.9);
+            color: #334155;
+            font-size: 0.85rem;
             font-weight: 800;
             cursor: pointer;
-            color: #475569;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.12s ease, background 0.15s ease;
         }
 
-        .test-form {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 16px;
-        }
+        .helper-btn:hover { background: #ffffff; }
+        .helper-btn:active { transform: scale(0.95); }
 
-        .test-input {
-            flex: 1;
-            padding: 10px 14px;
-            border-radius: 14px;
-            border: 2px solid #c4b5fd;
-            font-size: 0.9rem;
-            font-weight: 600;
-            outline: none;
-        }
-
-        .test-input:focus {
-            border-color: #7c3aed;
-        }
-
-        .word-section {
-            background: #f8fafc;
-            border-radius: 14px;
-            padding: 10px 12px;
-            margin-bottom: 10px;
-            font-size: 0.82rem;
-            line-height: 1.5;
-            color: #334155;
-        }
-
-        .word-section strong {
-            color: #0369a1;
-            display: block;
-            margin-bottom: 2px;
-        }
-
-        /* ================= RESPONSIF ================= */
-        @media (max-width: 640px) {
-            .canvas-wrapper { height: 50vh; }
-            .btn-text-hide { display: none; }
-            .color-btn { width: 36px; height: 36px; }
+        @media (max-width: 600px) {
+            .start-title { font-size: 1.45rem; }
+            .mascot-question { font-size: 0.95rem; }
+            .stage-wrapper { height: 38vh; min-height: 230px; }
+            .choice-btn { padding: 11px 6px; }
+            .choice-icon { font-size: 28px; }
+            .choice-label { font-size: 0.88rem; }
         }
     </style>
 </head>
 <body>
 
-    <!-- ================= LAYAR PEMBUKA 1-KLIK ================= -->
-    <div id="welcomeOverlay" class="welcome-overlay">
-        <div class="welcome-card">
-            <div class="welcome-mascot">🐻🎨</div>
-            <h1 class="welcome-title">Mewarnai Suara Ceria</h1>
-            <p class="welcome-desc">
-                Cukup sebut nama hewan, kendaraan, atau warna—langsung digambar seketika!
-                Mikrofon akan selalu aktif mendengarkan si kecil.
-            </p>
-            <button id="startWithMicBtn" type="button" class="btn-start-giant">
+    <!-- =====================================================================
+         LAYAR PEMBUKA (START SCREEN)
+         ===================================================================== -->
+    <div id="startScreen" class="start-screen">
+        <div class="start-card">
+            <div class="start-mascot">🐻✨</div>
+            <h1 class="start-title">Tebak Gambar &amp; Warna Ceria</h1>
+            <p class="start-subtitle">Pilih permainan seru lalu tebak pakai suara atau sentuh!</p>
+
+            <div class="mode-grid" id="modeGrid">
+                <button type="button" class="mode-card selected" data-mode="campur">
+                    <span class="mode-emoji">🎲🌈</span>
+                    <span class="mode-name">Semua Campur</span>
+                    <span class="mode-desc">Gambar + Bonus Warna</span>
+                </button>
+                <button type="button" class="mode-card" data-mode="hewan">
+                    <span class="mode-emoji">🐱🐘</span>
+                    <span class="mode-name">Tebak Hewan</span>
+                    <span class="mode-desc">8 Hewan Lucu</span>
+                </button>
+                <button type="button" class="mode-card" data-mode="kendaraan">
+                    <span class="mode-emoji">🚗✈️</span>
+                    <span class="mode-name">Tebak Kendaraan</span>
+                    <span class="mode-desc">6 Kendaraan Seru</span>
+                </button>
+                <button type="button" class="mode-card" data-mode="warna">
+                    <span class="mode-emoji">🎨🎈</span>
+                    <span class="mode-name">Tebak Warna</span>
+                    <span class="mode-desc">10 Warna Cerah</span>
+                </button>
+            </div>
+
+            <button id="startVoiceBtn" type="button" class="btn-start-voice">
                 <span>🎤</span>
-                <span>MULAI MAIN &amp; NYALAKAN MIK</span>
+                <span>MULAI MAIN (PAKAI SUARA)</span>
             </button>
-            <button id="startNoMicBtn" type="button" class="btn-start-nomic">
-                Main Tanpa Mik
+            <button id="startClickBtn" type="button" class="btn-start-click">
+                👆 Main Tanpa Mik (Klik Saja)
             </button>
+
+            <div id="fileWarning" class="file-warning">
+                💡 Info: File sedang dibuka langsung dari komputer (<code>file://</code>). Fitur mikrofon paling lancar jika dibuka via <strong>https://</strong> atau <strong>localhost</strong>, tapi mode klik tetap bisa langsung dimainkan!
+            </div>
         </div>
     </div>
 
-    <!-- ================= HEADER & STATUS MIKROFON ================= -->
+    <!-- =====================================================================
+         HEADER GAME
+         ===================================================================== -->
     <header>
         <div class="header-inner">
-            <div class="voice-bar">
-                <button id="micBtn" type="button" class="mic-btn" title="Nyalakan / Matikan Mikrofon">
-                    <span id="micIcon">🎤</span>
-                </button>
-                <div class="mascot-bubble">
-                    <span id="mascotEmoji" class="mascot-emoji">🐻</span>
-                    <div class="mascot-text-wrap">
-                        <div class="mic-status-row">
-                            <span id="statusDot" class="status-dot"></span>
-                            <span id="statusText">Mikrofon Belum Aktif</span>
-                        </div>
-                        <div id="mascotSpeech" class="mascot-speech">
-                            Halo! Bilang "kucing", "mobil", atau "warna pelangi" ya!
-                        </div>
-                        <div id="heardLive" class="heard-live"></div>
-                    </div>
-                </div>
+            <div class="header-left">
+                <button id="backBtn" type="button" class="pill-btn">⬅️ Mode</button>
+                <div id="scoreBadge" class="score-badge">⭐ <span id="scoreValue">0</span></div>
             </div>
-
-            <div class="action-bar">
-                <button id="autoDrawToggle" type="button" class="btn btn-auto-on" title="Mode Auto Gambar">
-                    <span id="autoDrawIcon">✨</span>
-                    <span id="autoDrawLabel">Auto Gambar</span>
+            <div class="header-right">
+                <button id="micToggleBtn" type="button" class="pill-btn mic-pill">
+                    <span id="micIcon">🎤</span>
+                    <span id="micLabel">Mik Mati</span>
                 </button>
-                <button id="openModalBtn" type="button" class="btn btn-violet" title="Daftar Kata & Uji Ketik">
-                    <span>💡</span>
-                    <span>Daftar Kata / Ketik</span>
-                </button>
-                <button id="undoBtn" type="button" class="btn btn-amber" title="Batal (Undo)">
-                    <span>↩️</span>
-                    <span class="btn-text-hide">Batal</span>
-                </button>
-                <button id="clearBtn" type="button" class="btn btn-rose" title="Hapus Semua">
-                    <span>🗑️</span>
-                    <span class="btn-text-hide">Hapus</span>
-                </button>
-                <button id="saveBtn" type="button" class="btn btn-sky" title="Simpan PNG">
-                    <span>💾</span>
-                    <span class="btn-text-hide">Simpan</span>
+                <button id="choicesToggleBtn" type="button" class="pill-btn toggle-on">
+                    Pilihan: ON
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- ================= BARIS PILIHAN TEMPLATE ================= -->
-    <section class="template-strip">
-        <div id="templateScroll" class="template-scroll"></div>
-    </section>
-
-    <!-- ================= AREA KANVAS 2 LAYER ================= -->
+    <!-- =====================================================================
+         AREA PERMAINAN UTAMA
+         ===================================================================== -->
     <main>
-        <div id="canvasWrapper" class="canvas-wrapper">
-            <canvas id="drawCanvas"></canvas>
-            <canvas id="outlineCanvas"></canvas>
-            <div id="toast" class="toast">Pesan</div>
+        <!-- Maskot AI & Gelembung Tanya -->
+        <div class="mascot-bar">
+            <div id="mascotAvatar" class="mascot-avatar">🐻</div>
+            <div class="mascot-content">
+                <div id="mascotQuestion" class="mascot-question">
+                    Halo sayang! Yuk kita main tebak-tebakan!
+                </div>
+                <div id="heardBubble" class="heard-bubble">
+                    <span>👆 Pilih jawaban atau ucapkan dengan suara!</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kanvas Gambar & Konfeti -->
+        <div class="stage-wrapper" id="stageWrapper">
+            <div id="bonusBadge" class="bonus-badge">✨ Bonus Tebak Warna!</div>
+            <canvas id="artCanvas"></canvas>
+            <canvas id="confettiCanvas"></canvas>
+            <button id="nextBtn" type="button" class="next-floating-btn">Lanjut ➡️</button>
+        </div>
+
+        <!-- 3 Tombol Pilihan Jawaban -->
+        <div id="choicesGrid" class="choices-grid"></div>
+
+        <!-- Tombol Bantuan -->
+        <div class="helper-row">
+            <button id="repeatBtn" type="button" class="helper-btn">🔊 Ulangi Tanya</button>
+            <button id="hintBtn" type="button" class="helper-btn">💡 Petunjuk</button>
+            <button id="skipBtn" type="button" class="helper-btn">⏭️ Ganti Gambar</button>
         </div>
     </main>
 
-    <!-- ================= FOOTER: PALET WARNA & UKURAN KUAS ================= -->
-    <footer>
-        <div class="footer-inner">
-            <div id="colorPalette" class="palette"></div>
-            <div class="brush-group">
-                <button type="button" data-size="10" class="size-btn">
-                    <span class="dot-sm"></span><span>Kecil</span>
-                </button>
-                <button type="button" data-size="24" class="size-btn active">
-                    <span class="dot-md"></span><span>Sedang</span>
-                </button>
-                <button type="button" data-size="42" class="size-btn">
-                    <span class="dot-lg"></span><span>Besar</span>
-                </button>
-            </div>
-        </div>
-    </footer>
-
-    <!-- ================= MODAL DAFTAR KATA & UJI KETIK ================= -->
-    <div id="wordModal" class="modal-backdrop">
-        <div class="modal-card">
-            <div class="modal-header">
-                <h2 class="modal-title">💡 Daftar Kata &amp; Uji Ketik</h2>
-                <button id="closeModalBtn" type="button" class="modal-close">&times;</button>
-            </div>
-
-            <form id="testForm" class="test-form">
-                <input id="testInput" type="text" class="test-input" placeholder="Ketik perintah, misal: meong, brem, warna pelangi...">
-                <button type="submit" class="btn btn-violet">Kirim</button>
-            </form>
-
-            <div class="word-section">
-                <strong>🐾 Hewan (8):</strong>
-                kucing / meong, anjing / guk, ikan, gajah, kupu-kupu, bebek / kwek, kelinci, dinosaurus / dino
-            </div>
-            <div class="word-section">
-                <strong>🚗 Kendaraan (6):</strong>
-                mobil / brem, pesawat / terbang, kapal laut / perahu, kereta api / tut, roket, truk
-            </div>
-            <div class="word-section">
-                <strong>🌈 Benda &amp; Alam (7):</strong>
-                rumah, matahari, bunga, es krim, bintang, balon, kanvas kosong / bersih
-            </div>
-            <div class="word-section">
-                <strong>🎨 Warna, Kuas &amp; Aksi:</strong>
-                merah, biru, kuning, hijau, oranye/jingga, ungu, pink/merah muda, coklat, hitam, putih, pelangi, penghapus, kecil, sedang, besar, hapus semua, batal/undo
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= JAVASCRIPT ================= -->
+    <!-- =====================================================================
+         LOGIKA JAVASCRIPT
+         ===================================================================== -->
     <script>
         /**
-         * Mewarnai Suara Ceria v2
-         * Fokus: Always-On Speech Recognition (id-ID), Watchdog Anti-Mati,
-         * Anti-Gema TTS + Safety Timeout, dan Interim Instant Matching.
+         * Tebak Gambar & Warna Ceria
+         * 100% Vanilla JS + HTML5 Canvas 2D + Web Audio API + Web Speech API (id-ID)
          */
 
-        // =========================================================================
-        // 1. WEB AUDIO API (EFEK SUARA RINGAN)
-        // =========================================================================
+        // =====================================================================
+        // 1. WEB AUDIO API (EFEK SUARA MENANG, BOING SALAH, POP)
+        // =====================================================================
         let audioCtx = null;
         function unlockAudio() {
             try {
@@ -820,598 +705,795 @@
                     const AC = window.AudioContext || window.webkitAudioContext;
                     if (AC) audioCtx = new AC();
                 }
-                if (audioCtx && audioCtx.state === 'suspended') {
-                    audioCtx.resume();
-                }
+                if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
             } catch (e) {}
         }
 
-        function playTone(type = 'pop') {
+        function playSound(type) {
             try {
                 if (!audioCtx) return;
                 if (audioCtx.state === 'suspended') audioCtx.resume();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
                 const now = audioCtx.currentTime;
 
-                if (type === 'pop') {
+                if (type === 'win') {
+                    // Nada arpeggio ceria naik
+                    const notes = [523.25, 659.25, 783.99, 1046.5];
+                    notes.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                        gain.gain.setValueAtTime(0.16, now + idx * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.25);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.08);
+                        osc.stop(now + idx * 0.08 + 0.26);
+                    });
+                } else if (type === 'boing') {
+                    // Suara boing lucu saat belum tepat
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(520, now);
-                    osc.frequency.exponentialRampToValueAtTime(860, now + 0.08);
+                    osc.frequency.setValueAtTime(280, now);
+                    osc.frequency.exponentialRampToValueAtTime(170, now + 0.14);
+                    osc.frequency.exponentialRampToValueAtTime(230, now + 0.26);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.29);
+                } else if (type === 'pop') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(480, now);
+                    osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
                     gain.gain.setValueAtTime(0.12, now);
                     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
                     osc.start(now);
                     osc.stop(now + 0.11);
-                } else if (type === 'ting') {
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(660, now);
-                    osc.frequency.setValueAtTime(990, now + 0.07);
-                    gain.gain.setValueAtTime(0.13, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-                    osc.start(now);
-                    osc.stop(now + 0.23);
-                } else if (type === 'oops') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(340, now);
-                    osc.frequency.exponentialRampToValueAtTime(220, now + 0.16);
-                    gain.gain.setValueAtTime(0.11, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-                    osc.start(now);
-                    osc.stop(now + 0.19);
                 }
             } catch (e) {}
         }
 
-        // =========================================================================
-        // 2. KONFIGURASI WARNA
-        // =========================================================================
+        // =====================================================================
+        // 2. KATALOG 10 WARNA CERAH & BAHASA BALITA
+        // =====================================================================
         const COLORS = [
-            { id: 'merah',     name: 'Merah',      hex: '#ef4444', keywords: ['merah', 'red'] },
-            { id: 'oranye',    name: 'Oranye',     hex: '#f97316', keywords: ['oranye', 'oren', 'jingga', 'orange'] },
-            { id: 'kuning',    name: 'Kuning',     hex: '#facc15', keywords: ['kuning', 'yellow'] },
-            { id: 'hijau',     name: 'Hijau',      hex: '#22c55e', keywords: ['hijau', 'ijo', 'green'] },
-            { id: 'biru-muda', name: 'Biru Muda',  hex: '#38bdf8', keywords: ['biru muda', 'langit', 'cyan'] },
-            { id: 'biru',      name: 'Biru',       hex: '#2563eb', keywords: ['biru tua', 'biru', 'blue'] },
-            { id: 'ungu',      name: 'Ungu',       hex: '#a855f7', keywords: ['ungu', 'purple'] },
-            { id: 'pink',      name: 'Pink',       hex: '#f472b6', keywords: ['pink', 'merah muda', 'ping'] },
-            { id: 'coklat',    name: 'Cokelat',    hex: '#92400e', keywords: ['cokelat', 'coklat', 'brown'] },
-            { id: 'hitam',     name: 'Hitam',      hex: '#1e293b', keywords: ['hitam', 'item', 'black'] },
-            { id: 'putih',     name: 'Putih',      hex: '#ffffff', keywords: ['putih', 'white'] },
-            { id: 'pelangi',   name: 'Pelangi',    hex: 'rainbow', keywords: ['pelangi', 'warna warni', 'rainbow'] },
-            { id: 'penghapus', name: 'Penghapus',  hex: 'eraser',  keywords: ['penghapus', 'hapus coretan', 'eraser'] }
+            { id: 'merah',   name: 'Merah',   hex: '#ef4444', light: '#fca5a5', keywords: ['merah', 'mera', 'red'],               hint: 'Warnanya seperti buah stroberi dan apel!' },
+            { id: 'biru',    name: 'Biru',    hex: '#3b82f6', light: '#93c5fd', keywords: ['biru', 'bilu', 'blue'],               hint: 'Warnanya seperti langit cerah dan air laut!' },
+            { id: 'kuning',  name: 'Kuning',  hex: '#facc15', light: '#fef08a', keywords: ['kuning', 'kuneng', 'yellow'],         hint: 'Warnanya seperti matahari dan buah pisang!' },
+            { id: 'hijau',   name: 'Hijau',   hex: '#22c55e', light: '#86efac', keywords: ['hijau', 'ijo', 'green'],              hint: 'Warnanya seperti daun dan rumput di taman!' },
+            { id: 'oranye',  name: 'Oranye',  hex: '#f97316', light: '#fdba74', keywords: ['oranye', 'oren', 'orange', 'jingga'], hint: 'Warnanya seperti buah jeruk dan wortel!' },
+            { id: 'ungu',    name: 'Ungu',    hex: '#a855f7', light: '#d8b4fe', keywords: ['ungu', 'wungu', 'purple'],            hint: 'Warnanya seperti buah anggur yang manis!' },
+            { id: 'pink',    name: 'Pink',    hex: '#ec4899', light: '#f9a8d4', keywords: ['pink', 'merah muda', 'ping'],         hint: 'Warnanya manis seperti permen kapas!' },
+            { id: 'cokelat', name: 'Cokelat', hex: '#92400e', light: '#d97706', keywords: ['cokelat', 'coklat', 'brown'],         hint: 'Warnanya seperti kue cokelat dan batang pohon!' },
+            { id: 'hitam',   name: 'Hitam',   hex: '#1e293b', light: '#475569', keywords: ['hitam', 'item', 'black'],             hint: 'Warnanya seperti langit malam yang gelap!' },
+            { id: 'putih',   name: 'Putih',   hex: '#ffffff', light: '#f1f5f9', keywords: ['putih', 'puti', 'white'],             hint: 'Warnanya bersih seperti awan dan susu!' }
         ];
 
-        // =========================================================================
-        // 3. KATALOG 20 GAMBAR LINE-ART CANVAS 2D (KOORDINAT DASAR 800x600)
-        // =========================================================================
-        const TEMPLATES = [
-            {
-                id: 'kosong', name: 'Kosong', emoji: '📄',
-                keywords: ['kosong', 'polos', 'kertas kosong'],
-                draw: () => {}
-            },
+        // Warna cerah untuk mewarnai objek dinamis (tanpa hitam/putih agar jelas di kanvas putih)
+        const BRIGHT_COLORS = COLORS.filter(c => !['hitam', 'putih'].includes(c.id));
+
+        // =====================================================================
+        // 3. KATALOG 20 OBJEK BERWARNA CERAH (CANVAS 2D, BASE 800x520)
+        // =====================================================================
+        const OBJECTS = [
             // --- HEWAN (8) ---
             {
-                id: 'kucing', name: 'Kucing', emoji: '🐱',
-                keywords: ['kucing', 'meong', 'pus', 'cat', 'kitty'],
+                id: 'kucing', name: 'Kucing', emoji: '🐱', category: 'hewan', canRecolor: false,
+                keywords: ['kucing', 'meong', 'pus', 'kuceng', 'miong', 'cat'],
+                hint: 'Hewan lucu ini suka bilang meong-meong!',
                 draw: (c) => {
-                    c.beginPath(); c.ellipse(400, 430, 115, 105, 0, 0, Math.PI * 2); c.stroke();
-                    c.lineWidth = 6;
-                    c.beginPath(); c.ellipse(400, 445, 60, 62, 0, 0, Math.PI * 2); c.stroke();
-                    c.lineWidth = 10;
-                    c.beginPath(); c.moveTo(510, 455); c.bezierCurveTo(600, 465, 640, 380, 590, 340); c.bezierCurveTo(560, 315, 540, 355, 570, 375); c.stroke();
-                    c.beginPath(); c.ellipse(345, 522, 34, 24, 0, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.ellipse(455, 522, 34, 24, 0, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.moveTo(278, 205); c.lineTo(250, 90); c.lineTo(355, 148); c.stroke();
-                    c.beginPath(); c.moveTo(522, 205); c.lineTo(550, 90); c.lineTo(445, 148); c.stroke();
-                    c.beginPath(); c.ellipse(400, 240, 142, 118, 0, 0, Math.PI * 2); c.stroke();
-                    c.fillStyle = '#111827';
-                    c.beginPath(); c.arc(345, 225, 17, 0, Math.PI * 2); c.fill();
-                    c.beginPath(); c.arc(455, 225, 17, 0, Math.PI * 2); c.fill();
+                    // Ekor
+                    c.strokeStyle = '#f97316'; c.lineWidth = 22; c.lineCap = 'round';
+                    c.beginPath(); c.moveTo(495, 390); c.bezierCurveTo(590, 400, 620, 310, 570, 280); c.stroke();
+                    c.strokeStyle = '#1e293b'; c.lineWidth = 8;
+                    // Badan
+                    c.fillStyle = '#fb923c';
+                    c.beginPath(); c.ellipse(400, 370, 105, 92, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+                    // Perut
+                    c.fillStyle = '#ffedd5';
+                    c.beginPath(); c.ellipse(400, 385, 58, 56, 0, 0, Math.PI * 2); c.fill();
+                    // Telinga
+                    c.fillStyle = '#fb923c';
+                    c.beginPath(); c.moveTo(290, 185); c.lineTo(265, 80); c.lineTo(360, 130); c.closePath(); c.fill(); c.stroke();
+                    c.beginPath(); c.moveTo(510, 185); c.lineTo(535, 80); c.lineTo(440, 130); c.closePath(); c.fill(); c.stroke();
+                    // Telinga dalam pink
+                    c.fillStyle = '#f472b6';
+                    c.beginPath(); c.moveTo(298, 165); c.lineTo(283, 105); c.lineTo(340, 136); c.closePath(); c.fill();
+                    c.beginPath(); c.moveTo(502, 165); c.lineTo(517, 105); c.lineTo(460, 136); c.closePath(); c.fill();
+                    // Kepala
+                    c.fillStyle = '#fb923c';
+                    c.beginPath(); c.ellipse(400, 210, 130, 105, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+                    // Mata
+                    c.fillStyle = '#1e293b';
+                    c.beginPath(); c.arc(350, 198, 16, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(450, 198, 16, 0, Math.PI * 2); c.fill();
                     c.fillStyle = '#ffffff';
-                    c.beginPath(); c.arc(351, 219, 5, 0, Math.PI * 2); c.fill();
-                    c.beginPath(); c.arc(461, 219, 5, 0, Math.PI * 2); c.fill();
-                    c.fillStyle = '#111827';
-                    c.beginPath(); c.moveTo(385, 258); c.lineTo(415, 258); c.lineTo(400, 278); c.closePath(); c.fill();
-                    c.beginPath(); c.moveTo(400, 278); c.quadraticCurveTo(380, 305, 360, 292); c.stroke();
-                    c.beginPath(); c.moveTo(400, 278); c.quadraticCurveTo(420, 305, 440, 292); c.stroke();
-                    c.lineWidth = 7;
-                    c.beginPath(); c.moveTo(220, 245); c.lineTo(295, 255); c.moveTo(215, 275); c.lineTo(295, 275); c.stroke();
-                    c.beginPath(); c.moveTo(580, 245); c.lineTo(505, 255); c.moveTo(585, 275); c.lineTo(505, 275); c.stroke();
+                    c.beginPath(); c.arc(355, 192, 5, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(455, 192, 5, 0, Math.PI * 2); c.fill();
+                    // Hidung & Mulut
+                    c.fillStyle = '#ec4899';
+                    c.beginPath(); c.moveTo(386, 226); c.lineTo(414, 226); c.lineTo(400, 244); c.closePath(); c.fill();
+                    c.beginPath(); c.moveTo(400, 244); c.quadraticCurveTo(382, 268, 364, 256); c.stroke();
+                    c.beginPath(); c.moveTo(400, 244); c.quadraticCurveTo(418, 268, 436, 256); c.stroke();
+                    // Kumis
+                    c.lineWidth = 6;
+                    c.beginPath();
+                    c.moveTo(235, 215); c.lineTo(305, 222); c.moveTo(230, 242); c.lineTo(305, 240);
+                    c.moveTo(565, 215); c.lineTo(495, 222); c.moveTo(570, 242); c.lineTo(495, 240);
+                    c.stroke();
                 }
             },
             {
-                id: 'anjing', name: 'Anjing', emoji: '🐶',
+                id: 'anjing', name: 'Anjing', emoji: '🐶', category: 'hewan', canRecolor: false,
                 keywords: ['anjing', 'guk', 'guguk', 'dog', 'doggy', 'puppy'],
+                hint: 'Hewan ini suka menggonggong, guk-guk!',
                 draw: (c) => {
-                    c.beginPath(); c.ellipse(245, 255, 48, 105, 0.25, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.ellipse(555, 255, 48, 105, -0.25, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.ellipse(400, 440, 110, 95, 0, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.moveTo(505, 430); c.quadraticCurveTo(580, 380, 565, 340); c.stroke();
-                    c.beginPath(); c.ellipse(340, 520, 35, 24, 0, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.ellipse(460, 520, 35, 24, 0, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.ellipse(400, 235, 130, 118, 0, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.roundRect(330, 338, 140, 26, 12); c.stroke();
-                    c.beginPath(); c.arc(400, 378, 16, 0, Math.PI * 2); c.stroke();
-                    c.fillStyle = '#111827';
-                    c.beginPath(); c.arc(348, 212, 16, 0, Math.PI * 2); c.fill();
-                    c.beginPath(); c.arc(452, 212, 16, 0, Math.PI * 2); c.fill();
-                    c.beginPath(); c.ellipse(400, 268, 52, 38, 0, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.ellipse(400, 252, 22, 15, 0, 0, Math.PI * 2); c.fill();
-                    c.beginPath(); c.moveTo(384, 286); c.quadraticCurveTo(400, 328, 416, 286); c.stroke();
+                    c.strokeStyle = '#1e293b'; c.lineWidth = 8;
+                    // Telinga panjang
+                    c.fillStyle = '#92400e';
+                    c.beginPath(); c.ellipse(260, 225, 42, 92, 0.25, 0, Math.PI * 2); c.fill(); c.stroke();
+                    c.beginPath(); c.ellipse(540, 225, 42, 92, -0.25, 0, Math.PI * 2); c.fill(); c.stroke();
+                    // Badan
+                    c.fillStyle = '#d97706';
+                    c.beginPath(); c.ellipse(400, 385, 98, 82, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+                    // Kepala
+                    c.fillStyle = '#f59e0b';
+                    c.beginPath(); c.ellipse(400, 210, 118, 105, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+                    // Kalung merah
+                    c.fillStyle = '#ef4444';
+                    c.beginPath(); c.roundRect(338, 300, 124, 22, 10); c.fill(); c.stroke();
+                    c.fillStyle = '#facc15';
+                    c.beginPath(); c.arc(400, 332, 14, 0, Math.PI * 2); c.fill(); c.stroke();
+                    // Moncong
+                    c.fillStyle = '#fef3c7';
+                    c.beginPath(); c.ellipse(400, 240, 50, 36, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+                    // Lidah pink
+                    c.fillStyle = '#f472b6';
+                    c.beginPath(); c.moveTo(385, 256); c.quadraticCurveTo(400, 296, 415, 256); c.closePath(); c.fill(); c.stroke();
+                    // Hidung & Mata
+                    c.fillStyle = '#1e293b';
+                    c.beginPath(); c.ellipse(400, 226, 20, 14, 0, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(352, 190, 15, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(448, 190, 15, 0, Math.PI * 2); c.fill();
                 }
             },
             {
-                id: 'ikan', name: 'Ikan', emoji: '🐟',
+                id: 'ikan', name: 'Ikan', emoji: '🐟', category: 'hewan', canRecolor: true,
                 keywords: ['ikan', 'fish', 'nemo'],
-                draw: (c) => {
-                    c.beginPath(); c.moveTo(300, 188); c.quadraticCurveTo(400, 85, 505, 200); c.stroke();
-                    c.beginPath(); c.moveTo(330, 412); c.quadraticCurveTo(400, 495, 470, 405); c.stroke();
-                    c.beginPath(); c.moveTo(555, 300); c.lineTo(685, 185); c.quadraticCurveTo(650, 300, 685, 415); c.closePath(); c.stroke();
-                    c.beginPath(); c.moveTo(140, 300); c.bezierCurveTo(190, 155, 480, 155, 560, 300); c.bezierCurveTo(480, 445, 190, 445, 140, 300); c.stroke();
-                    c.beginPath(); c.moveTo(270, 198); c.quadraticCurveTo(310, 300, 270, 402); c.stroke();
-                    c.beginPath(); c.arc(220, 265, 22, 0, Math.PI * 2); c.stroke();
-                    c.fillStyle = '#111827';
-                    c.beginPath(); c.arc(220, 265, 10, 0, Math.PI * 2); c.fill();
-                    c.beginPath(); c.moveTo(155, 315); c.quadraticCurveTo(195, 345, 230, 325); c.stroke();
-                    c.beginPath(); c.moveTo(340, 310); c.quadraticCurveTo(410, 275, 430, 330); c.quadraticCurveTo(395, 375, 340, 335); c.stroke();
-                    c.lineWidth = 7;
-                    c.beginPath(); c.arc(110, 210, 16, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.arc(85, 150, 24, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.arc(135, 105, 14, 0, Math.PI * 2); c.stroke();
+                hint: 'Hewan ini berenang di dalam air!',
+                draw: (c, col) => {
+                    c.strokeStyle = '#1e293b'; c.lineWidth = 8;
+                    // Sirip & Ekor
+                    c.fillStyle = col.light;
+                    c.beginPath(); c.moveTo(310, 175); c.quadraticCurveTo(400, 80, 495, 185); c.closePath(); c.fill(); c.stroke();
+                    c.beginPath(); c.moveTo(335, 355); c.quadraticCurveTo(400, 430, 465, 345); c.closePath(); c.fill(); c.stroke();
+                    c.beginPath(); c.moveTo(540, 265); c.lineTo(665, 165); c.quadraticCurveTo(635, 265, 665, 365); c.closePath(); c.fill(); c.stroke();
+                    // Badan
+                    c.fillStyle = col.hex;
+                    c.beginPath(); c.moveTo(155, 265); c.bezierCurveTo(200, 135, 470, 135, 545, 265); c.bezierCurveTo(470, 395, 200, 395, 155, 265); c.fill(); c.stroke();
+                    // Mata
+                    c.fillStyle = '#ffffff';
+                    c.beginPath(); c.arc(235, 235, 22, 0, Math.PI * 2); c.fill(); c.stroke();
+                    c.fillStyle = '#1e293b';
+                    c.beginPath(); c.arc(232, 235, 10, 0, Math.PI * 2); c.fill();
+                    // Senyum & Gelembung
+                    c.beginPath(); c.moveTo(175, 280); c.quadraticCurveTo(210, 305, 240, 288); c.stroke();
+                    c.fillStyle = '#bae6fd'; c.lineWidth = 5;
+                    c.beginPath(); c.arc(125, 185, 14, 0, Math.PI * 2); c.fill(); c.stroke();
+                    c.beginPath(); c.arc(105, 130, 20, 0, Math.PI * 2); c.fill(); c.stroke();
                 }
             },
             {
-                id: 'gajah', name: 'Gajah', emoji: '🐘',
+                id: 'gajah', name: 'Gajah', emoji: '🐘', category: 'hewan', canRecolor: false,
                 keywords: ['gajah', 'elephant'],
+                hint: 'Hewan besar ini punya belalai panjang dan telinga lebar!',
                 draw: (c) => {
+                    c.strokeStyle = '#1e293b'; c.lineWidth = 8;
+                    // Badan & Kaki
+                    c.fillStyle = '#94a3b8';
                     c.beginPath();
-                    c.moveTo(330, 220); c.bezierCurveTo(480, 170, 650, 220, 650, 350);
-                    c.lineTo(650, 490); c.lineTo(570, 490); c.lineTo(570, 420);
-                    c.lineTo(450, 420); c.lineTo(450, 490); c.lineTo(370, 490); c.lineTo(370, 390);
-                    c.stroke();
-                    c.beginPath(); c.moveTo(650, 320); c.quadraticCurveTo(705, 340, 695, 405); c.stroke();
-                    c.beginPath(); c.moveTo(340, 205); c.bezierCurveTo(455, 160, 485, 335, 365, 365); c.bezierCurveTo(330, 375, 315, 330, 325, 290); c.stroke();
-                    c.beginPath(); c.moveTo(355, 210); c.bezierCurveTo(310, 140, 185, 160, 175, 265);
-                    c.bezierCurveTo(170, 315, 165, 385, 115, 395); c.bezierCurveTo(85, 400, 75, 365, 100, 350); c.stroke();
-                    c.beginPath(); c.moveTo(370, 390); c.bezierCurveTo(310, 390, 260, 360, 230, 330);
-                    c.bezierCurveTo(215, 385, 180, 445, 115, 440); c.bezierCurveTo(70, 435, 55, 375, 85, 335); c.stroke();
-                    c.beginPath(); c.moveTo(225, 320); c.quadraticCurveTo(195, 340, 180, 315); c.stroke();
-                    c.fillStyle = '#111827';
-                    c.beginPath(); c.arc(245, 245, 14, 0, Math.PI * 2); c.fill();
+                    c.moveTo(320, 195); c.bezierCurveTo(470, 145, 630, 195, 630, 310);
+                    c.lineTo(630, 440); c.lineTo(555, 440); c.lineTo(555, 375);
+                    c.lineTo(445, 375); c.lineTo(445, 440); c.lineTo(370, 440); c.lineTo(370, 355);
+                    c.closePath(); c.fill(); c.stroke();
+                    // Kepala & Belalai
+                    c.beginPath();
+                    c.moveTo(350, 195); c.bezierCurveTo(300, 125, 195, 145, 185, 240);
+                    c.bezierCurveTo(180, 290, 175, 355, 125, 365); c.bezierCurveTo(95, 370, 90, 330, 118, 325);
+                    c.bezierCurveTo(110, 315, 85, 325, 85, 365); c.bezierCurveTo(85, 410, 155, 415, 205, 355);
+                    c.bezierCurveTo(230, 325, 245, 310, 260, 315); c.bezierCurveTo(310, 350, 365, 345, 375, 315);
+                    c.closePath(); c.fill(); c.stroke();
+                    // Telinga Besar
+                    c.fillStyle = '#cbd5e1';
+                    c.beginPath(); c.ellipse(370, 240, 70, 88, 0.1, 0, Math.PI * 2); c.fill(); c.stroke();
+                    // Gading & Mata
+                    c.fillStyle = '#fef9c3';
+                    c.beginPath(); c.moveTo(230, 290); c.quadraticCurveTo(190, 310, 175, 285); c.quadraticCurveTo(205, 280, 230, 275); c.fill(); c.stroke();
+                    c.fillStyle = '#1e293b';
+                    c.beginPath(); c.arc(248, 220, 13, 0, Math.PI * 2); c.fill();
                 }
             },
             {
-                id: 'kupu', name: 'Kupu-kupu', emoji: '🦋',
+                id: 'kupu', name: 'Kupu-kupu', emoji: '🦋', category: 'hewan', canRecolor: true,
                 keywords: ['kupu', 'kupu kupu', 'butterfly'],
-                draw: (c) => {
-                    c.beginPath(); c.moveTo(375, 265); c.bezierCurveTo(240, 80, 90, 130, 120, 270); c.bezierCurveTo(140, 340, 270, 345, 370, 315); c.stroke();
-                    c.beginPath(); c.moveTo(425, 265); c.bezierCurveTo(560, 80, 710, 130, 680, 270); c.bezierCurveTo(660, 340, 530, 345, 430, 315); c.stroke();
-                    c.beginPath(); c.moveTo(372, 330); c.bezierCurveTo(230, 345, 160, 450, 225, 510); c.bezierCurveTo(285, 555, 365, 480, 380, 390); c.stroke();
-                    c.beginPath(); c.moveTo(428, 330); c.bezierCurveTo(570, 345, 640, 450, 575, 510); c.bezierCurveTo(515, 555, 435, 480, 420, 390); c.stroke();
-                    c.lineWidth = 8;
-                    c.beginPath(); c.arc(220, 230, 40, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.arc(580, 230, 40, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.arc(275, 435, 28, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.arc(525, 435, 28, 0, Math.PI * 2); c.stroke();
-                    c.lineWidth = 10;
-                    c.beginPath(); c.roundRect(372, 210, 56, 250, 28); c.stroke();
-                    c.beginPath(); c.arc(400, 175, 40, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.moveTo(380, 138); c.quadraticCurveTo(345, 75, 315, 95); c.stroke();
-                    c.beginPath(); c.moveTo(420, 138); c.quadraticCurveTo(455, 75, 485, 95); c.stroke();
-                    c.fillStyle = '#111827';
-                    c.beginPath(); c.arc(386, 168, 6, 0, Math.PI * 2); c.fill();
-                    c.beginPath(); c.arc(414, 168, 6, 0, Math.PI * 2); c.fill();
+                hint: 'Hewan cantik ini punya sayap warna-warni dan suka hinggap di bunga!',
+                draw: (c, col) => {
+                    c.strokeStyle = '#1e293b'; c.lineWidth = 8;
+                    // Sayap Atas & Bawah
+                    c.fillStyle = col.hex;
+                    c.beginPath(); c.moveTo(375, 235); c.bezierCurveTo(240, 75, 110, 125, 140, 250); c.bezierCurveTo(160, 310, 280, 315, 372, 285); c.fill(); c.stroke();
+                    c.beginPath(); c.moveTo(425, 235); c.bezierCurveTo(560, 75, 690, 125, 660, 250); c.bezierCurveTo(640, 310, 520, 315, 428, 285); c.fill(); c.stroke();
+                    c.beginPath(); c.moveTo(372, 295); c.bezierCurveTo(240, 310, 180, 405, 240, 455); c.bezierCurveTo(295, 495, 365, 425, 380, 350); c.fill(); c.stroke();
+                    c.beginPath(); c.moveTo(428, 295); c.bezierCurveTo(560, 310, 620, 405, 560, 455); c.bezierCurveTo(505, 495, 435, 425, 420, 350); c.fill(); c.stroke();
+                    // Pola bulat di sayap
+                    c.fillStyle = col.light;
+                    c.beginPath(); c.arc(235, 210, 36, 0, Math.PI * 2); c.fill(); c.stroke();
+                    c.beginPath(); c.arc(565, 210, 36, 0, Math.PI * 2); c.fill(); c.stroke();
+                    // Badan & Kepala
+                    c.fillStyle = '#334155';
+                    c.beginPath(); c.roundRect(376, 185, 48, 215, 24); c.fill(); c.stroke();
+                    c.beginPath(); c.arc(400, 155, 34, 0, Math.PI * 2); c.fill(); c.stroke();
+                    // Antena
+                    c.beginPath(); c.moveTo(384, 125); c.quadraticCurveTo(355, 70, 325, 88); c.stroke();
+                    c.beginPath(); c.moveTo(416, 125); c.quadraticCurveTo(445, 70, 475, 88); c.stroke();
                 }
             },
             {
-                id: 'bebek', name: 'Bebek', emoji: '🦆',
+                id: 'bebek', name: 'Bebek', emoji: '🦆', category: 'hewan', canRecolor: false,
                 keywords: ['bebek', 'kwek', 'wek', 'duck', 'itik'],
+                hint: 'Hewan kuning ini suka berenang dan bilang kwek-kwek!',
                 draw: (c) => {
+                    c.strokeStyle = '#1e293b'; c.lineWidth = 8;
+                    // Badan kuning
+                    c.fillStyle = '#facc15';
                     c.beginPath();
-                    c.moveTo(270, 330); c.bezierCurveTo(240, 470, 430, 520, 560, 450);
-                    c.bezierCurveTo(640, 405, 650, 310, 600, 280); c.bezierCurveTo(560, 330, 470, 340, 415, 300);
-                    c.stroke();
-                    c.beginPath(); c.arc(320, 225, 92, 0.3, Math.PI * 1.9); c.stroke();
-                    c.beginPath(); c.moveTo(232, 215); c.quadraticCurveTo(155, 220, 165, 255); c.quadraticCurveTo(195, 278, 245, 260); c.stroke();
-                    c.beginPath(); c.moveTo(370, 365); c.quadraticCurveTo(490, 335, 515, 410); c.quadraticCurveTo(430, 445, 370, 390); c.stroke();
-                    c.fillStyle = '#111827';
-                    c.beginPath(); c.arc(295, 200, 14, 0, Math.PI * 2); c.fill();
-                    c.lineWidth = 8;
+                    c.moveTo(275, 295); c.bezierCurveTo(245, 420, 425, 465, 545, 400);
+                    c.bezierCurveTo(615, 360, 625, 280, 580, 250); c.bezierCurveTo(540, 295, 460, 305, 410, 270);
+                    c.closePath(); c.fill(); c.stroke();
+                    // Kepala
+                    c.beginPath(); c.arc(325, 200, 82, 0, Math.PI * 2); c.fill(); c.stroke();
+                    // Paruh oranye
+                    c.fillStyle = '#f97316';
+                    c.beginPath(); c.moveTo(245, 192); c.quadraticCurveTo(170, 198, 182, 232); c.quadraticCurveTo(212, 250, 258, 234); c.closePath(); c.fill(); c.stroke();
+                    // Sayap
+                    c.fillStyle = '#fde047';
+                    c.beginPath(); c.moveTo(375, 325); c.quadraticCurveTo(485, 300, 505, 368); c.quadraticCurveTo(425, 395, 375, 350); c.closePath(); c.fill(); c.stroke();
+                    // Mata
+                    c.fillStyle = '#1e293b';
+                    c.beginPath(); c.arc(302, 178, 13, 0, Math.PI * 2); c.fill();
+                    // Air biru
+                    c.strokeStyle = '#38bdf8'; c.lineWidth = 8;
                     c.beginPath();
-                    for (let x = 140; x < 640; x += 100) {
-                        c.moveTo(x, 510); c.quadraticCurveTo(x + 50, 480, x + 100, 510);
-                    }
+                    for (let x = 150; x < 630; x += 96) { c.moveTo(x, 455); c.quadraticCurveTo(x + 48, 430, x + 96, 455); }
                     c.stroke();
                 }
             },
             {
-                id: 'kelinci', name: 'Kelinci', emoji: '🐰',
+                id: 'kelinci', name: 'Kelinci', emoji: '🐰', category: 'hewan', canRecolor: false,
                 keywords: ['kelinci', 'bunny', 'rabbit'],
+                hint: 'Hewan ini bertelinga panjang, suka melompat dan makan wortel!',
                 draw: (c) => {
-                    c.beginPath(); c.ellipse(340, 140, 34, 105, -0.15, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.ellipse(460, 140, 34, 105, 0.15, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.ellipse(400, 445, 105, 95, 0, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.ellipse(335, 528, 42, 24, 0, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.ellipse(465, 528, 42, 24, 0, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.arc(518, 465, 32, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.ellipse(400, 290, 118, 98, 0, 0, Math.PI * 2); c.stroke();
-                    c.fillStyle = '#111827';
-                    c.beginPath(); c.arc(355, 275, 15, 0, Math.PI * 2); c.fill();
-                    c.beginPath(); c.arc(445, 275, 15, 0, Math.PI * 2); c.fill();
-                    c.beginPath(); c.ellipse(400, 305, 14, 10, 0, 0, Math.PI * 2); c.fill();
-                    c.beginPath(); c.moveTo(400, 315); c.quadraticCurveTo(382, 336, 365, 324); c.stroke();
-                    c.beginPath(); c.moveTo(400, 315); c.quadraticCurveTo(418, 336, 435, 324); c.stroke();
-                    c.beginPath(); c.rect(388, 328, 24, 20); c.stroke();
+                    c.strokeStyle = '#1e293b'; c.lineWidth = 8;
+                    // Telinga panjang
+                    c.fillStyle = '#f8fafc';
+                    c.beginPath(); c.ellipse(345, 125, 30, 92, -0.14, 0, Math.PI * 2); c.fill(); c.stroke();
+                    c.beginPath(); c.ellipse(455, 125, 30, 92, 0.14, 0, Math.PI * 2); c.fill(); c.stroke();
+                    c.fillStyle = '#f9a8d4';
+                    c.beginPath(); c.ellipse(345, 130, 15, 62, -0.14, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.ellipse(455, 130, 15, 62, 0.14, 0, Math.PI * 2); c.fill();
+                    // Badan & Kepala
+                    c.fillStyle = '#f8fafc';
+                    c.beginPath(); c.ellipse(400, 395, 95, 85, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+                    c.beginPath(); c.ellipse(400, 255, 108, 88, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+                    // Mata & Hidung
+                    c.fillStyle = '#1e293b';
+                    c.beginPath(); c.arc(360, 240, 14, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(440, 240, 14, 0, Math.PI * 2); c.fill();
+                    c.fillStyle = '#ec4899';
+                    c.beginPath(); c.ellipse(400, 268, 14, 10, 0, 0, Math.PI * 2); c.fill();
+                    // Gigi lucu
+                    c.fillStyle = '#ffffff';
+                    c.beginPath(); c.rect(388, 282, 24, 20); c.fill(); c.stroke();
                 }
             },
             {
-                id: 'dino', name: 'Dinosaurus', emoji: '🦕',
+                id: 'dino', name: 'Dinosaurus', emoji: '🦕', category: 'hewan', canRecolor: true,
                 keywords: ['dino', 'dinosaurus', 'dinosaur', 'trex'],
-                draw: (c) => {
+                hint: 'Hewan purba besar ini suka bilang raaaawr!',
+                draw: (c, col) => {
+                    c.strokeStyle = '#1e293b'; c.lineWidth = 8;
+                    // Duri punggung
+                    c.fillStyle = col.light;
                     c.beginPath();
-                    c.moveTo(315, 240); c.lineTo(355, 220); c.lineTo(345, 265);
-                    c.lineTo(395, 245); c.lineTo(415, 285);
-                    c.lineTo(465, 260); c.lineTo(485, 305);
-                    c.stroke();
+                    c.moveTo(315, 210); c.lineTo(355, 190); c.lineTo(345, 235);
+                    c.lineTo(395, 215); c.lineTo(415, 255); c.lineTo(465, 230); c.lineTo(485, 275);
+                    c.closePath(); c.fill(); c.stroke();
+                    // Badan Dino
+                    c.fillStyle = col.hex;
                     c.beginPath();
-                    c.moveTo(210, 175);
-                    c.bezierCurveTo(170, 120, 290, 95, 320, 175);
-                    c.lineTo(345, 290);
-                    c.bezierCurveTo(460, 265, 570, 320, 675, 420);
-                    c.bezierCurveTo(580, 445, 540, 435, 515, 435);
-                    c.lineTo(515, 515); c.lineTo(445, 515); c.lineTo(445, 440);
-                    c.lineTo(345, 440); c.lineTo(345, 515); c.lineTo(275, 515); c.lineTo(275, 390);
-                    c.bezierCurveTo(255, 335, 255, 255, 245, 225);
-                    c.bezierCurveTo(190, 230, 170, 200, 210, 175);
-                    c.stroke();
-                    c.fillStyle = '#111827';
-                    c.beginPath(); c.arc(250, 155, 11, 0, Math.PI * 2); c.fill();
-                    c.lineWidth = 7;
-                    c.beginPath(); c.arc(410, 355, 24, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.arc(480, 375, 16, 0, Math.PI * 2); c.stroke();
+                    c.moveTo(215, 155); c.bezierCurveTo(180, 105, 290, 85, 320, 155);
+                    c.lineTo(345, 260); c.bezierCurveTo(455, 235, 560, 285, 660, 380);
+                    c.bezierCurveTo(570, 405, 530, 395, 505, 395);
+                    c.lineTo(505, 465); c.lineTo(440, 465); c.lineTo(440, 400);
+                    c.lineTo(345, 400); c.lineTo(345, 465); c.lineTo(280, 465); c.lineTo(280, 355);
+                    c.bezierCurveTo(260, 305, 260, 230, 250, 200);
+                    c.bezierCurveTo(200, 205, 180, 180, 215, 155);
+                    c.closePath(); c.fill(); c.stroke();
+                    // Mata & Totol
+                    c.fillStyle = '#1e293b';
+                    c.beginPath(); c.arc(255, 138, 11, 0, Math.PI * 2); c.fill();
+                    c.fillStyle = col.light;
+                    c.beginPath(); c.arc(410, 320, 22, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(475, 340, 15, 0, Math.PI * 2); c.fill();
                 }
             },
 
             // --- KENDARAAN (6) ---
             {
-                id: 'mobil', name: 'Mobil', emoji: '🚗',
+                id: 'mobil', name: 'Mobil', emoji: '🚗', category: 'kendaraan', canRecolor: true,
                 keywords: ['mobil', 'brem', 'car', 'sedan'],
-                draw: (c) => {
+                hint: 'Kendaraan roda empat ini jalannya di jalan raya, brem-brem!',
+                draw: (c, col) => {
+                    c.strokeStyle = '#1e293b'; c.lineWidth = 8;
+                    // Bodi mobil
+                    c.fillStyle = col.hex;
                     c.beginPath();
-                    c.moveTo(110, 420); c.lineTo(110, 340); c.quadraticCurveTo(110, 300, 160, 295);
-                    c.lineTo(235, 285); c.lineTo(295, 185); c.quadraticCurveTo(315, 160, 360, 160);
-                    c.lineTo(495, 160); c.quadraticCurveTo(540, 160, 565, 190);
-                    c.lineTo(625, 285); c.lineTo(675, 300); c.quadraticCurveTo(705, 310, 705, 345);
-                    c.lineTo(705, 420); c.lineTo(630, 420);
-                    c.moveTo(305, 420); c.lineTo(500, 420);
-                    c.moveTo(110, 420); c.lineTo(175, 420);
-                    c.stroke();
-                    c.beginPath(); c.moveTo(275, 285); c.lineTo(318, 205); c.lineTo(415, 205); c.lineTo(415, 285); c.closePath(); c.stroke();
-                    c.beginPath(); c.moveTo(445, 205); c.lineTo(525, 205); c.lineTo(580, 285); c.lineTo(445, 285); c.closePath(); c.stroke();
-                    c.beginPath(); c.arc(240, 425, 62, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.arc(240, 425, 26, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.arc(565, 425, 62, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.arc(565, 425, 26, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.roundRect(665, 330, 38, 32, 10); c.stroke();
+                    c.moveTo(125, 365); c.lineTo(125, 295); c.quadraticCurveTo(125, 260, 175, 255);
+                    c.lineTo(245, 245); c.lineTo(300, 155); c.quadraticCurveTo(320, 135, 360, 135);
+                    c.lineTo(485, 135); c.quadraticCurveTo(525, 135, 550, 160);
+                    c.lineTo(605, 245); c.lineTo(655, 260); c.quadraticCurveTo(680, 270, 680, 300);
+                    c.lineTo(680, 365); c.closePath(); c.fill(); c.stroke();
+                    // Jendela biru muda
+                    c.fillStyle = '#bae6fd';
+                    c.beginPath(); c.moveTo(280, 245); c.lineTo(320, 172); c.lineTo(410, 172); c.lineTo(410, 245); c.closePath(); c.fill(); c.stroke();
+                    c.beginPath(); c.moveTo(435, 172); c.lineTo(510, 172); c.lineTo(560, 245); c.lineTo(435, 245); c.closePath(); c.fill(); c.stroke();
+                    // Lampu kuning
+                    c.fillStyle = '#fde047';
+                    c.beginPath(); c.roundRect(645, 285, 34, 28, 8); c.fill(); c.stroke();
+                    // Roda
+                    [250, 550].forEach(x => {
+                        c.fillStyle = '#334155';
+                        c.beginPath(); c.arc(x, 370, 56, 0, Math.PI * 2); c.fill(); c.stroke();
+                        c.fillStyle = '#e2e8f0';
+                        c.beginPath(); c.arc(x, 370, 24, 0, Math.PI * 2); c.fill(); c.stroke();
+                    });
                 }
             },
             {
-                id: 'pesawat', name: 'Pesawat', emoji: '✈️',
+                id: 'pesawat', name: 'Pesawat', emoji: '✈️', category: 'kendaraan', canRecolor: true,
                 keywords: ['pesawat', 'ngeng', 'terbang', 'plane', 'kapal terbang'],
-                draw: (c) => {
-                    c.beginPath(); c.moveTo(355, 245); c.lineTo(275, 110); c.lineTo(360, 110); c.lineTo(460, 240); c.stroke();
-                    c.beginPath(); c.moveTo(155, 260); c.lineTo(105, 160); c.lineTo(180, 160); c.lineTo(245, 250); c.stroke();
+                hint: 'Kendaraan bersayap ini bisa terbang tinggi di langit!',
+                draw: (c, col) => {
+                    c.strokeStyle = '#1e293b'; c.lineWidth = 8;
+                    // Sayap atas & ekor
+                    c.fillStyle = col.light;
+                    c.beginPath(); c.moveTo(355, 215); c.lineTo(280, 95); c.lineTo(360, 95); c.lineTo(455, 210); c.closePath(); c.fill(); c.stroke();
+                    c.beginPath(); c.moveTo(165, 230); c.lineTo(120, 140); c.lineTo(190, 140); c.lineTo(250, 220); c.closePath(); c.fill(); c.stroke();
+                    // Badan pesawat
+                    c.fillStyle = col.hex;
                     c.beginPath();
-                    c.moveTo(135, 285); c.bezierCurveTo(135, 250, 220, 240, 380, 240);
-                    c.lineTo(580, 245); c.bezierCurveTo(675, 250, 720, 295, 710, 335);
-                    c.bezierCurveTo(700, 370, 645, 385, 570, 385); c.lineTo(220, 375);
-                    c.bezierCurveTo(155, 370, 125, 330, 135, 285);
-                    c.stroke();
-                    c.beginPath(); c.moveTo(360, 350); c.lineTo(265, 495); c.lineTo(365, 495); c.lineTo(480, 365); c.stroke();
-                    c.beginPath(); c.moveTo(565, 250); c.lineTo(565, 305); c.lineTo(675, 305); c.stroke();
-                    [290, 365, 440, 515].forEach(x => {
-                        c.beginPath(); c.arc(x, 300, 21, 0, Math.PI * 2); c.stroke();
-                    });
+                    c.moveTo(145, 250); c.bezierCurveTo(145, 220, 225, 210, 380, 210);
+                    c.lineTo(570, 215); c.bezierCurveTo(655, 220, 695, 260, 685, 295);
+                    c.bezierCurveTo(675, 330, 625, 342, 555, 342); c.lineTo(225, 332);
+                    c.bezierCurveTo(165, 328, 138, 290, 145, 250);
+                    c.closePath(); c.fill(); c.stroke();
+                    // Sayap bawah
+                    c.fillStyle = col.light;
+                    c.beginPath(); c.moveTo(360, 310); c.lineTo(275, 440); c.lineTo(368, 440); c.lineTo(475, 325); c.closePath(); c.fill(); c.stroke();
+                    // Jendela
+                    c.fillStyle = '#e0f2fe';
+                    [290, 360, 430, 500].forEach(x => { c.beginPath(); c.arc(x, 265, 19, 0, Math.PI * 2); c.fill(); c.stroke(); });
                 }
             },
             {
-                id: 'kapal', name: 'Kapal Laut', emoji: '🚢',
+                id: 'kapal', name: 'Kapal Laut', emoji: '🚢', category: 'kendaraan', canRecolor: true,
                 keywords: ['kapal', 'perahu', 'ship', 'boat'],
-                draw: (c) => {
-                    c.beginPath(); c.roundRect(330, 125, 55, 95, 8); c.stroke();
-                    c.beginPath(); c.roundRect(425, 145, 50, 75, 8); c.stroke();
-                    c.lineWidth = 7;
-                    c.beginPath(); c.arc(345, 90, 20, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.arc(385, 65, 25, 0, Math.PI * 2); c.stroke();
-                    c.lineWidth = 10;
-                    c.beginPath(); c.roundRect(260, 220, 280, 105, 14); c.stroke();
-                    [320, 400, 480].forEach(x => {
-                        c.beginPath(); c.arc(x, 272, 22, 0, Math.PI * 2); c.stroke();
-                    });
-                    c.beginPath(); c.moveTo(110, 325); c.lineTo(690, 325); c.lineTo(625, 465); c.lineTo(175, 465); c.closePath(); c.stroke();
-                    c.beginPath(); c.moveTo(138, 385); c.lineTo(662, 385); c.stroke();
+                hint: 'Kendaraan besar ini berlayar di atas air laut!',
+                draw: (c, col) => {
+                    c.strokeStyle = '#1e293b'; c.lineWidth = 8;
+                    // Cerobong
+                    c.fillStyle = '#f97316';
+                    c.beginPath(); c.roundRect(335, 110, 50, 85, 8); c.fill(); c.stroke();
+                    c.beginPath(); c.roundRect(425, 128, 46, 68, 8); c.fill(); c.stroke();
+                    // Kabin putih
+                    c.fillStyle = '#f8fafc';
+                    c.beginPath(); c.roundRect(265, 195, 270, 95, 12); c.fill(); c.stroke();
+                    c.fillStyle = '#7dd3fc';
+                    [325, 400, 475].forEach(x => { c.beginPath(); c.arc(x, 242, 20, 0, Math.PI * 2); c.fill(); c.stroke(); });
+                    // Badan kapal berwarna dinamis
+                    c.fillStyle = col.hex;
+                    c.beginPath(); c.moveTo(130, 290); c.lineTo(670, 290); c.lineTo(610, 415); c.lineTo(190, 415); c.closePath(); c.fill(); c.stroke();
+                    // Ombak laut
+                    c.strokeStyle = '#38bdf8'; c.lineWidth = 9;
                     c.beginPath();
-                    for (let x = 70; x < 680; x += 120) {
-                        c.moveTo(x, 505); c.quadraticCurveTo(x + 60, 465, x + 120, 505);
-                    }
+                    for (let x = 90; x < 670; x += 110) { c.moveTo(x, 448); c.quadraticCurveTo(x + 55, 415, x + 110, 448); }
                     c.stroke();
                 }
             },
             {
-                id: 'kereta', name: 'Kereta Api', emoji: '🚂',
+                id: 'kereta', name: 'Kereta Api', emoji: '🚂', category: 'kendaraan', canRecolor: true,
                 keywords: ['kereta', 'tut', 'sepur', 'train'],
-                draw: (c) => {
-                    c.beginPath(); c.moveTo(555, 245); c.lineTo(540, 160); c.lineTo(620, 160); c.lineTo(605, 245); c.stroke();
-                    c.lineWidth = 7;
-                    c.beginPath(); c.arc(565, 120, 22, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.arc(515, 95, 28, 0, Math.PI * 2); c.stroke();
-                    c.lineWidth = 10;
-                    c.beginPath(); c.roundRect(145, 165, 185, 255, 10); c.stroke();
-                    c.beginPath(); c.moveTo(125, 165); c.lineTo(350, 165); c.lineTo(340, 135); c.lineTo(135, 135); c.closePath(); c.stroke();
-                    c.beginPath(); c.roundRect(180, 205, 115, 90, 12); c.stroke();
-                    c.beginPath(); c.roundRect(330, 245, 320, 175, 15); c.stroke();
-                    c.beginPath(); c.moveTo(650, 350); c.lineTo(715, 420); c.lineTo(650, 420); c.closePath(); c.stroke();
-                    c.beginPath(); c.arc(235, 445, 58, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.arc(235, 445, 22, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.arc(420, 455, 46, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.arc(565, 455, 46, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.moveTo(70, 510); c.lineTo(730, 510); c.stroke();
+                hint: 'Kendaraan panjang ini jalannya di atas rel, tut-tut-tut!',
+                draw: (c, col) => {
+                    c.strokeStyle = '#1e293b'; c.lineWidth = 8;
+                    // Cerobong
+                    c.fillStyle = '#334155';
+                    c.beginPath(); c.moveTo(545, 215); c.lineTo(530, 140); c.lineTo(605, 140); c.lineTo(590, 215); c.closePath(); c.fill(); c.stroke();
+                    // Ruang Masinis
+                    c.fillStyle = col.hex;
+                    c.beginPath(); c.roundRect(155, 145, 175, 235, 10); c.fill(); c.stroke();
+                    c.fillStyle = col.light;
+                    c.beginPath(); c.roundRect(330, 215, 300, 165, 14); c.fill(); c.stroke();
+                    // Jendela
+                    c.fillStyle = '#bae6fd';
+                    c.beginPath(); c.roundRect(190, 180, 105, 82, 10); c.fill(); c.stroke();
+                    // Bemper depan
+                    c.fillStyle = '#facc15';
+                    c.beginPath(); c.moveTo(630, 315); c.lineTo(695, 380); c.lineTo(630, 380); c.closePath(); c.fill(); c.stroke();
+                    // Roda
+                    [240, 415, 550].forEach((x, idx) => {
+                        const r = idx === 0 ? 52 : 42;
+                        c.fillStyle = '#334155';
+                        c.beginPath(); c.arc(x, 405, r, 0, Math.PI * 2); c.fill(); c.stroke();
+                        c.fillStyle = '#facc15';
+                        c.beginPath(); c.arc(x, 405, r * 0.4, 0, Math.PI * 2); c.fill();
+                    });
                 }
             },
             {
-                id: 'roket', name: 'Roket', emoji: '🚀',
+                id: 'roket', name: 'Roket', emoji: '🚀', category: 'kendaraan', canRecolor: true,
                 keywords: ['roket', 'rocket', 'angkasa'],
-                draw: (c) => {
-                    c.beginPath(); c.moveTo(310, 330); c.quadraticCurveTo(220, 380, 230, 465); c.lineTo(315, 430); c.stroke();
-                    c.beginPath(); c.moveTo(490, 330); c.quadraticCurveTo(580, 380, 570, 465); c.lineTo(485, 430); c.stroke();
-                    c.beginPath();
-                    c.moveTo(400, 75); c.bezierCurveTo(495, 165, 515, 315, 475, 445);
-                    c.lineTo(325, 445); c.bezierCurveTo(285, 315, 305, 165, 400, 75);
-                    c.stroke();
-                    c.beginPath(); c.moveTo(335, 190); c.quadraticCurveTo(400, 210, 465, 190); c.stroke();
-                    c.beginPath(); c.arc(400, 290, 48, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.arc(400, 290, 28, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.moveTo(350, 445); c.quadraticCurveTo(360, 520, 400, 545); c.quadraticCurveTo(440, 520, 450, 445); c.stroke();
+                hint: 'Kendaraan super cepat ini terbang ke luar angkasa menuju bulan!',
+                draw: (c, col) => {
+                    c.strokeStyle = '#1e293b'; c.lineWidth = 8;
+                    // Api
+                    c.fillStyle = '#f97316';
+                    c.beginPath(); c.moveTo(355, 390); c.quadraticCurveTo(365, 460, 400, 485); c.quadraticCurveTo(435, 460, 445, 390); c.closePath(); c.fill(); c.stroke();
+                    // Sayap samping
+                    c.fillStyle = col.hex;
+                    c.beginPath(); c.moveTo(315, 290); c.quadraticCurveTo(235, 335, 245, 410); c.lineTo(320, 380); c.closePath(); c.fill(); c.stroke();
+                    c.beginPath(); c.moveTo(485, 290); c.quadraticCurveTo(565, 335, 555, 410); c.lineTo(480, 380); c.closePath(); c.fill(); c.stroke();
+                    // Badan roket
+                    c.fillStyle = '#f8fafc';
+                    c.beginPath(); c.moveTo(400, 65); c.bezierCurveTo(485, 145, 505, 275, 470, 390); c.lineTo(330, 390); c.bezierCurveTo(295, 275, 315, 145, 400, 65); c.closePath(); c.fill(); c.stroke();
+                    // Moncong warna dinamis
+                    c.fillStyle = col.hex;
+                    c.beginPath(); c.moveTo(400, 65); c.bezierCurveTo(435, 100, 452, 138, 460, 165); c.quadraticCurveTo(400, 180, 340, 165); c.bezierCurveTo(348, 138, 365, 100, 400, 65); c.closePath(); c.fill(); c.stroke();
+                    // Jendela
+                    c.fillStyle = '#7dd3fc';
+                    c.beginPath(); c.arc(400, 255, 42, 0, Math.PI * 2); c.fill(); c.stroke();
                 }
             },
             {
-                id: 'truk', name: 'Truk', emoji: '🚚',
+                id: 'truk', name: 'Truk', emoji: '🚚', category: 'kendaraan', canRecolor: true,
                 keywords: ['truk', 'truck'],
-                draw: (c) => {
-                    c.beginPath(); c.roundRect(115, 165, 355, 250, 12); c.stroke();
+                hint: 'Mobil besar ini punya bak di belakang untuk mengangkut barang!',
+                draw: (c, col) => {
+                    c.strokeStyle = '#1e293b'; c.lineWidth = 8;
+                    // Bak truk
+                    c.fillStyle = col.light;
+                    c.beginPath(); c.roundRect(130, 145, 335, 225, 12); c.fill(); c.stroke();
+                    // Kabin depan warna dinamis
+                    c.fillStyle = col.hex;
                     c.beginPath();
-                    c.moveTo(470, 225); c.lineTo(590, 225); c.lineTo(665, 315);
-                    c.lineTo(685, 330); c.lineTo(685, 415); c.lineTo(470, 415); c.closePath();
-                    c.stroke();
-                    c.beginPath(); c.moveTo(500, 255); c.lineTo(575, 255); c.lineTo(625, 315); c.lineTo(500, 315); c.closePath(); c.stroke();
-                    c.beginPath(); c.arc(235, 425, 58, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.arc(235, 425, 24, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.arc(575, 425, 58, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.arc(575, 425, 24, 0, Math.PI * 2); c.stroke();
+                    c.moveTo(465, 200); c.lineTo(580, 200); c.lineTo(650, 285);
+                    c.lineTo(670, 300); c.lineTo(670, 370); c.lineTo(465, 370); c.closePath();
+                    c.fill(); c.stroke();
+                    // Jendela
+                    c.fillStyle = '#bae6fd';
+                    c.beginPath(); c.moveTo(492, 225); c.lineTo(565, 225); c.lineTo(612, 285); c.lineTo(492, 285); c.closePath(); c.fill(); c.stroke();
+                    // Roda
+                    [245, 565].forEach(x => {
+                        c.fillStyle = '#334155';
+                        c.beginPath(); c.arc(x, 380, 54, 0, Math.PI * 2); c.fill(); c.stroke();
+                        c.fillStyle = '#e2e8f0';
+                        c.beginPath(); c.arc(x, 380, 22, 0, Math.PI * 2); c.fill();
+                    });
                 }
             },
 
             // --- BENDA & ALAM (6) ---
             {
-                id: 'rumah', name: 'Rumah', emoji: '🏠',
-                keywords: ['rumah', 'house', 'home'],
-                draw: (c) => {
-                    c.beginPath(); c.rect(505, 125, 55, 95); c.stroke();
-                    c.beginPath(); c.moveTo(155, 275); c.lineTo(400, 95); c.lineTo(645, 275); c.closePath(); c.stroke();
-                    c.beginPath(); c.rect(205, 275, 390, 245); c.stroke();
-                    c.beginPath(); c.roundRect(350, 365, 100, 155, [45, 45, 0, 0]); c.stroke();
-                    c.fillStyle = '#111827';
-                    c.beginPath(); c.arc(430, 445, 8, 0, Math.PI * 2); c.fill();
-                    c.beginPath(); c.rect(240, 325, 75, 75); c.stroke();
-                    c.beginPath(); c.moveTo(277, 325); c.lineTo(277, 400); c.moveTo(240, 362); c.lineTo(315, 362); c.stroke();
-                    c.beginPath(); c.rect(485, 325, 75, 75); c.stroke();
-                    c.beginPath(); c.moveTo(522, 325); c.lineTo(522, 400); c.moveTo(485, 362); c.lineTo(560, 362); c.stroke();
-                }
-            },
-            {
-                id: 'matahari', name: 'Matahari', emoji: '☀️',
+                id: 'matahari', name: 'Matahari', emoji: '☀️', category: 'benda', canRecolor: false,
                 keywords: ['matahari', 'sun', 'mentari'],
+                hint: 'Benda bulat terang ini bersinar di langit pada siang hari!',
                 draw: (c) => {
-                    c.beginPath(); c.arc(400, 300, 130, 0, Math.PI * 2); c.stroke();
+                    // Sinar oranye
+                    c.strokeStyle = '#f97316'; c.lineWidth = 14; c.lineCap = 'round';
                     for (let i = 0; i < 12; i++) {
                         const a = (i * Math.PI * 2) / 12;
                         c.beginPath();
-                        c.moveTo(400 + Math.cos(a) * 155, 300 + Math.sin(a) * 155);
-                        c.lineTo(400 + Math.cos(a) * 235, 300 + Math.sin(a) * 235);
+                        c.moveTo(400 + Math.cos(a) * 140, 260 + Math.sin(a) * 140);
+                        c.lineTo(400 + Math.cos(a) * 205, 260 + Math.sin(a) * 205);
                         c.stroke();
                     }
-                    c.fillStyle = '#111827';
-                    c.beginPath(); c.arc(355, 275, 14, 0, Math.PI * 2); c.fill();
-                    c.beginPath(); c.arc(445, 275, 14, 0, Math.PI * 2); c.fill();
-                    c.beginPath(); c.arc(400, 310, 52, 0.2, Math.PI - 0.2); c.stroke();
+                    // Bulat kuning
+                    c.strokeStyle = '#1e293b'; c.lineWidth = 8; c.fillStyle = '#facc15';
+                    c.beginPath(); c.arc(400, 260, 118, 0, Math.PI * 2); c.fill(); c.stroke();
+                    // Wajah tersenyum
+                    c.fillStyle = '#1e293b';
+                    c.beginPath(); c.arc(360, 240, 13, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(440, 240, 13, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(400, 270, 44, 0.2, Math.PI - 0.2); c.stroke();
                 }
             },
             {
-                id: 'bunga', name: 'Bunga', emoji: '🌸',
+                id: 'bunga', name: 'Bunga', emoji: '🌸', category: 'benda', canRecolor: true,
                 keywords: ['bunga', 'flower', 'mawar', 'melati'],
-                draw: (c) => {
-                    c.beginPath(); c.moveTo(400, 320); c.lineTo(400, 535); c.stroke();
-                    c.beginPath(); c.moveTo(400, 445); c.quadraticCurveTo(495, 395, 515, 455); c.quadraticCurveTo(465, 495, 400, 455); c.stroke();
-                    c.beginPath(); c.moveTo(400, 470); c.quadraticCurveTo(305, 420, 285, 480); c.quadraticCurveTo(335, 520, 400, 480); c.stroke();
+                hint: 'Tumbuhan cantik ini wangi dan punya kelopak indah di taman!',
+                draw: (c, col) => {
+                    // Batang & Daun hijau
+                    c.strokeStyle = '#16a34a'; c.lineWidth = 14;
+                    c.beginPath(); c.moveTo(400, 275); c.lineTo(400, 470); c.stroke();
+                    c.strokeStyle = '#1e293b'; c.lineWidth = 7; c.fillStyle = '#22c55e';
+                    c.beginPath(); c.moveTo(400, 390); c.quadraticCurveTo(485, 345, 505, 400); c.quadraticCurveTo(455, 435, 400, 402); c.fill(); c.stroke();
+                    c.beginPath(); c.moveTo(400, 410); c.quadraticCurveTo(315, 365, 295, 420); c.quadraticCurveTo(345, 455, 400, 422); c.fill(); c.stroke();
+                    // 6 Kelopak warna dinamis
+                    c.fillStyle = col.hex;
                     for (let i = 0; i < 6; i++) {
                         const a = (i * Math.PI * 2) / 6;
-                        c.beginPath(); c.arc(400 + Math.cos(a) * 105, 235 + Math.sin(a) * 105, 68, 0, Math.PI * 2); c.stroke();
+                        c.beginPath(); c.arc(400 + Math.cos(a) * 92, 200 + Math.sin(a) * 92, 60, 0, Math.PI * 2); c.fill(); c.stroke();
                     }
-                    c.beginPath(); c.arc(400, 235, 65, 0, Math.PI * 2); c.stroke();
-                    c.fillStyle = '#111827';
-                    c.beginPath(); c.arc(380, 225, 9, 0, Math.PI * 2); c.fill();
-                    c.beginPath(); c.arc(420, 225, 9, 0, Math.PI * 2); c.fill();
-                    c.beginPath(); c.arc(400, 240, 26, 0.2, Math.PI - 0.2); c.stroke();
+                    // Tengah kuning
+                    c.fillStyle = '#facc15';
+                    c.beginPath(); c.arc(400, 200, 56, 0, Math.PI * 2); c.fill(); c.stroke();
+                    c.fillStyle = '#1e293b';
+                    c.beginPath(); c.arc(382, 192, 8, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(418, 192, 8, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(400, 206, 22, 0.2, Math.PI - 0.2); c.stroke();
                 }
             },
             {
-                id: 'eskrim', name: 'Es Krim', emoji: '🍦',
+                id: 'eskrim', name: 'Es Krim', emoji: '🍦', category: 'benda', canRecolor: true,
                 keywords: ['es krim', 'eskrim', 'ice cream'],
-                draw: (c) => {
-                    c.beginPath(); c.moveTo(295, 315); c.lineTo(505, 315); c.lineTo(400, 545); c.closePath(); c.stroke();
-                    c.lineWidth = 6;
-                    c.beginPath(); c.moveTo(335, 315); c.lineTo(425, 485); c.moveTo(465, 315); c.lineTo(375, 485); c.stroke();
-                    c.lineWidth = 10;
-                    c.beginPath(); c.arc(345, 275, 65, Math.PI * 0.85, Math.PI * 2.15); c.stroke();
-                    c.beginPath(); c.arc(455, 275, 65, Math.PI * 0.85, Math.PI * 2.15); c.stroke();
-                    c.beginPath(); c.arc(400, 195, 82, Math.PI * 0.9, Math.PI * 2.1); c.stroke();
-                    c.beginPath(); c.arc(400, 95, 26, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.moveTo(400, 69); c.quadraticCurveTo(420, 40, 445, 50); c.stroke();
+                hint: 'Makanan manis dan dingin ini enak dimakan saat cuaca panas!',
+                draw: (c, col) => {
+                    c.strokeStyle = '#1e293b'; c.lineWidth = 8;
+                    // Cone
+                    c.fillStyle = '#f59e0b';
+                    c.beginPath(); c.moveTo(305, 275); c.lineTo(495, 275); c.lineTo(400, 475); c.closePath(); c.fill(); c.stroke();
+                    // Scoop warna dinamis
+                    c.fillStyle = col.hex;
+                    c.beginPath(); c.arc(350, 240, 58, 0, Math.PI * 2); c.fill(); c.stroke();
+                    c.beginPath(); c.arc(450, 240, 58, 0, Math.PI * 2); c.fill(); c.stroke();
+                    c.fillStyle = col.light;
+                    c.beginPath(); c.arc(400, 175, 72, 0, Math.PI * 2); c.fill(); c.stroke();
+                    // Ceri merah
+                    c.fillStyle = '#ef4444';
+                    c.beginPath(); c.arc(400, 92, 24, 0, Math.PI * 2); c.fill(); c.stroke();
                 }
             },
             {
-                id: 'bintang', name: 'Bintang', emoji: '⭐',
+                id: 'bintang', name: 'Bintang', emoji: '⭐', category: 'benda', canRecolor: true,
                 keywords: ['bintang', 'star'],
-                draw: (c) => {
+                hint: 'Benda ini berkelap-kelip di langit pada malam hari!',
+                draw: (c, col) => {
+                    c.strokeStyle = '#1e293b'; c.lineWidth = 8; c.fillStyle = col.hex;
                     c.beginPath();
-                    const spikes = 5, outerR = 225, innerR = 102;
+                    const spikes = 5, outerR = 195, innerR = 88;
                     for (let i = 0; i < spikes * 2; i++) {
                         const r = i % 2 === 0 ? outerR : innerR;
                         const a = (i * Math.PI) / spikes - Math.PI / 2;
                         const x = 400 + Math.cos(a) * r;
-                        const y = 315 + Math.sin(a) * r;
+                        const y = 275 + Math.sin(a) * r;
                         if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
                     }
-                    c.closePath(); c.stroke();
-                    c.fillStyle = '#111827';
-                    c.beginPath(); c.arc(365, 295, 13, 0, Math.PI * 2); c.fill();
-                    c.beginPath(); c.arc(435, 295, 13, 0, Math.PI * 2); c.fill();
-                    c.beginPath(); c.arc(400, 325, 34, 0.2, Math.PI - 0.2); c.stroke();
+                    c.closePath(); c.fill(); c.stroke();
+                    c.fillStyle = '#1e293b';
+                    c.beginPath(); c.arc(368, 255, 12, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(432, 255, 12, 0, Math.PI * 2); c.fill();
+                    c.beginPath(); c.arc(400, 282, 30, 0.2, Math.PI - 0.2); c.stroke();
                 }
             },
             {
-                id: 'balon', name: 'Balon', emoji: '🎈',
+                id: 'balon', name: 'Balon', emoji: '🎈', category: 'benda', canRecolor: true,
                 keywords: ['balon', 'balloon'],
-                draw: (c) => {
-                    c.beginPath(); c.ellipse(275, 225, 88, 108, -0.15, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.ellipse(525, 235, 88, 108, 0.15, 0, Math.PI * 2); c.stroke();
-                    c.beginPath(); c.ellipse(400, 175, 95, 118, 0, 0, Math.PI * 2); c.stroke();
-                    c.lineWidth = 7;
-                    c.beginPath(); c.moveTo(290, 335); c.quadraticCurveTo(310, 440, 400, 535); c.stroke();
-                    c.beginPath(); c.moveTo(510, 345); c.quadraticCurveTo(490, 440, 400, 535); c.stroke();
-                    c.beginPath(); c.moveTo(400, 295); c.quadraticCurveTo(375, 420, 400, 535); c.stroke();
+                hint: 'Mainan ini ditiup sampai bulat dan bisa terbang ke atas!',
+                draw: (c, col) => {
+                    c.strokeStyle = '#1e293b'; c.lineWidth = 8;
+                    // Tali
+                    c.beginPath(); c.moveTo(400, 345); c.quadraticCurveTo(365, 415, 405, 475); c.stroke();
+                    // Balon besar
+                    c.fillStyle = col.hex;
+                    c.beginPath(); c.ellipse(400, 205, 120, 142, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+                    // Simpul bawah
+                    c.beginPath(); c.moveTo(385, 345); c.lineTo(415, 345); c.lineTo(400, 362); c.closePath(); c.fill(); c.stroke();
+                    // Kilau cahaya
+                    c.fillStyle = 'rgba(255,255,255,0.45)';
+                    c.beginPath(); c.ellipse(350, 155, 22, 42, -0.35, 0, Math.PI * 2); c.fill();
+                }
+            },
+            {
+                id: 'rumah', name: 'Rumah', emoji: '🏠', category: 'benda', canRecolor: true,
+                keywords: ['rumah', 'house', 'home'],
+                hint: 'Tempat tinggal kita bersama ayah dan ibu!',
+                draw: (c, col) => {
+                    c.strokeStyle = '#1e293b'; c.lineWidth = 8;
+                    // Atap warna dinamis
+                    c.fillStyle = col.hex;
+                    c.beginPath(); c.moveTo(175, 245); c.lineTo(400, 85); c.lineTo(625, 245); c.closePath(); c.fill(); c.stroke();
+                    // Dinding krem
+                    c.fillStyle = '#fef3c7';
+                    c.beginPath(); c.rect(225, 245, 350, 220); c.fill(); c.stroke();
+                    // Pintu cokelat
+                    c.fillStyle = '#b45309';
+                    c.beginPath(); c.roundRect(355, 325, 90, 140, [40, 40, 0, 0]); c.fill(); c.stroke();
+                    // Jendela biru
+                    c.fillStyle = '#7dd3fc';
+                    c.beginPath(); c.rect(255, 285, 68, 68); c.fill(); c.stroke();
+                    c.beginPath(); c.rect(477, 285, 68, 68); c.fill(); c.stroke();
                 }
             }
         ];
 
-        // =========================================================================
-        // 4. STATE MACHINE & REFERENSI DOM
-        // =========================================================================
-        const state = {
-            // Drawing state
-            autoDraw: true,
-            isDrawing: false,
-            currentColor: '#ef4444',
-            brushSize: 24,
-            rainbowHue: 0,
-            lastX: null,
-            lastY: null,
-            currentTemplate: 'kucing',
-            undoStack: [],
-            maxUndo: 20,
+        // Gambar Khusus Mode Tebak Warna (Bercak Cat / Balon Berkilau)
+        function drawColorSplash(c, colorObj) {
+            c.strokeStyle = '#1e293b';
+            c.lineWidth = 8;
+            c.fillStyle = colorObj.hex;
 
-            // Voice Always-On State Machine
+            // Bentuk bercak cat ceria
+            c.beginPath();
+            const cx = 400, cy = 260;
+            const blobs = [
+                { x: 0, y: 0, r: 145 },
+                { x: -115, y: -60, r: 62 },
+                { x: 120, y: -55, r: 58 },
+                { x: -110, y: 80, r: 54 },
+                { x: 115, y: 75, r: 64 },
+                { x: 0, y: -125, r: 56 }
+            ];
+            blobs.forEach(b => {
+                c.moveTo(cx + b.x + b.r, cy + b.y);
+                c.arc(cx + b.x, cy + b.y, b.r, 0, Math.PI * 2);
+            });
+            c.fill();
+
+            // Outline luar lingkaran utama agar warna Putih tetap terlihat jelas
+            c.beginPath(); c.arc(cx, cy, 145, 0, Math.PI * 2); c.stroke();
+
+            // Kilau cahaya
+            c.fillStyle = colorObj.id === 'putih' ? 'rgba(148,163,184,0.25)' : 'rgba(255,255,255,0.45)';
+            c.beginPath(); c.ellipse(340, 200, 28, 52, -0.45, 0, Math.PI * 2); c.fill();
+
+            // Bintang kecil berkilau di sekitar
+            c.fillStyle = '#facc15';
+            [[210, 120], [595, 130], [600, 385], [200, 390]].forEach(([sx, sy]) => {
+                c.beginPath(); c.arc(sx, sy, 14, 0, Math.PI * 2); c.fill(); c.stroke();
+            });
+        }
+
+        // =====================================================================
+        // 4. STATE GAME & REFERENSI DOM
+        // =====================================================================
+        const state = {
+            mode: 'campur',          // 'campur' | 'hewan' | 'kendaraan' | 'warna'
+            stage: 'object',         // 'object' | 'bonus-color' | 'color-only'
+            currentObject: null,
+            currentColor: null,
+            lastItemId: null,
+            score: 0,
+            wrongCount: 0,
+            roundLocked: false,      // true saat sedang selebrasi jawaban benar
+            showChoices: true,
+
+            // Voice State Machine
             wantListening: false,
             isRecognizing: false,
             isSpeaking: false,
             permissionDenied: false,
-
-            // Interim Instant Matching & Debounce
-            commandHandledInThisUtterance: false,
             lastResultIndex: -1,
-            lastCommandKey: '',
-            lastCommandTime: 0
+            handledUtterance: false
         };
 
-        const welcomeOverlay = document.getElementById('welcomeOverlay');
-        const startWithMicBtn = document.getElementById('startWithMicBtn');
-        const startNoMicBtn = document.getElementById('startNoMicBtn');
+        const startScreen = document.getElementById('startScreen');
+        const modeCards = document.querySelectorAll('.mode-card');
+        const startVoiceBtn = document.getElementById('startVoiceBtn');
+        const startClickBtn = document.getElementById('startClickBtn');
+        const fileWarning = document.getElementById('fileWarning');
 
-        const micBtn = document.getElementById('micBtn');
+        const backBtn = document.getElementById('backBtn');
+        const scoreBadge = document.getElementById('scoreBadge');
+        const scoreValue = document.getElementById('scoreValue');
+        const micToggleBtn = document.getElementById('micToggleBtn');
         const micIcon = document.getElementById('micIcon');
-        const statusDot = document.getElementById('statusDot');
-        const statusText = document.getElementById('statusText');
-        const mascotEmoji = document.getElementById('mascotEmoji');
-        const mascotSpeech = document.getElementById('mascotSpeech');
-        const heardLive = document.getElementById('heardLive');
+        const micLabel = document.getElementById('micLabel');
+        const choicesToggleBtn = document.getElementById('choicesToggleBtn');
 
-        const autoDrawToggle = document.getElementById('autoDrawToggle');
-        const autoDrawIcon = document.getElementById('autoDrawIcon');
-        const autoDrawLabel = document.getElementById('autoDrawLabel');
+        const mascotAvatar = document.getElementById('mascotAvatar');
+        const mascotQuestion = document.getElementById('mascotQuestion');
+        const heardBubble = document.getElementById('heardBubble');
+        const bonusBadge = document.getElementById('bonusBadge');
+        const nextBtn = document.getElementById('nextBtn');
 
-        const canvasWrapper = document.getElementById('canvasWrapper');
-        const drawCanvas = document.getElementById('drawCanvas');
-        const drawCtx = drawCanvas.getContext('2d', { willReadFrequently: true });
-        const outlineCanvas = document.getElementById('outlineCanvas');
-        const outlineCtx = outlineCanvas.getContext('2d');
-        const toastEl = document.getElementById('toast');
+        const stageWrapper = document.getElementById('stageWrapper');
+        const artCanvas = document.getElementById('artCanvas');
+        const artCtx = artCanvas.getContext('2d');
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const confettiCtx = confettiCanvas.getContext('2d');
 
-        const templateScroll = document.getElementById('templateScroll');
-        const colorPalette = document.getElementById('colorPalette');
-        const undoBtn = document.getElementById('undoBtn');
-        const clearBtn = document.getElementById('clearBtn');
-        const saveBtn = document.getElementById('saveBtn');
+        const choicesGrid = document.getElementById('choicesGrid');
+        const repeatBtn = document.getElementById('repeatBtn');
+        const hintBtn = document.getElementById('hintBtn');
+        const skipBtn = document.getElementById('skipBtn');
 
-        const wordModal = document.getElementById('wordModal');
-        const openModalBtn = document.getElementById('openModalBtn');
-        const closeModalBtn = document.getElementById('closeModalBtn');
-        const testForm = document.getElementById('testForm');
-        const testInput = document.getElementById('testInput');
+        let autoNextTimer = null;
 
-        let toastTimer = null;
-        function showToast(msg) {
-            toastEl.textContent = msg;
-            toastEl.classList.add('show');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+        // Cek protokol file:// untuk info ramah
+        if (window.location.protocol === 'file:') {
+            fileWarning.classList.add('show');
         }
 
-        // =========================================================================
-        // 5. UPDATE UI STATUS MIKROFON
-        // =========================================================================
-        function updateMicUI() {
-            micBtn.classList.remove('active', 'speaking');
-            statusDot.classList.remove('live', 'speak');
+        // =====================================================================
+        // 5. KONFETI WARNA-WARNI DI ATAS KANVAS
+        // =====================================================================
+        let confettiParticles = [];
+        let confettiAnimId = null;
 
-            if (state.permissionDenied) {
-                micIcon.textContent = '🚫';
-                statusText.textContent = 'Izin Mik Ditolak (Aktifkan di ikon gembok browser)';
-                statusText.style.color = '#be123c';
-                return;
+        function launchConfetti() {
+            const w = confettiCanvas.width;
+            const h = confettiCanvas.height;
+            const palette = ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#ec4899', '#a855f7', '#f97316'];
+            confettiParticles = [];
+            for (let i = 0; i < 65; i++) {
+                confettiParticles.push({
+                    x: w / 2 + (Math.random() - 0.5) * 180,
+                    y: h * 0.35 + (Math.random() - 0.5) * 80,
+                    vx: (Math.random() - 0.5) * 12,
+                    vy: -Math.random() * 10 - 3,
+                    size: Math.random() * 10 + 6,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    rot: Math.random() * Math.PI * 2,
+                    vrot: (Math.random() - 0.5) * 0.25,
+                    life: 1
+                });
             }
+            if (!confettiAnimId) animateConfetti();
+        }
 
-            if (state.isSpeaking) {
-                micBtn.classList.add('speaking');
-                statusDot.classList.add('speak');
-                micIcon.textContent = '🔊';
-                statusText.textContent = 'Beruang sedang menjawab...';
-                statusText.style.color = '#b45309';
-                return;
-            }
+        function animateConfetti() {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            let alive = false;
+            confettiParticles.forEach(p => {
+                if (p.life <= 0) return;
+                alive = true;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.32;
+                p.rot += p.vrot;
+                p.life -= 0.014;
 
-            if (state.wantListening) {
-                micBtn.classList.add('active');
-                statusDot.classList.add('live');
-                micIcon.textContent = '🎤';
-                statusText.textContent = 'Mik Aktif Mendengarkan...';
-                statusText.style.color = '#059669';
+                confettiCtx.save();
+                confettiCtx.globalAlpha = Math.max(0, p.life);
+                confettiCtx.translate(p.x, p.y);
+                confettiCtx.rotate(p.rot);
+                confettiCtx.fillStyle = p.color;
+                confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                confettiCtx.restore();
+            });
+
+            if (alive) {
+                confettiAnimId = requestAnimationFrame(animateConfetti);
             } else {
-                micIcon.textContent = '🎤';
-                statusText.textContent = 'Mik Mati (Klik ikon mik untuk menyalakan)';
-                statusText.style.color = '#64748b';
+                confettiAnimId = null;
+                confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
             }
         }
 
-        // =========================================================================
-        // 6. ANTI-GEMA TTS + SAFETY TIMEOUT 4 DETIK
-        // =========================================================================
+        // =====================================================================
+        // 6. TEXT-TO-SPEECH (id-ID) + ANTI-GEMA & SAFETY TIMEOUT 4.5 DETIK
+        // =====================================================================
         let idVoice = null;
         let ttsSafetyTimer = null;
 
-        function loadIndonesianVoice() {
+        function loadVoices() {
             if (!('speechSynthesis' in window)) return;
             const voices = window.speechSynthesis.getVoices();
             idVoice = voices.find(v => v.lang === 'id-ID' && v.name.toLowerCase().includes('google'))
@@ -1419,29 +1501,51 @@
                    || null;
         }
         if ('speechSynthesis' in window) {
-            loadIndonesianVoice();
-            window.speechSynthesis.onvoiceschanged = loadIndonesianVoice;
+            loadVoices();
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function updateMicUI() {
+            micToggleBtn.classList.remove('active', 'speaking');
+            if (state.permissionDenied) {
+                micIcon.textContent = '🚫';
+                micLabel.textContent = 'Mik Ditolak';
+                return;
+            }
+            if (state.isSpeaking) {
+                micToggleBtn.classList.add('speaking');
+                micIcon.textContent = '🔊';
+                micLabel.textContent = 'Berbicara...';
+                return;
+            }
+            if (state.wantListening) {
+                micToggleBtn.classList.add('active');
+                micIcon.textContent = '🎤';
+                micLabel.textContent = 'Mik Aktif';
+            } else {
+                micIcon.textContent = '🎤';
+                micLabel.textContent = 'Mik Mati';
+            }
         }
 
         function finishSpeaking() {
             clearTimeout(ttsSafetyTimer);
             if (!state.isSpeaking) return;
             state.isSpeaking = false;
-            mascotEmoji.classList.remove('talking');
+            mascotAvatar.classList.remove('talking');
             updateMicUI();
             if (state.wantListening && !state.permissionDenied) {
-                setTimeout(safeStartRecognition, 200);
+                setTimeout(safeStartRecognition, 250);
             }
         }
 
-        function speakReply(text) {
-            mascotSpeech.textContent = text;
+        function speakText(text) {
+            mascotQuestion.textContent = text;
             if (!('speechSynthesis' in window)) return;
 
             try {
-                // Hentikan sementara pengenalan suara agar tidak mendengar suaranya sendiri
                 state.isSpeaking = true;
-                mascotEmoji.classList.add('talking');
+                mascotAvatar.classList.add('talking');
                 if (recognition && state.isRecognizing) {
                     try { recognition.abort(); } catch (e) {}
                 }
@@ -1451,15 +1555,14 @@
                 const utter = new SpeechSynthesisUtterance(text);
                 utter.lang = 'id-ID';
                 if (idVoice) utter.voice = idVoice;
-                utter.pitch = 1.15;
-                utter.rate = 0.98;
+                utter.pitch = 1.1;
+                utter.rate = 0.95;
 
                 utter.onend = finishSpeaking;
                 utter.onerror = finishSpeaking;
 
-                // Safety timeout 4 detik jika onend Chrome macet
                 clearTimeout(ttsSafetyTimer);
-                ttsSafetyTimer = setTimeout(finishSpeaking, 4000);
+                ttsSafetyTimer = setTimeout(finishSpeaking, 4500);
 
                 window.speechSynthesis.speak(utter);
             } catch (e) {
@@ -1467,14 +1570,14 @@
             }
         }
 
-        // =========================================================================
-        // 7. WEB SPEECH API ALWAYS-ON + WATCHDOG + INTERIM INSTANT MATCHING
-        // =========================================================================
+        // =====================================================================
+        // 7. WEB SPEECH API (id-ID, ALWAYS-ON, INTERIM INSTANT MATCHING)
+        // =====================================================================
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         let recognition = null;
         let restartTimer = null;
 
-        function initSpeechRecognition() {
+        function initRecognition() {
             if (!SpeechRecognition) return;
             recognition = new SpeechRecognition();
             recognition.lang = 'id-ID';
@@ -1484,58 +1587,54 @@
 
             recognition.onstart = () => {
                 state.isRecognizing = true;
-                state.commandHandledInThisUtterance = false;
                 state.lastResultIndex = -1;
+                state.handledUtterance = false;
                 updateMicUI();
+                heardBubble.textContent = '🎤 Mendengarkan... Ayo jawab sayang!';
             };
 
             recognition.onresult = (event) => {
+                if (state.roundLocked) return;
+
                 for (let i = event.resultIndex; i < event.results.length; i++) {
                     const res = event.results[i];
-                    const transcript = (res[0] && res[0].transcript) ? res[0].transcript.trim() : '';
-                    if (!transcript) continue;
+                    const text = (res[0] && res[0].transcript) ? res[0].transcript.trim() : '';
+                    if (!text) continue;
 
-                    // Reset flag jika masuk ucapan baru
                     if (i !== state.lastResultIndex) {
                         state.lastResultIndex = i;
-                        state.commandHandledInThisUtterance = false;
+                        state.handledUtterance = false;
                     }
 
-                    // Tampilkan teks real-time yang sedang didengar
-                    heardLive.textContent = `Dengar: "${transcript}"`;
+                    heardBubble.textContent = `🎤 Mendengar: "${text}"`;
 
-                    // Proses INSTAN (baik interim maupun final)
-                    if (!state.commandHandledInThisUtterance) {
-                        const matched = matchAndExecuteCommand(transcript, res.isFinal);
-                        if (matched) {
-                            state.commandHandledInThisUtterance = true;
+                    if (!state.handledUtterance) {
+                        const isCorrect = checkVoiceAnswer(text);
+                        if (isCorrect) {
+                            state.handledUtterance = true;
+                            handleCorrectAnswer();
                         } else if (res.isFinal) {
-                            // Pesan khusus HANYA saat isFinal dan tidak ada perintah yang cocok
-                            playTone('oops');
-                            speakReply('Maaf, gambarnya belum ada, sayang.');
+                            state.handledUtterance = true;
+                            handleWrongAnswer();
                         }
                     }
                 }
             };
 
             recognition.onerror = (event) => {
-                const err = event.error;
-                // Abaikan error ringan secara senyap agar tidak mengganggu anak
-                if (err === 'no-speech' || err === 'aborted') {
-                    return;
-                }
-                if (err === 'network') {
+                if (event.error === 'no-speech' || event.error === 'aborted') return;
+                if (event.error === 'network') {
                     state.isRecognizing = false;
                     clearTimeout(restartTimer);
                     restartTimer = setTimeout(safeStartRecognition, 1500);
                     return;
                 }
-                if (err === 'not-allowed' || err === 'service-not-allowed') {
+                if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
                     state.permissionDenied = true;
                     state.wantListening = false;
                     state.isRecognizing = false;
                     updateMicUI();
-                    mascotSpeech.textContent = 'Izin mikrofon belum aktif. Izinkan mik di browser atau pakai tombol "Daftar Kata / Ketik" ya!';
+                    heardBubble.textContent = '👆 Izin mik belum aktif, ayo klik tombol jawaban di bawah!';
                 }
             };
 
@@ -1550,412 +1649,283 @@
         }
 
         function safeStartRecognition() {
-            if (!recognition) {
-                mascotSpeech.textContent = 'Browser ini belum mendukung mikrofon. Pakai tombol "Daftar Kata / Ketik" ya!';
-                return;
-            }
-            if (!state.wantListening || state.isRecognizing || state.isSpeaking || state.permissionDenied) {
-                return;
-            }
-            try {
-                recognition.start();
-            } catch (e) {
-                // Jika sudah berjalan, abaikan
-            }
+            if (!recognition || !state.wantListening || state.isRecognizing || state.isSpeaking || state.permissionDenied) return;
+            try { recognition.start(); } catch (e) {}
         }
 
-        // Watchdog Timer setiap 2000ms agar mikrofon tidak pernah mati diam-diam
+        // Watchdog setiap 2 detik agar mikrofon selalu terjaga aktif
         setInterval(() => {
             if (state.wantListening && !state.isRecognizing && !state.isSpeaking && !state.permissionDenied) {
                 safeStartRecognition();
             }
         }, 2000);
 
-        // =========================================================================
-        // 8. PARSER PERINTAH SUARA (BAHASA INDONESIA & BALITA) + COOLDOWN 1.8 DETIK
-        // =========================================================================
-        function canExecuteCommand(cmdKey) {
-            const now = Date.now();
-            if (cmdKey === state.lastCommandKey && (now - state.lastCommandTime) < 1800) {
-                return false;
-            }
-            state.lastCommandKey = cmdKey;
-            state.lastCommandTime = now;
-            return true;
+        // =====================================================================
+        // 8. LOGIKA PERMAINAN & RONDE
+        // =====================================================================
+        const ASK_OBJECT_PHRASES = [
+            'Coba tebak, gambar apa ini?',
+            'Wah, lihat nih! Gambar apa ya ini?',
+            'Ayo tebak sayang, ini gambar apa?'
+        ];
+
+        const PRAISE_PHRASES = [
+            'Yeay! Benar sekali, itu {X}!',
+            'Hebat sayang! Pintar banget, itu {X}!',
+            'Wah keren, betul itu {X}!'
+        ];
+
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
         }
 
-        function matchAndExecuteCommand(rawText, isFinal) {
-            const lower = rawText.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
-            if (!lower) return false;
-
-            // 1. Cek Aksi: Hapus Semua / Bersihkan
-            if (/\b(hapus semua|bersihkan|bersihin|reset|hapus)\b/.test(lower) && !lower.includes('penghapus') && !lower.includes('hapus coretan')) {
-                if (!canExecuteCommand('action:clear')) return true;
-                clearCanvas();
-                playTone('ting');
-                speakReply('Oke, kanvasnya sudah bersih lagi!');
-                return true;
-            }
-
-            // 2. Cek Aksi: Batal / Undo
-            if (/\b(batal|undo|kembali)\b/.test(lower)) {
-                if (!canExecuteCommand('action:undo')) return true;
-                performUndo();
-                playTone('pop');
-                speakReply('Oke, goresan terakhir dibatalkan!');
-                return true;
-            }
-
-            // 3. Cek Ukuran Kuas
-            if (/\b(besar|gede)\b/.test(lower)) {
-                if (!canExecuteCommand('size:42')) return true;
-                setBrushSize(42);
-                playTone('pop');
-                speakReply('Kuas besar siap!');
-                return true;
-            }
-            if (/\b(kecil)\b/.test(lower)) {
-                if (!canExecuteCommand('size:10')) return true;
-                setBrushSize(10);
-                playTone('pop');
-                speakReply('Kuas kecil siap!');
-                return true;
-            }
-            if (/\b(sedang)\b/.test(lower)) {
-                if (!canExecuteCommand('size:24')) return true;
-                setBrushSize(24);
-                playTone('pop');
-                speakReply('Kuas sedang siap!');
-                return true;
-            }
-
-            // 4. Cek Warna
-            for (const c of COLORS) {
-                if (c.keywords.some(kw => lower.includes(kw))) {
-                    if (!canExecuteCommand('color:' + c.id)) return true;
-                    selectColor(c.hex, c.name);
-                    playTone('pop');
-                    speakReply(`Asyik, warna ${c.name}!`);
-                    return true;
-                }
-            }
-
-            // 5. Cek Katalog 20 Gambar + Kosong
-            for (const tpl of TEMPLATES) {
-                if (tpl.keywords.some(kw => lower.includes(kw))) {
-                    if (!canExecuteCommand('tpl:' + tpl.id)) return true;
-                    selectTemplate(tpl.id);
-                    playTone('ting');
-                    if (tpl.id === 'kosong') {
-                        speakReply('Siap! Ini kertas kosong untuk menggambar bebas!');
-                    } else {
-                        speakReply(`Siap! Ini gambar ${tpl.name}!`);
-                    }
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        // =========================================================================
-        // 9. KANVAS 2 LAYER (RESIZE, OUTLINE, & DRAWING)
-        // =========================================================================
-        function resizeCanvases(preserveDrawing = true) {
-            const rect = canvasWrapper.getBoundingClientRect();
+        function resizeCanvases() {
+            const rect = stageWrapper.getBoundingClientRect();
             const w = Math.floor(rect.width);
             const h = Math.floor(rect.height);
             if (w <= 0 || h <= 0) return;
+            artCanvas.width = w;
+            artCanvas.height = h;
+            confettiCanvas.width = w;
+            confettiCanvas.height = h;
+            renderCurrentArt();
+        }
 
-            let tempCanvas = null;
-            if (preserveDrawing && drawCanvas.width > 0 && drawCanvas.height > 0) {
-                tempCanvas = document.createElement('canvas');
-                tempCanvas.width = drawCanvas.width;
-                tempCanvas.height = drawCanvas.height;
-                tempCanvas.getContext('2d').drawImage(drawCanvas, 0, 0);
+        function renderCurrentArt() {
+            artCtx.clearRect(0, 0, artCanvas.width, artCanvas.height);
+            if (!state.currentObject && !state.currentColor) return;
+
+            artCtx.save();
+            const pad = 12;
+            const availW = artCanvas.width - pad * 2;
+            const availH = artCanvas.height - pad * 2;
+            const scale = Math.min(availW / 800, availH / 520);
+            const offsetX = (artCanvas.width - 800 * scale) / 2;
+            const offsetY = (artCanvas.height - 520 * scale) / 2;
+
+            artCtx.translate(offsetX, offsetY);
+            artCtx.scale(scale, scale);
+
+            if (state.stage === 'color-only') {
+                drawColorSplash(artCtx, state.currentColor);
+            } else if (state.currentObject) {
+                state.currentObject.draw(artCtx, state.currentColor || BRIGHT_COLORS[0]);
             }
-
-            drawCanvas.width = w;
-            drawCanvas.height = h;
-            outlineCanvas.width = w;
-            outlineCanvas.height = h;
-
-            if (tempCanvas) {
-                drawCtx.drawImage(tempCanvas, 0, 0, w, h);
-            }
-            renderOutline();
+            artCtx.restore();
         }
 
-        function renderOutline() {
-            outlineCtx.clearRect(0, 0, outlineCanvas.width, outlineCanvas.height);
-            const tpl = TEMPLATES.find(t => t.id === state.currentTemplate);
-            if (!tpl || tpl.id === 'kosong') return;
-
-            outlineCtx.save();
-            const pad = 16;
-            const availW = outlineCanvas.width - pad * 2;
-            const availH = outlineCanvas.height - pad * 2;
-            const scale = Math.min(availW / 800, availH / 600);
-            const offsetX = (outlineCanvas.width - 800 * scale) / 2;
-            const offsetY = (outlineCanvas.height - 600 * scale) / 2;
-
-            outlineCtx.translate(offsetX, offsetY);
-            outlineCtx.scale(scale, scale);
-            outlineCtx.strokeStyle = '#111827';
-            outlineCtx.lineWidth = 10;
-            outlineCtx.lineCap = 'round';
-            outlineCtx.lineJoin = 'round';
-
-            tpl.draw(outlineCtx);
-            outlineCtx.restore();
+        function triggerPopAnimation() {
+            artCanvas.classList.remove('canvas-pop');
+            void artCanvas.offsetWidth; // Force reflow
+            artCanvas.classList.add('canvas-pop');
         }
 
-        function saveUndoState() {
-            if (drawCanvas.width === 0 || drawCanvas.height === 0) return;
-            try {
-                state.undoStack.push(drawCtx.getImageData(0, 0, drawCanvas.width, drawCanvas.height));
-                if (state.undoStack.length > state.maxUndo) state.undoStack.shift();
-            } catch (e) {}
-        }
+        function nextRound() {
+            clearTimeout(autoNextTimer);
+            state.roundLocked = false;
+            state.wrongCount = 0;
+            nextBtn.classList.remove('show');
+            bonusBadge.classList.remove('show');
 
-        function performUndo() {
-            if (state.undoStack.length === 0) {
-                showToast('Belum ada goresan untuk dibatalkan');
-                return;
-            }
-            drawCtx.putImageData(state.undoStack.pop(), 0, 0);
-            showToast('Goresan dibatalkan ↩️');
-        }
+            if (state.mode === 'warna') {
+                state.stage = 'color-only';
+                state.currentObject = null;
+                let pool = COLORS.filter(c => c.id !== state.lastItemId);
+                state.currentColor = pickRandom(pool);
+                state.lastItemId = state.currentColor.id;
 
-        function clearCanvas() {
-            saveUndoState();
-            drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-            showToast('Kanvas bersih! ✨');
-        }
-
-        function getCoords(clientX, clientY) {
-            const rect = drawCanvas.getBoundingClientRect();
-            return {
-                x: (clientX - rect.left) * (drawCanvas.width / rect.width),
-                y: (clientY - rect.top) * (drawCanvas.height / rect.height)
-            };
-        }
-
-        function drawSegment(x1, y1, x2, y2) {
-            drawCtx.save();
-            drawCtx.lineCap = 'round';
-            drawCtx.lineJoin = 'round';
-            drawCtx.lineWidth = state.brushSize;
-
-            if (state.currentColor === 'eraser') {
-                drawCtx.globalCompositeOperation = 'destination-out';
-                drawCtx.strokeStyle = 'rgba(0,0,0,1)';
+                renderCurrentArt();
+                triggerPopAnimation();
+                renderChoices();
+                speakText('Coba tebak, ini warna apa ya?');
             } else {
-                drawCtx.globalCompositeOperation = 'source-over';
-                if (state.currentColor === 'rainbow') {
-                    state.rainbowHue = (state.rainbowHue + 4) % 360;
-                    drawCtx.strokeStyle = `hsl(${state.rainbowHue}, 95%, 55%)`;
-                } else {
-                    drawCtx.strokeStyle = state.currentColor;
-                }
-            }
+                state.stage = 'object';
+                let pool = OBJECTS;
+                if (state.mode === 'hewan') pool = OBJECTS.filter(o => o.category === 'hewan');
+                else if (state.mode === 'kendaraan') pool = OBJECTS.filter(o => o.category === 'kendaraan');
 
-            drawCtx.beginPath();
-            drawCtx.moveTo(x1, y1);
-            drawCtx.lineTo(x2, y2);
-            drawCtx.stroke();
-            drawCtx.restore();
+                let filtered = pool.filter(o => o.id !== state.lastItemId);
+                if (filtered.length === 0) filtered = pool;
+
+                state.currentObject = pickRandom(filtered);
+                state.lastItemId = state.currentObject.id;
+                state.currentColor = state.currentObject.canRecolor ? pickRandom(BRIGHT_COLORS) : null;
+
+                renderCurrentArt();
+                triggerPopAnimation();
+                renderChoices();
+                speakText(pickRandom(ASK_OBJECT_PHRASES));
+            }
         }
 
-        function resetLastPos() {
-            state.lastX = null;
-            state.lastY = null;
-            state.isDrawing = false;
+        function startBonusColorStage() {
+            clearTimeout(autoNextTimer);
+            state.roundLocked = false;
+            state.wrongCount = 0;
+            state.stage = 'bonus-color';
+            nextBtn.classList.remove('show');
+            bonusBadge.classList.add('show');
+
+            renderChoices();
+            speakText(`Pintar! Nah, sekarang tebak, ${state.currentObject.name} ini warnanya apa ya?`);
         }
 
-        // Mouse Events (Auto Gambar + Manual)
-        drawCanvas.addEventListener('mouseenter', (e) => {
-            state.lastX = null;
-            state.lastY = null;
-            if (state.autoDraw) {
-                saveUndoState();
-                const pos = getCoords(e.clientX, e.clientY);
-                state.lastX = pos.x;
-                state.lastY = pos.y;
-            }
-        });
-
-        drawCanvas.addEventListener('mouseleave', resetLastPos);
-
-        drawCanvas.addEventListener('mousedown', (e) => {
-            if (e.button !== 0) return;
-            if (!state.autoDraw) {
-                saveUndoState();
-                state.isDrawing = true;
-                const pos = getCoords(e.clientX, e.clientY);
-                state.lastX = pos.x;
-                state.lastY = pos.y;
-                drawSegment(pos.x, pos.y, pos.x + 0.1, pos.y + 0.1);
-            }
-        });
-
-        drawCanvas.addEventListener('mousemove', (e) => {
-            const pos = getCoords(e.clientX, e.clientY);
-            if (state.autoDraw) {
-                if (state.lastX === null || state.lastY === null) {
-                    saveUndoState();
-                    state.lastX = pos.x;
-                    state.lastY = pos.y;
-                    return;
-                }
-                drawSegment(state.lastX, state.lastY, pos.x, pos.y);
-                state.lastX = pos.x;
-                state.lastY = pos.y;
-            } else if (state.isDrawing) {
-                if (state.lastX !== null && state.lastY !== null) {
-                    drawSegment(state.lastX, state.lastY, pos.x, pos.y);
-                }
-                state.lastX = pos.x;
-                state.lastY = pos.y;
-            }
-        });
-
-        window.addEventListener('mouseup', () => {
-            if (!state.autoDraw) resetLastPos();
-        });
-
-        // Touch Events
-        drawCanvas.addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            if (e.touches.length === 0) return;
-            saveUndoState();
-            state.isDrawing = true;
-            const t = e.touches[0];
-            const pos = getCoords(t.clientX, t.clientY);
-            state.lastX = pos.x;
-            state.lastY = pos.y;
-            drawSegment(pos.x, pos.y, pos.x + 0.1, pos.y + 0.1);
-        }, { passive: false });
-
-        drawCanvas.addEventListener('touchmove', (e) => {
-            e.preventDefault();
-            if (!state.isDrawing || e.touches.length === 0) return;
-            const t = e.touches[0];
-            const pos = getCoords(t.clientX, t.clientY);
-            if (state.lastX !== null && state.lastY !== null) {
-                drawSegment(state.lastX, state.lastY, pos.x, pos.y);
-            }
-            state.lastX = pos.x;
-            state.lastY = pos.y;
-        }, { passive: false });
-
-        drawCanvas.addEventListener('touchend', resetLastPos);
-        drawCanvas.addEventListener('touchcancel', resetLastPos);
-
-        // =========================================================================
-        // 10. RENDER UI & EVENT KONTROL
-        // =========================================================================
-        function selectColor(hex, name) {
-            state.currentColor = hex;
-            document.querySelectorAll('.color-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.hex === hex);
-            });
-            showToast(`Warna: ${name}`);
+        function getCorrectTarget() {
+            if (state.stage === 'object') return state.currentObject;
+            return state.currentColor;
         }
 
-        function renderColorPalette() {
-            colorPalette.innerHTML = '';
-            COLORS.forEach(c => {
+        function checkVoiceAnswer(rawText) {
+            const lower = rawText.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').trim();
+            if (!lower) return false;
+            const target = getCorrectTarget();
+            if (!target) return false;
+            return target.keywords.some(kw => lower.includes(kw));
+        }
+
+        function handleCorrectAnswer(clickedBtn = null) {
+            if (state.roundLocked) return;
+            state.roundLocked = true;
+
+            if (clickedBtn) clickedBtn.classList.add('correct');
+            playSound('win');
+            launchConfetti();
+
+            // Tambah skor bintang
+            state.score += 1;
+            scoreValue.textContent = state.score;
+            scoreBadge.classList.remove('pop');
+            void scoreBadge.offsetWidth;
+            scoreBadge.classList.add('pop');
+
+            const target = getCorrectTarget();
+            const label = (state.stage === 'object') ? target.name : `warna ${target.name}`;
+
+            // Cek apakah masuk Bonus Tebak Warna (Mode Campur + objek canRecolor + baru selesai tahap object)
+            if (state.mode === 'campur' && state.stage === 'object' && state.currentObject.canRecolor && state.currentColor) {
+                speakText(`Yeay! Benar, itu ${target.name}!`);
+                autoNextTimer = setTimeout(startBonusColorStage, 1800);
+            } else {
+                const praise = pickRandom(PRAISE_PHRASES).replace('{X}', label);
+                speakText(praise);
+                nextBtn.classList.add('show');
+                autoNextTimer = setTimeout(nextRound, 2400);
+            }
+        }
+
+        function handleWrongAnswer(clickedBtn = null) {
+            if (state.roundLocked) return;
+            if (clickedBtn) {
+                clickedBtn.classList.add('wrong');
+                setTimeout(() => clickedBtn.classList.remove('wrong'), 450);
+            }
+            playSound('boing');
+            state.wrongCount += 1;
+
+            const target = getCorrectTarget();
+            if (state.wrongCount >= 2 && target && target.hint) {
+                speakText(`Yuk dicoba lagi! Petunjuknya: ${target.hint}`);
+            } else {
+                speakText('Hmm, belum tepat sayang, coba tebak lagi ya!');
+            }
+        }
+
+        // =====================================================================
+        // 9. RENDER 3 TOMBOL PILIHAN JAWABAN
+        // =====================================================================
+        function renderChoices() {
+            choicesGrid.innerHTML = '';
+            const isColorQ = (state.stage !== 'object');
+            const target = getCorrectTarget();
+            if (!target) return;
+
+            const pool = isColorQ
+                ? (state.stage === 'bonus-color' ? BRIGHT_COLORS : COLORS)
+                : OBJECTS;
+
+            // Ambil 2 pengecoh acak
+            const distractors = pool
+                .filter(item => item.id !== target.id)
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 2);
+
+            const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+
+            options.forEach(opt => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.dataset.hex = c.hex;
-                btn.title = c.name;
-                btn.className = 'color-btn';
-                if (c.hex === 'rainbow') {
-                    btn.classList.add('rainbow');
-                    btn.textContent = '🌈';
-                } else if (c.hex === 'eraser') {
-                    btn.classList.add('eraser');
-                    btn.textContent = '🧼';
+                btn.className = 'choice-btn';
+
+                if (isColorQ) {
+                    btn.innerHTML = `
+                        <span class="choice-color-dot" style="background:${opt.hex};"></span>
+                        <span class="choice-label">${opt.name}</span>
+                    `;
                 } else {
-                    btn.style.backgroundColor = c.hex;
-                    if (c.hex === '#ffffff') btn.style.borderColor = '#cbd5e1';
+                    btn.innerHTML = `
+                        <span class="choice-icon">${opt.emoji}</span>
+                        <span class="choice-label">${opt.name}</span>
+                    `;
                 }
-                if (state.currentColor === c.hex) btn.classList.add('active');
+
                 btn.addEventListener('click', () => {
-                    selectColor(c.hex, c.name);
-                    playTone('pop');
+                    if (state.roundLocked) return;
+                    if (opt.id === target.id) {
+                        handleCorrectAnswer(btn);
+                    } else {
+                        handleWrongAnswer(btn);
+                    }
                 });
-                colorPalette.appendChild(btn);
+
+                choicesGrid.appendChild(btn);
             });
         }
 
-        function selectTemplate(tplId) {
-            const tpl = TEMPLATES.find(t => t.id === tplId);
-            if (!tpl) return;
-            state.currentTemplate = tpl.id;
-            document.querySelectorAll('.template-btn').forEach(btn => {
-                const active = btn.dataset.id === tpl.id;
-                btn.classList.toggle('active', active);
-                if (active) btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-            });
-            renderOutline();
-            showToast(`Gambar: ${tpl.name} ${tpl.emoji}`);
-        }
-
-        function renderTemplates() {
-            templateScroll.innerHTML = '';
-            TEMPLATES.forEach(tpl => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.dataset.id = tpl.id;
-                btn.className = 'template-btn';
-                btn.innerHTML = `<span>${tpl.emoji}</span><span>${tpl.name}</span>`;
-                if (state.currentTemplate === tpl.id) btn.classList.add('active');
-                btn.addEventListener('click', () => {
-                    selectTemplate(tpl.id);
-                    playTone('ting');
-                });
-                templateScroll.appendChild(btn);
-            });
-        }
-
-        function setBrushSize(size) {
-            state.brushSize = size;
-            document.querySelectorAll('.size-btn').forEach(btn => {
-                btn.classList.toggle('active', parseInt(btn.dataset.size, 10) === size);
-            });
-        }
-
-        document.querySelectorAll('.size-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                setBrushSize(parseInt(btn.dataset.size, 10));
-                playTone('pop');
+        // =====================================================================
+        // 10. EVENT HANDLER TOMBOL & KONTROL
+        // =====================================================================
+        modeCards.forEach(card => {
+            card.addEventListener('click', () => {
+                modeCards.forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                state.mode = card.dataset.mode;
+                unlockAudio();
+                playSound('pop');
             });
         });
 
-        // Overlay 1-Klik Start
-        startWithMicBtn.addEventListener('click', () => {
+        startVoiceBtn.addEventListener('click', () => {
             unlockAudio();
-            welcomeOverlay.classList.add('hidden');
+            startScreen.classList.add('hidden');
             state.permissionDenied = false;
             state.wantListening = true;
             updateMicUI();
-            safeStartRecognition();
-            playTone('ting');
-            speakReply('Halo! Ayo bilang mau gambar apa?');
+            resizeCanvases();
+            nextRound();
         });
 
-        startNoMicBtn.addEventListener('click', () => {
+        startClickBtn.addEventListener('click', () => {
             unlockAudio();
-            welcomeOverlay.classList.add('hidden');
+            startScreen.classList.add('hidden');
             state.wantListening = false;
             updateMicUI();
-            playTone('pop');
+            heardBubble.textContent = '👆 Sentuh salah satu tombol jawaban di bawah ya!';
+            resizeCanvases();
+            nextRound();
         });
 
-        // Toggle Mik Manual
-        micBtn.addEventListener('click', () => {
+        backBtn.addEventListener('click', () => {
+            clearTimeout(autoNextTimer);
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            state.wantListening = false;
+            if (recognition && state.isRecognizing) {
+                try { recognition.abort(); } catch (e) {}
+            }
+            updateMicUI();
+            startScreen.classList.remove('hidden');
+        });
+
+        micToggleBtn.addEventListener('click', () => {
             unlockAudio();
             if (state.wantListening) {
                 state.wantListening = false;
@@ -1964,6 +1934,7 @@
                 }
                 state.isRecognizing = false;
                 updateMicUI();
+                heardBubble.textContent = '👆 Mik dimatikan. Pilih jawaban dengan sentuh ya!';
             } else {
                 state.permissionDenied = false;
                 state.wantListening = true;
@@ -1972,85 +1943,49 @@
             }
         });
 
-        // Toggle Auto Gambar
-        autoDrawToggle.addEventListener('click', () => {
-            state.autoDraw = !state.autoDraw;
-            resetLastPos();
-            if (state.autoDraw) {
-                autoDrawToggle.className = 'btn btn-auto-on';
-                autoDrawIcon.textContent = '✨';
-                autoDrawLabel.textContent = 'Auto Gambar';
-                showToast('Mode Auto Gambar AKTIF ✨');
+        choicesToggleBtn.addEventListener('click', () => {
+            state.showChoices = !state.showChoices;
+            choicesGrid.classList.toggle('hidden', !state.showChoices);
+            choicesToggleBtn.textContent = state.showChoices ? 'Pilihan: ON' : 'Pilihan: OFF';
+            choicesToggleBtn.classList.toggle('toggle-on', state.showChoices);
+        });
+
+        nextBtn.addEventListener('click', () => {
+            playSound('pop');
+            nextRound();
+        });
+
+        repeatBtn.addEventListener('click', () => {
+            if (state.stage === 'color-only') {
+                speakText('Coba tebak, ini warna apa ya?');
+            } else if (state.stage === 'bonus-color') {
+                speakText(`Tebak, ${state.currentObject.name} ini warnanya apa ya?`);
             } else {
-                autoDrawToggle.className = 'btn btn-auto-off';
-                autoDrawIcon.textContent = '🖱️';
-                autoDrawLabel.textContent = 'Klik Biasa';
-                showToast('Mode Klik Biasa 🖱️');
+                speakText(pickRandom(ASK_OBJECT_PHRASES));
             }
         });
 
-        // Modal Daftar Kata & Uji Ketik
-        openModalBtn.addEventListener('click', () => {
-            wordModal.classList.add('open');
-            setTimeout(() => testInput.focus(), 100);
-        });
-        closeModalBtn.addEventListener('click', () => wordModal.classList.remove('open'));
-        wordModal.addEventListener('click', (e) => {
-            if (e.target === wordModal) wordModal.classList.remove('open');
-        });
-
-        testForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const val = testInput.value.trim();
-            if (!val) return;
-            heardLive.textContent = `Ketik: "${val}"`;
-            const matched = matchAndExecuteCommand(val, true);
-            if (!matched) {
-                playTone('oops');
-                speakReply('Maaf, gambarnya belum ada, sayang.');
-            }
-            testInput.value = '';
-            wordModal.classList.remove('open');
-        });
-
-        // Undo, Clear, Save PNG
-        undoBtn.addEventListener('click', () => { performUndo(); playTone('pop'); });
-        clearBtn.addEventListener('click', () => { clearCanvas(); playTone('ting'); });
-
-        saveBtn.addEventListener('click', () => {
-            try {
-                const exportCanvas = document.createElement('canvas');
-                exportCanvas.width = drawCanvas.width;
-                exportCanvas.height = drawCanvas.height;
-                const eCtx = exportCanvas.getContext('2d');
-                eCtx.fillStyle = '#ffffff';
-                eCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
-                eCtx.drawImage(drawCanvas, 0, 0);
-                eCtx.drawImage(outlineCanvas, 0, 0);
-
-                const link = document.createElement('a');
-                link.download = `mewarnai-${state.currentTemplate}-${Date.now()}.png`;
-                link.href = exportCanvas.toDataURL('image/png');
-                link.click();
-                playTone('ting');
-                showToast('Gambar berhasil disimpan! 🎉');
-            } catch (e) {
-                showToast('Gagal menyimpan gambar');
+        hintBtn.addEventListener('click', () => {
+            const target = getCorrectTarget();
+            if (target && target.hint) {
+                playSound('pop');
+                speakText(`Petunjuknya: ${target.hint}`);
             }
         });
 
-        // =========================================================================
-        // 11. INISIALISASI HALAMAN
-        // =========================================================================
+        skipBtn.addEventListener('click', () => {
+            playSound('pop');
+            nextRound();
+        });
+
+        // Inisialisasi saat halaman siap
         window.addEventListener('load', () => {
-            initSpeechRecognition();
-            renderColorPalette();
-            renderTemplates();
-            resizeCanvases(false);
+            initRecognition();
+            resizeCanvases();
             updateMicUI();
         });
 
-        window.addEventListener('resize', () => resizeCanvases(true));
+        window.addEventListener('resize', resizeCanvases);
     </script>
 </body>
 </html>
