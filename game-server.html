@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Server Load Launcher — Multi-Chrome Tester</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="border-b border-slate-800/80 bg-slate-900/70 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/20 text-slate-950 font-bold text-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">Game Server Load Launcher</h1>
+          <p class="text-xs text-slate-400">Multi-Chrome Profile &amp; Stress Test Runner untuk Game Browser</p>
+        </div>
+      </div>
+
+      <!-- Preset Controls -->
+      <div class="flex items-center gap-2">
+        <button id="btn-save-preset" type="button" class="px-3 py-2 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+          </svg>
+          Simpan Preset
+        </button>
+        <button id="btn-reset-preset" type="button" class="px-3 py-2 text-xs font-medium rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-800 transition">
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- LEFT COLUMN: Configuration Panel -->
+    <section class="lg:col-span-5 space-y-5">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-cyan-400">1. Konfigurasi Target &amp; Profil</h2>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">Auto-Sync</span>
+        </div>
+
+        <!-- URL Game -->
+        <div>
+          <label for="game-url" class="block text-xs font-medium text-slate-300 mb-1.5">URL Game Web</label>
+          <input id="game-url" type="url" value="https://example.com" placeholder="https://game-kamu.com"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none text-sm text-white placeholder-slate-500 transition" />
+        </div>
+
+        <!-- Jumlah Instance & Jeda -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="instance-count" class="block text-xs font-medium text-slate-300 mb-1.5">Jumlah Chrome</label>
+            <input id="instance-count" type="number" min="1" max="100" value="4"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none text-sm text-white transition" />
+            <!-- Quick Presets -->
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button type="button" data-count="2" class="preset-count-btn px-2 py-1 text-[11px] rounded-md bg-slate-800 hover:bg-cyan-500/20 hover:text-cyan-300 border border-slate-700 transition">2</button>
+              <button type="button" data-count="4" class="preset-count-btn px-2 py-1 text-[11px] rounded-md bg-slate-800 hover:bg-cyan-500/20 hover:text-cyan-300 border border-slate-700 transition">4</button>
+              <button type="button" data-count="8" class="preset-count-btn px-2 py-1 text-[11px] rounded-md bg-slate-800 hover:bg-cyan-500/20 hover:text-cyan-300 border border-slate-700 transition">8</button>
+              <button type="button" data-count="12" class="preset-count-btn px-2 py-1 text-[11px] rounded-md bg-slate-800 hover:bg-cyan-500/20 hover:text-cyan-300 border border-slate-700 transition">12</button>
+              <button type="button" data-count="20" class="preset-count-btn px-2 py-1 text-[11px] rounded-md bg-slate-800 hover:bg-cyan-500/20 hover:text-cyan-300 border border-slate-700 transition">20</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="launch-delay" class="block text-xs font-medium text-slate-300 mb-1.5">Jeda Buka (detik)</label>
+            <input id="launch-delay" type="number" min="0" max="30" step="0.1" value="0.5"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none text-sm text-white transition" />
+            <p class="text-[11px] text-slate-500 mt-2">Mencegah CPU spike saat buka banyak window.</p>
+          </div>
+        </div>
+
+        <!-- Pengaturan Profil -->
+        <div class="space-y-3 pt-1">
+          <label class="block text-xs font-medium text-slate-300">Pengaturan Nama Profil</label>
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-950 border border-slate-800">
+            <button id="mode-auto-btn" type="button" class="py-2 text-xs font-medium rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition">
+              Auto-Generate (Prefix)
+            </button>
+            <button id="mode-manual-btn" type="button" class="py-2 text-xs font-medium rounded-lg text-slate-400 hover:text-slate-200 border border-transparent transition">
+              Manual (Per Baris)
+            </button>
+          </div>
+
+          <!-- Auto Prefix Input -->
+          <div id="profile-auto-box">
+            <div class="flex items-center gap-2">
+              <input id="profile-prefix" type="text" value="Player_" placeholder="Player_"
+                class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-500 outline-none text-sm text-white" />
+              <span class="text-xs text-slate-400 font-mono">1, 2, 3...</span>
+            </div>
+          </div>
+
+          <!-- Manual Textarea -->
+          <div id="profile-manual-box" class="hidden">
+            <textarea id="profile-manual" rows="4" placeholder="AkunA&#10;AkunB&#10;AkunC&#10;AkunD"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-500 outline-none text-xs font-mono text-white">AkunA
+AkunB
+AkunC
+AkunD</textarea>
+            <p class="text-[11px] text-slate-500 mt-1">Jika baris lebih sedikit dari jumlah Chrome, sisanya diisi otomatis.</p>
+          </div>
+        </div>
+
+        <!-- URL Query Parameter Option -->
+        <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2.5">
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input id="opt-url-param" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-500 bg-slate-900 border-slate-700" />
+            <span class="text-xs font-medium text-slate-200">Tambahkan nama profil ke URL parameter</span>
+          </label>
+          <div id="url-param-config" class="flex items-center gap-2 pl-6">
+            <span class="text-xs text-slate-400 font-mono">?</span>
+            <input id="url-param-name" type="text" value="profile" placeholder="profile"
+              class="w-32 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 focus:border-cyan-500 outline-none text-xs font-mono text-cyan-300" />
+            <span class="text-xs text-slate-400 font-mono">={nama}</span>
+          </div>
+        </div>
+
+        <!-- Opsi Performa & Chrome Flags -->
+        <div class="space-y-3 pt-1">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Opsi Performa &amp; Chrome Flags</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800 hover:border-slate-700 cursor-pointer transition">
+              <input id="opt-headless" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-cyan-500" />
+              <div>
+                <span class="block text-xs font-medium text-slate-200">Headless Mode</span>
+                <span class="block text-[11px] text-slate-500">Tanpa layar, hemat RAM</span>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800 hover:border-slate-700 cursor-pointer transition">
+              <input id="opt-mute" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded accent-cyan-500" />
+              <div>
+                <span class="block text-xs font-medium text-slate-200">Mute Audio</span>
+                <span class="block text-[11px] text-slate-500">Tambahkan --mute-audio</span>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800 hover:border-slate-700 cursor-pointer transition">
+              <input id="opt-grid" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded accent-cyan-500" />
+              <div>
+                <span class="block text-xs font-medium text-slate-200">Auto-Grid Layout</span>
+                <span class="block text-[11px] text-slate-500">Susun posisi jendela rapi</span>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800 hover:border-slate-700 cursor-pointer transition">
+              <input id="opt-reset-profiles" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-cyan-500" />
+              <div>
+                <span class="block text-xs font-medium text-slate-200">Reset Profil Lama</span>
+                <span class="block text-[11px] text-slate-500">Hapus folder profil dulu</span>
+              </div>
+            </label>
+          </div>
+
+          <!-- Screen Resolution for Auto-Grid -->
+          <div id="grid-res-box" class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800">
+            <span class="text-xs text-slate-400">Resolusi Layar (Grid):</span>
+            <div class="flex items-center gap-1.5">
+              <input id="screen-w" type="number" value="1920" min="640" max="7680" class="w-20 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-white text-center" />
+              <span class="text-xs text-slate-500">×</span>
+              <input id="screen-h" type="number" value="1080" min="480" max="4320" class="w-20 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-white text-center" />
+              <button id="btn-detect-res" type="button" title="Deteksi resolusi layar saat ini" class="px-2 py-1 text-[11px] rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-slate-700 transition">
+                Auto
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Preview Chips -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Preview Profil &amp; Target URL</h3>
+          <span id="preview-count-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">4 Profil</span>
+        </div>
+        <div id="profile-chips" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pr-1"></div>
+        <div class="pt-2 border-t border-slate-800/80">
+          <p class="text-[11px] text-slate-500 mb-1">Contoh URL Final (Profil #1):</p>
+          <p id="sample-url-preview" class="text-xs font-mono text-emerald-400 break-all bg-slate-950 px-3 py-2 rounded-lg border border-slate-800"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Execution Modes -->
+    <section class="lg:col-span-7 flex flex-col gap-5">
+      <!-- Mode Tabs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button id="tab-script-btn" type="button" class="text-left p-4 rounded-2xl border-2 border-cyan-500 bg-slate-900 shadow-lg shadow-cyan-500/10 transition relative">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-sm font-bold text-white">1. Profil Terisolasi Penuh</span>
+            <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Rekomendasi</span>
+          </div>
+          <p class="text-xs text-slate-400">Generate Runner <span class="font-mono text-cyan-300">.bat</span> / <span class="font-mono text-cyan-300">.sh</span> — Buka Chrome sungguhan dengan profil terpisah tanpa Python.</p>
+        </button>
+
+        <button id="tab-browser-btn" type="button" class="text-left p-4 rounded-2xl border border-slate-800 bg-slate-900/50 hover:bg-slate-900 hover:border-slate-700 transition">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-sm font-bold text-slate-200">2. Jalankan di Browser</span>
+            <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">Instan</span>
+          </div>
+          <p class="text-xs text-slate-400">Multi-Popup Window atau Multi-Iframe Wall langsung dari halaman ini.</p>
+        </button>
+      </div>
+
+      <!-- TAB 1 CONTENT: Script Generator -->
+      <div id="tab-script-panel" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-xl flex-1 flex flex-col gap-4">
+        <div class="p-3.5 rounded-xl bg-cyan-950/30 border border-cyan-500/20 text-xs text-cyan-100/90 leading-relaxed">
+          <strong class="text-cyan-300">Kenapa pakai Runner Script?</strong> Demi keamanan, browser tidak mengizinkan halaman HTML membuka <code class="font-mono text-cyan-300">chrome.exe</code> lokal secara langsung. Skrip ini <strong>tanpa perlu install Python</strong> — cukup download, klik dua kali, dan semua Chrome langsung terbuka dengan profil terisolasi (<code class="font-mono text-cyan-300">--user-data-dir</code>).
+        </div>
+
+        <!-- OS Selector & Action Buttons -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex p-1 rounded-xl bg-slate-950 border border-slate-800">
+            <button id="os-win-btn" type="button" class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition">
+              Windows (.bat)
+            </button>
+            <button id="os-unix-btn" type="button" class="px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-400 hover:text-slate-200 border border-transparent transition">
+              macOS / Linux (.sh)
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-copy-script" type="button" class="px-3 py-2 text-xs font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+              Copy Script
+            </button>
+            <button id="btn-download-close" type="button" class="px-3 py-2 text-xs font-medium rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">
+              Download Tutup Semua
+            </button>
+            <button id="btn-download-run" type="button" class="px-4 py-2 text-xs font-semibold rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 shadow-lg shadow-cyan-500/20 transition">
+              Download Runner
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Code Preview -->
+        <div class="flex-1 flex flex-col min-h-[340px]">
+          <div class="flex items-center justify-between px-3.5 py-2 bg-slate-950 border border-b-0 border-slate-800 rounded-t-xl">
+            <span id="script-filename-label" class="text-xs font-mono text-slate-400">run_game_test.bat</span>
+            <span id="script-lines-label" class="text-[11px] font-mono text-slate-500">0 baris</span>
+          </div>
+          <pre id="script-preview" class="flex-1 p-4 bg-slate-950 border border-slate-800 rounded-b-xl text-xs font-mono text-slate-300 overflow-auto max-h-[460px] leading-relaxed whitespace-pre"></pre>
+        </div>
+      </div>
+
+      <!-- TAB 2 CONTENT: Direct Browser Mode -->
+      <div id="tab-browser-panel" class="hidden bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-xl flex-1 flex flex-col gap-5">
+        <div class="p-3.5 rounded-xl bg-amber-950/30 border border-amber-500/25 text-xs text-amber-100/90 leading-relaxed">
+          <strong class="text-amber-300">Catatan Mode Browser:</strong> Semua jendela/iframe di mode ini berbagi <em>cookies</em> dan <em>localStorage</em> yang sama. Cocok jika game kamu memakai <code class="font-mono text-amber-300">sessionStorage</code>, guest login instan, atau membaca nama dari parameter URL.
+        </div>
+
+        <!-- Sub-option A: Multi-Popup -->
+        <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-white">A. Buka Multi-Popup Window</h3>
+              <p class="text-xs text-slate-400">Membuka jendela browser terpisah secara otomatis tersusun dalam grid.</p>
+            </div>
+            <span id="popup-active-badge" class="text-xs font-mono px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">0 Aktif</span>
+          </div>
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <button id="btn-launch-popups" type="button" class="px-4 py-2.5 text-xs font-semibold rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 shadow-lg shadow-cyan-500/20 transition">
+              Buka Semua Popup
+            </button>
+            <button id="btn-close-popups" type="button" class="px-4 py-2.5 text-xs font-semibold rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">
+              Tutup Semua Popup
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500">Pastikan kamu mengizinkan <strong>Pop-ups &amp; redirects</strong> untuk situs ini di address bar browser jika hanya 1 jendela yang terbuka.</p>
+        </div>
+
+        <!-- Sub-option B: Multi-Iframe Wall -->
+        <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3 flex-1 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-white">B. Multi-Iframe Wall</h3>
+              <p class="text-xs text-slate-400">Tampilkan semua instance langsung di dalam halaman ini secara bersamaan.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-render-iframes" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 transition">
+                Jalankan Wall
+              </button>
+              <button id="btn-reload-iframes" type="button" class="px-3 py-2 text-xs font-medium rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                Reload Semua
+              </button>
+              <button id="btn-clear-iframes" type="button" class="px-3 py-2 text-xs font-medium rounded-xl bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-800 transition">
+                Bersihkan
+              </button>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500">Server game harus mengizinkan embed iframe (tidak memblokir dengan header <code class="font-mono">X-Frame-Options: DENY</code>).</p>
+
+          <!-- Iframe Grid Container -->
+          <div id="iframe-wall" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 min-h-[220px]">
+            <div class="col-span-full flex flex-col items-center justify-center text-center py-12 px-4 border border-dashed border-slate-800 rounded-xl text-slate-500 text-xs">
+              Klik <strong>"Jalankan Wall"</strong> untuk memuat semua instance game di sini.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/70 py-4 text-center text-xs text-slate-500">
+    Game Server Load Launcher &bull; 100% Client-Side HTML5 &bull; Siap Deploy ke GitHub Pages
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // STATE & DOM REFERENCES
+      // ==========================================
+      const STORAGE_KEY = 'game_load_launcher_preset_v1';
+      let state = {
+        url: 'https://example.com',
+        count: 4,
+        delay: 0.5,
+        profileMode: 'auto', // 'auto' | 'manual'
+        prefix: 'Player_',
+        manualText: 'AkunA\nAkunB\nAkunC\nAkunD',
+        useUrlParam: true,
+        urlParamName: 'profile',
+        headless: false,
+        mute: true,
+        grid: true,
+        resetProfiles: false,
+        screenW: window.screen.width || 1920,
+        screenH: window.screen.height || 1080,
+        activeTab: 'script', // 'script' | 'browser'
+        scriptOS: 'win', // 'win' | 'unix'
+      };
+
+      let openedPopups = [];
+
+      const el = {
+        url: document.getElementById('game-url'),
+        count: document.getElementById('instance-count'),
+        delay: document.getElementById('launch-delay'),
+        modeAutoBtn: document.getElementById('mode-auto-btn'),
+        modeManualBtn: document.getElementById('mode-manual-btn'),
+        profileAutoBox: document.getElementById('profile-auto-box'),
+        profileManualBox: document.getElementById('profile-manual-box'),
+        prefix: document.getElementById('profile-prefix'),
+        manualText: document.getElementById('profile-manual'),
+        optUrlParam: document.getElementById('opt-url-param'),
+        urlParamConfig: document.getElementById('url-param-config'),
+        urlParamName: document.getElementById('url-param-name'),
+        optHeadless: document.getElementById('opt-headless'),
+        optMute: document.getElementById('opt-mute'),
+        optGrid: document.getElementById('opt-grid'),
+        optResetProfiles: document.getElementById('opt-reset-profiles'),
+        gridResBox: document.getElementById('grid-res-box'),
+        screenW: document.getElementById('screen-w'),
+        screenH: document.getElementById('screen-h'),
+        btnDetectRes: document.getElementById('btn-detect-res'),
+
+        previewCountBadge: document.getElementById('preview-count-badge'),
+        profileChips: document.getElementById('profile-chips'),
+        sampleUrlPreview: document.getElementById('sample-url-preview'),
+
+        tabScriptBtn: document.getElementById('tab-script-btn'),
+        tabBrowserBtn: document.getElementById('tab-browser-btn'),
+        tabScriptPanel: document.getElementById('tab-script-panel'),
+        tabBrowserPanel: document.getElementById('tab-browser-panel'),
+
+        osWinBtn: document.getElementById('os-win-btn'),
+        osUnixBtn: document.getElementById('os-unix-btn'),
+        scriptFilenameLabel: document.getElementById('script-filename-label'),
+        scriptLinesLabel: document.getElementById('script-lines-label'),
+        scriptPreview: document.getElementById('script-preview'),
+
+        btnCopyScript: document.getElementById('btn-copy-script'),
+        btnDownloadRun: document.getElementById('btn-download-run'),
+        btnDownloadClose: document.getElementById('btn-download-close'),
+
+        btnLaunchPopups: document.getElementById('btn-launch-popups'),
+        btnClosePopups: document.getElementById('btn-close-popups'),
+        popupActiveBadge: document.getElementById('popup-active-badge'),
+
+        btnRenderIframes: document.getElementById('btn-render-iframes'),
+        btnReloadIframes: document.getElementById('btn-reload-iframes'),
+        btnClearIframes: document.getElementById('btn-clear-iframes'),
+        iframeWall: document.getElementById('iframe-wall'),
+
+        btnSavePreset: document.getElementById('btn-save-preset'),
+        btnResetPreset: document.getElementById('btn-reset-preset'),
+        toastContainer: document.getElementById('toast-container'),
+      };
+
+      // ==========================================
+      // TOAST NOTIFICATION (No alert/confirm)
+      // ==========================================
+      function showToast(message, type = 'info') {
+        const colors = {
+          info: 'bg-slate-800 border-cyan-500/40 text-cyan-100',
+          success: 'bg-emerald-950/90 border-emerald-500/40 text-emerald-100',
+          warn: 'bg-amber-950/90 border-amber-500/40 text-amber-100',
+          error: 'bg-rose-950/90 border-rose-500/40 text-rose-100',
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-medium shadow-xl backdrop-blur-md transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        el.toastContainer.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+
+      // ==========================================
+      // HELPERS: PROFILES, URLS, GRID MATH
+      // ==========================================
+      function sanitizeProfileName(name, fallbackIdx) {
+        const cleaned = (name || '').replace(/[^a-zA-Z0-9_-]/g, '');
+        return cleaned || `Profile_${fallbackIdx + 1}`;
+      }
+
+      function getProfiles() {
+        const count = Math.max(1, Math.min(100, parseInt(state.count, 10) || 1));
+        const list = [];
+
+        if (state.profileMode === 'auto') {
+          const prefix = (state.prefix || 'Profile_').trim();
+          for (let i = 0; i < count; i++) {
+            list.push(sanitizeProfileName(`${prefix}${i + 1}`, i));
+          }
+        } else {
+          const lines = (state.manualText || '')
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter(Boolean);
+          for (let i = 0; i < count; i++) {
+            const raw = lines[i] || `Profile_${i + 1}`;
+            list.push(sanitizeProfileName(raw, i));
+          }
+        }
+        return list;
+      }
+
+      function buildTargetUrl(profileName) {
+        let baseUrl = (state.url || '').trim();
+        if (!baseUrl) baseUrl = 'https://example.com';
+        if (!/^https?:\/\//i.test(baseUrl)) {
+          baseUrl = 'https://' + baseUrl;
+        }
+        if (!state.useUrlParam) return baseUrl;
+
+        const paramKey = (state.urlParamName || 'profile').trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'profile';
+        try {
+          const u = new URL(baseUrl);
+          u.searchParams.set(paramKey, profileName);
+          return u.toString();
+        } catch {
+          const sep = baseUrl.includes('?') ? '&' : '?';
+          return `${baseUrl}${sep}${encodeURIComponent(paramKey)}=${encodeURIComponent(profileName)}`;
+        }
+      }
+
+      function calculateGrid(total, screenW, screenH) {
+        const usableH = Math.max(300, screenH - 50);
+        const cols = Math.ceil(Math.sqrt(total));
+        const rows = Math.ceil(total / cols);
+        const winW = Math.max(320, Math.floor(screenW / cols));
+        const winH = Math.max(240, Math.floor(usableH / rows));
+        return { cols, rows, winW, winH };
+      }
+
+      // ==========================================
+      // SCRIPT GENERATORS (.bat & .sh)
+      // ==========================================
+      function generateWindowsBat() {
+        const profiles = getProfiles();
+        const total = profiles.length;
+        const delayMs = Math.max(0, Math.round((parseFloat(state.delay) || 0) * 1000));
+        const grid = calculateGrid(total, parseInt(state.screenW, 10) || 1920, parseInt(state.screenH, 10) || 1080);
+
+        const lines = [
+          '@echo off',
+          'setlocal EnableDelayedExpansion',
+          'title Game Server Load Launcher (Windows)',
+          '',
+          ':: ==========================================',
+          ':: 1. Deteksi Lokasi Google Chrome',
+          ':: ==========================================',
+          'set "CHROME_PATH="',
+          'if exist "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe" set "CHROME_PATH=%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe"',
+          'if not defined CHROME_PATH if exist "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe" set "CHROME_PATH=%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe"',
+          'if not defined CHROME_PATH if exist "%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe" set "CHROME_PATH=%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe"',
+          '',
+          'if not defined CHROME_PATH (',
+          '    echo [ERROR] Google Chrome tidak ditemukan di folder standar.',
+          '    pause',
+          '    exit /b 1',
+          ')',
+          '',
+          'set "PROFILE_ROOT=%~dp0chrome_profiles"',
+        ];
+
+        if (state.resetProfiles) {
+          lines.push(
+            'echo Menghapus folder profil lama...',
+            'if exist "%PROFILE_ROOT%" rmdir /s /q "%PROFILE_ROOT%"'
+          );
+        }
+
+        lines.push(
+          'if not exist "%PROFILE_ROOT%" mkdir "%PROFILE_ROOT%"',
+          '',
+          `echo Membuka ${total} instance Chrome dengan profil terisolasi...`,
+          ''
+        );
+
+        profiles.forEach((prof, idx) => {
+          const targetUrl = buildTargetUrl(prof).replace(/%/g, '%%');
+          const flags = [
+            `--user-data-dir="%PROFILE_ROOT%\\${prof}"`,
+            '--no-first-run',
+            '--no-default-browser-check',
+            '--disable-popup-blocking',
+          ];
+
+          if (state.mute) flags.push('--mute-audio');
+          if (state.headless) {
+            flags.push('--headless=new', '--window-size=1280,720');
+          } else if (state.grid) {
+            const col = idx % grid.cols;
+            const row = Math.floor(idx / grid.cols);
+            const posX = col * grid.winW;
+            const posY = row * grid.winH;
+            flags.push(`--window-size=${grid.winW},${grid.winH}`, `--window-position=${posX},${posY}`);
+          }
+
+          lines.push(`echo [${idx + 1}/${total}] Meluncurkan profil: ${prof}`);
+          lines.push(`start "" "%CHROME_PATH%" ${flags.join(' ')} "${targetUrl}"`);
+
+          if (delayMs > 0 && idx < total - 1) {
+            lines.push(`powershell -NoProfile -Command "Start-Sleep -Milliseconds ${delayMs}"`);
+          }
+        });
+
+        lines.push(
+          '',
+          `echo Selesai! ${total} instance Chrome telah dijalankan.`,
+          'echo Gunakan script close_game_test.bat untuk menutup semua instance tes.',
+          'pause'
+        );
+
+        return lines.join('\r\n');
+      }
+
+      function generateWindowsCloseBat() {
+        return [
+          '@echo off',
+          'title Tutup Semua Chrome Tes',
+          'echo Menutup semua instance Chrome yang menggunakan folder chrome_profiles...',
+          'powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name=\'chrome.exe\'\\" | Where-Object { $_.CommandLine -like \'*chrome_profiles*\' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"',
+          'echo Selesai! Semua instance Chrome tes telah ditutup (Chrome utama kamu tetap aman).',
+          'pause',
+        ].join('\r\n');
+      }
+
+      function generateUnixSh() {
+        const profiles = getProfiles();
+        const total = profiles.length;
+        const delaySec = Math.max(0, parseFloat(state.delay) || 0);
+        const grid = calculateGrid(total, parseInt(state.screenW, 10) || 1920, parseInt(state.screenH, 10) || 1080);
+
+        const lines = [
+          '#!/usr/bin/env bash',
+          '# Game Server Load Launcher (macOS / Linux)',
+          '',
+          'SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"',
+          'PROFILE_ROOT="$SCRIPT_DIR/chrome_profiles"',
+          'PID_FILE="$SCRIPT_DIR/.chrome_test_pids"',
+          '',
+          '# Deteksi Google Chrome',
+          'if [[ "$OSTYPE" == "darwin"* ]]; then',
+          '  CHROME_BIN="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"',
+          'else',
+          '  CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser)"',
+          'fi',
+          '',
+          'if [[ -z "$CHROME_BIN" || ! -x "$CHROME_BIN" ]]; then',
+          '  echo "[ERROR] Google Chrome tidak ditemukan."',
+          '  exit 1',
+          'fi',
+          '',
+        ];
+
+        if (state.resetProfiles) {
+          lines.push('echo "Menghapus folder profil lama..."', 'rm -rf "$PROFILE_ROOT"');
+        }
+
+        lines.push(
+          'mkdir -p "$PROFILE_ROOT"',
+          ': > "$PID_FILE"',
+          `echo "Membuka ${total} instance Chrome..."`,
+          ''
+        );
+
+        profiles.forEach((prof, idx) => {
+          const targetUrl = buildTargetUrl(prof);
+          const flags = [
+            `--user-data-dir="$PROFILE_ROOT/${prof}"`,
+            '--no-first-run',
+            '--no-default-browser-check',
+            '--disable-popup-blocking',
+          ];
+
+          if (state.mute) flags.push('--mute-audio');
+          if (state.headless) {
+            flags.push('--headless=new', '--window-size=1280,720');
+          } else if (state.grid) {
+            const col = idx % grid.cols;
+            const row = Math.floor(idx / grid.cols);
+            const posX = col * grid.winW;
+            const posY = row * grid.winH;
+            flags.push(`--window-size=${grid.winW},${grid.winH}`, `--window-position=${posX},${posY}`);
+          }
+
+          lines.push(`echo "[${idx + 1}/${total}] Meluncurkan profil: ${prof}"`);
+          lines.push(`"$CHROME_BIN" ${flags.join(' ')} "${targetUrl}" >/dev/null 2>&1 &`);
+          lines.push('echo $! >> "$PID_FILE"');
+
+          if (delaySec > 0 && idx < total - 1) {
+            lines.push(`sleep ${delaySec}`);
+          }
+        });
+
+        lines.push(
+          '',
+          `echo "Selesai! ${total} instance Chrome berjalan. PID tersimpan di .chrome_test_pids"`,
+          'echo "Jalankan ./close_game_test.sh untuk menutup semua instance tes."'
+        );
+
+        return lines.join('\n');
+      }
+
+      function generateUnixCloseSh() {
+        return [
+          '#!/usr/bin/env bash',
+          'SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"',
+          'PID_FILE="$SCRIPT_DIR/.chrome_test_pids"',
+          '',
+          'if [[ ! -f "$PID_FILE" ]]; then',
+          '  echo "Tidak ada file PID (.chrome_test_pids) ditemukan."',
+          '  exit 0',
+          'fi',
+          '',
+          'echo "Menutup semua instance Chrome tes..."',
+          'while read -r pid; do',
+          '  if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then',
+          '    kill "$pid" 2>/dev/null || true',
+          '  fi',
+          'done < "$PID_FILE"',
+          'rm -f "$PID_FILE"',
+          'echo "Selesai! Semua instance Chrome tes telah ditutup."',
+        ].join('\n');
+      }
+
+      // ==========================================
+      // DOWNLOAD & CLIPBOARD UTILITIES
+      // ==========================================
+      function downloadFile(filename, content) {
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function copyTextToClipboard(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Script berhasil disalin ke clipboard!', 'success');
+        } catch {
+          showToast('Gagal menyalin script.', 'error');
+        }
+        textarea.remove();
+      }
+
+      // ==========================================
+      // UI RENDER & SYNC
+      // ==========================================
+      function updateUI() {
+        const profiles = getProfiles();
+
+        // Update profile preview chips
+        el.previewCountBadge.textContent = `${profiles.length} Profil`;
+        el.profileChips.innerHTML = '';
+        profiles.forEach((prof) => {
+          const chip = document.createElement('span');
+          chip.className = 'px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-300';
+          chip.textContent = prof;
+          el.profileChips.appendChild(chip);
+        });
+
+        el.sampleUrlPreview.textContent = buildTargetUrl(profiles[0] || 'Player_1');
+
+        // Toggle visibility of sub-controls
+        el.urlParamConfig.classList.toggle('opacity-40', !state.useUrlParam);
+        el.urlParamName.disabled = !state.useUrlParam;
+        el.gridResBox.classList.toggle('hidden', !state.grid || state.headless);
+
+        // Update Script Preview
+        const scriptContent = state.scriptOS === 'win' ? generateWindowsBat() : generateUnixSh();
+        const filename = state.scriptOS === 'win' ? 'run_game_test.bat' : 'run_game_test.sh';
+        el.scriptFilenameLabel.textContent = filename;
+        el.scriptPreview.textContent = scriptContent;
+        el.scriptLinesLabel.textContent = `${scriptContent.split(/\r?\n/).length} baris`;
+      }
+
+      function syncInputsFromState() {
+        el.url.value = state.url;
+        el.count.value = state.count;
+        el.delay.value = state.delay;
+        el.prefix.value = state.prefix;
+        el.manualText.value = state.manualText;
+        el.optUrlParam.checked = state.useUrlParam;
+        el.urlParamName.value = state.urlParamName;
+        el.optHeadless.checked = state.headless;
+        el.optMute.checked = state.mute;
+        el.optGrid.checked = state.grid;
+        el.optResetProfiles.checked = state.resetProfiles;
+        el.screenW.value = state.screenW;
+        el.screenH.value = state.screenH;
+
+        setProfileModeUI(state.profileMode);
+        setActiveTabUI(state.activeTab);
+        setScriptOSUI(state.scriptOS);
+        updateUI();
+      }
+
+      function setProfileModeUI(mode) {
+        state.profileMode = mode;
+        const isAuto = mode === 'auto';
+        el.profileAutoBox.classList.toggle('hidden', !isAuto);
+        el.profileManualBox.classList.toggle('hidden', isAuto);
+
+        el.modeAutoBtn.className = isAuto
+          ? 'py-2 text-xs font-medium rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition'
+          : 'py-2 text-xs font-medium rounded-lg text-slate-400 hover:text-slate-200 border border-transparent transition';
+
+        el.modeManualBtn.className = !isAuto
+          ? 'py-2 text-xs font-medium rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition'
+          : 'py-2 text-xs font-medium rounded-lg text-slate-400 hover:text-slate-200 border border-transparent transition';
+      }
+
+      function setActiveTabUI(tab) {
+        state.activeTab = tab;
+        const isScript = tab === 'script';
+        el.tabScriptPanel.classList.toggle('hidden', !isScript);
+        el.tabBrowserPanel.classList.toggle('hidden', isScript);
+
+        el.tabScriptBtn.className = isScript
+          ? 'text-left p-4 rounded-2xl border-2 border-cyan-500 bg-slate-900 shadow-lg shadow-cyan-500/10 transition relative'
+          : 'text-left p-4 rounded-2xl border border-slate-800 bg-slate-900/50 hover:bg-slate-900 hover:border-slate-700 transition relative';
+
+        el.tabBrowserBtn.className = !isScript
+          ? 'text-left p-4 rounded-2xl border-2 border-cyan-500 bg-slate-900 shadow-lg shadow-cyan-500/10 transition relative'
+          : 'text-left p-4 rounded-2xl border border-slate-800 bg-slate-900/50 hover:bg-slate-900 hover:border-slate-700 transition relative';
+      }
+
+      function setScriptOSUI(os) {
+        state.scriptOS = os;
+        const isWin = os === 'win';
+        el.osWinBtn.className = isWin
+          ? 'px-3.5 py-1.5 text-xs font-medium rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition'
+          : 'px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-400 hover:text-slate-200 border border-transparent transition';
+        el.osUnixBtn.className = !isWin
+          ? 'px-3.5 py-1.5 text-xs font-medium rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition'
+          : 'px-3.5 py-1.5 text-xs font-medium rounded-lg text-slate-400 hover:text-slate-200 border border-transparent transition';
+      }
+
+      // ==========================================
+      // DIRECT BROWSER MODE: POPUPS & IFRAMES
+      // ==========================================
+      function updatePopupBadge() {
+        openedPopups = openedPopups.filter((w) => w && !w.closed);
+        el.popupActiveBadge.textContent = `${openedPopups.length} Aktif`;
+        el.popupActiveBadge.className =
+          openedPopups.length > 0
+            ? 'text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+            : 'text-xs font-mono px-2.5 py-1 rounded-full bg-slate-800 text-slate-400';
+      }
+
+      function launchMultiPopups() {
+        const profiles = getProfiles();
+        const total = profiles.length;
+        const grid = calculateGrid(total, window.screen.availWidth || 1920, window.screen.availHeight || 1080);
+
+        let blocked = 0;
+        profiles.forEach((prof, idx) => {
+          const url = buildTargetUrl(prof);
+          const col = idx % grid.cols;
+          const row = Math.floor(idx / grid.cols);
+          const left = col * grid.winW;
+          const top = row * grid.winH;
+          const features = `width=${grid.winW},height=${grid.winH},left=${left},top=${top},resizable=yes,scrollbars=yes`;
+          const win = window.open(url, `game_test_${prof}_${Date.now()}`, features);
+          if (win) {
+            openedPopups.push(win);
+          } else {
+            blocked++;
+          }
+        });
+
+        updatePopupBadge();
+        if (blocked > 0) {
+          showToast(`${blocked} popup diblokir browser. Izinkan pop-up di address bar lalu coba lagi.`, 'warn');
+        } else {
+          showToast(`Berhasil membuka ${total} jendela popup!`, 'success');
+        }
+      }
+
+      function closeAllPopups() {
+        let count = 0;
+        openedPopups.forEach((w) => {
+          try {
+            if (w && !w.closed) {
+              w.close();
+              count++;
+            }
+          } catch {}
+        });
+        openedPopups = [];
+        updatePopupBadge();
+        showToast(count > 0 ? `Menutup ${count} jendela popup.` : 'Tidak ada popup aktif.', 'info');
+      }
+
+      function renderIframeWall() {
+        const profiles = getProfiles();
+        el.iframeWall.innerHTML = '';
+
+        profiles.forEach((prof, idx) => {
+          const url = buildTargetUrl(prof);
+          const card = document.createElement('div');
+          card.className = 'rounded-xl overflow-hidden border border-slate-800 bg-slate-950 flex flex-col';
+
+          const header = document.createElement('div');
+          header.className = 'px-3 py-1.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2';
+          header.innerHTML = `
+            <span class="text-[11px] font-mono text-cyan-300 truncate">#${idx + 1} ${prof}</span>
+            <a href="${url}" target="_blank" rel="noopener noreferrer" class="text-[10px] text-slate-400 hover:text-white underline">Buka Tab</a>
+          `;
+
+          const iframe = document.createElement('iframe');
+          iframe.src = url;
+          iframe.title = prof;
+          iframe.className = 'w-full h-56 bg-black border-0';
+          iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
+
+          card.appendChild(header);
+          card.appendChild(iframe);
+          el.iframeWall.appendChild(card);
+        });
+
+        showToast(`Memuat ${profiles.length} iframe ke dalam Wall.`, 'success');
+      }
+
+      function reloadAllIframes() {
+        const iframes = el.iframeWall.querySelectorAll('iframe');
+        if (!iframes.length) {
+          showToast('Belum ada iframe yang berjalan.', 'warn');
+          return;
+        }
+        iframes.forEach((f) => {
+          const currentSrc = f.src;
+          f.src = currentSrc;
+        });
+        showToast(`Me-reload ${iframes.length} iframe...`, 'info');
+      }
+
+      function clearIframeWall() {
+        el.iframeWall.innerHTML = `
+          <div class="col-span-full flex flex-col items-center justify-center text-center py-12 px-4 border border-dashed border-slate-800 rounded-xl text-slate-500 text-xs">
+            Klik <strong>"Jalankan Wall"</strong> untuk memuat semua instance game di sini.
+          </div>
+        `;
+        showToast('Iframe Wall dibersihkan.', 'info');
+      }
+
+      // ==========================================
+      // LOCALSTORAGE PRESETS
+      // ==========================================
+      function savePreset() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          showToast('Preset konfigurasi tersimpan di browser!', 'success');
+        } catch {
+          showToast('Gagal menyimpan preset ke localStorage.', 'error');
+        }
+      }
+
+      function loadPreset() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state = { ...state, ...parsed };
+          }
+        } catch {}
+      }
+
+      function resetPreset() {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch {}
+        state = {
+          url: 'https://example.com',
+          count: 4,
+          delay: 0.5,
+          profileMode: 'auto',
+          prefix: 'Player_',
+          manualText: 'AkunA\nAkunB\nAkunC\nAkunD',
+          useUrlParam: true,
+          urlParamName: 'profile',
+          headless: false,
+          mute: true,
+          grid: true,
+          resetProfiles: false,
+          screenW: window.screen.width || 1920,
+          screenH: window.screen.height || 1080,
+          activeTab: state.activeTab,
+          scriptOS: state.scriptOS,
+        };
+        syncInputsFromState();
+        showToast('Konfigurasi dikembalikan ke default.', 'info');
+      }
+
+      // ==========================================
+      // EVENT LISTENERS
+      // ==========================================
+      el.url.addEventListener('input', (e) => { state.url = e.target.value; updateUI(); });
+      el.count.addEventListener('input', (e) => { state.count = e.target.value; updateUI(); });
+      el.delay.addEventListener('input', (e) => { state.delay = e.target.value; updateUI(); });
+      el.prefix.addEventListener('input', (e) => { state.prefix = e.target.value; updateUI(); });
+      el.manualText.addEventListener('input', (e) => { state.manualText = e.target.value; updateUI(); });
+      el.optUrlParam.addEventListener('change', (e) => { state.useUrlParam = e.target.checked; updateUI(); });
+      el.urlParamName.addEventListener('input', (e) => { state.urlParamName = e.target.value; updateUI(); });
+      el.optHeadless.addEventListener('change', (e) => { state.headless = e.target.checked; updateUI(); });
+      el.optMute.addEventListener('change', (e) => { state.mute = e.target.checked; updateUI(); });
+      el.optGrid.addEventListener('change', (e) => { state.grid = e.target.checked; updateUI(); });
+      el.optResetProfiles.addEventListener('change', (e) => { state.resetProfiles = e.target.checked; updateUI(); });
+      el.screenW.addEventListener('input', (e) => { state.screenW = e.target.value; updateUI(); });
+      el.screenH.addEventListener('input', (e) => { state.screenH = e.target.value; updateUI(); });
+
+      document.querySelectorAll('.preset-count-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.count = parseInt(btn.dataset.count, 10);
+          el.count.value = state.count;
+          updateUI();
+        });
+      });
+
+      el.btnDetectRes.addEventListener('click', () => {
+        state.screenW = window.screen.width || 1920;
+        state.screenH = window.screen.height || 1080;
+        el.screenW.value = state.screenW;
+        el.screenH.value = state.screenH;
+        updateUI();
+        showToast(`Resolusi terdeteksi: ${state.screenW}×${state.screenH}`, 'info');
+      });
+
+      el.modeAutoBtn.addEventListener('click', () => { setProfileModeUI('auto'); updateUI(); });
+      el.modeManualBtn.addEventListener('click', () => { setProfileModeUI('manual'); updateUI(); });
+
+      el.tabScriptBtn.addEventListener('click', () => setActiveTabUI('script'));
+      el.tabBrowserBtn.addEventListener('click', () => setActiveTabUI('browser'));
+
+      el.osWinBtn.addEventListener('click', () => { setScriptOSUI('win'); updateUI(); });
+      el.osUnixBtn.addEventListener('click', () => { setScriptOSUI('unix'); updateUI(); });
+
+      el.btnCopyScript.addEventListener('click', () => {
+        const content = state.scriptOS === 'win' ? generateWindowsBat() : generateUnixSh();
+        copyTextToClipboard(content);
+      });
+
+      el.btnDownloadRun.addEventListener('click', () => {
+        if (state.scriptOS === 'win') {
+          downloadFile('run_game_test.bat', generateWindowsBat());
+          showToast('File run_game_test.bat diunduh! Klik 2x untuk menjalankan.', 'success');
+        } else {
+          downloadFile('run_game_test.sh', generateUnixSh());
+          showToast('File run_game_test.sh diunduh! Jalankan: chmod +x run_game_test.sh && ./run_game_test.sh', 'success');
+        }
+      });
+
+      el.btnDownloadClose.addEventListener('click', () => {
+        if (state.scriptOS === 'win') {
+          downloadFile('close_game_test.bat', generateWindowsCloseBat());
+          showToast('File close_game_test.bat diunduh!', 'info');
+        } else {
+          downloadFile('close_game_test.sh', generateUnixCloseSh());
+          showToast('File close_game_test.sh diunduh!', 'info');
+        }
+      });
+
+      el.btnLaunchPopups.addEventListener('click', launchMultiPopups);
+      el.btnClosePopups.addEventListener('click', closeAllPopups);
+      el.btnRenderIframes.addEventListener('click', renderIframeWall);
+      el.btnReloadIframes.addEventListener('click', reloadAllIframes);
+      el.btnClearIframes.addEventListener('click', clearIframeWall);
+
+      el.btnSavePreset.addEventListener('click', savePreset);
+      el.btnResetPreset.addEventListener('click', resetPreset);
+
+      // Periodically refresh popup count badge
+      setInterval(updatePopupBadge, 2000);
+
+      // Init
+      loadPreset();
+      syncInputsFromState();
+    })();
+  </script>
+</body>
+</html>
